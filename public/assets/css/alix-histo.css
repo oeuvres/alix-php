@@ -1,0 +1,108 @@
+/*
+ * AlixHisto — default stylesheet.
+ *
+ * SVG structure:
+ *   svg.alix-histo
+ *     g.ygrid
+ *       line.top
+ *       line.middle
+ *       line.bottom
+ *     g.xgrid
+ *       line.step1
+ *       line.step2
+ *     g.curtains             pointer-events: none
+ *       rect.left
+ *       rect.right
+ *     g.bars
+ *       rect
+ *     g.handles
+ *       rect.start
+ *       rect.end
+ *     g.xaxis
+ *       text
+ */
+
+svg.alix-histo {
+    --handle-width: 6px;
+
+    display: block;
+    width: 100%;
+    height: 100px;
+    font-size: 11px;
+    cursor: pointer;
+}
+
+svg.alix-histo .ygrid line {
+    stroke: hsla(220, 25%, 25%, 0.25);
+    stroke-width: 1;
+}
+
+svg.alix-histo .ygrid .middle {
+    stroke-dasharray: 2 2;
+    stroke-opacity: 0.5;
+}
+
+svg.alix-histo .ygrid .bottom {
+    stroke-opacity: 0.6;
+}
+
+svg.alix-histo .xgrid .step1 {
+    stroke: hsla(220, 25%, 25%, 0.35);
+    stroke-width: 1;
+}
+
+svg.alix-histo .xgrid .step2 {
+    stroke: hsla(45, 8%, 50%, 0.3);
+    stroke-width: 1;
+}
+
+svg.alix-histo .curtains {
+    pointer-events: none;
+}
+
+svg.alix-histo .curtains rect {
+    fill: hsla(220, 15%, 50%, 0.25);
+}
+
+svg.alix-histo .bars rect {
+    fill: var(--color-hot-a50);
+    stroke: var(--reader-bg);
+    stroke-width: 0.5;
+}
+
+svg.alix-histo .bars.col-docsAll rect,
+svg.alix-histo .bars.col-tokens rect,
+svg.alix-histo .bars.col-width rect {
+    fill: var(--color-accent-a50);
+    stroke:var(--reader-bg);
+}
+
+svg.alix-histo .xaxis text {
+    fill: #2c3e50;
+}
+
+svg.alix-histo .handles rect {
+    fill: hsla(220, 25%, 25%, 0.7);
+    cursor: ew-resize;
+    touch-action: none;
+}
+
+.alix-histo-tooltip {
+    position: absolute;
+    top: -1.5em;
+    left: 0;
+    pointer-events: none;
+    font-size: 13px;
+    color: #2c3e50;
+    background: white;
+    border: 0.5px solid hsla(220, 25%, 25%, 0.4);
+    border-radius: 3px;
+    padding: 2px 6px;
+    white-space: nowrap;
+    box-shadow: 0 1px 3px hsla(220, 25%, 25%, 0.15);
+    z-index: 1;
+}
+
+.alix-histo-tooltip b {
+    font-weight: 700;
+}

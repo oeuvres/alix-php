@@ -1,0 +1,304 @@
+"use strict";
+
+/**
+ * Generic form ↔ URL behaviors.
+ *
+ * <p>Contract: a control's {@code name} is its URL parameter.</p>
+ *
+ * <pre>
+ *   <form data-url>
+ *       On load, controls are filled from matching URL parameters. On submit,
+ *       named non-empty values are written to the URL with replaceState(), then
+ *       a bubbling "urlchange" CustomEvent is dispatched on the form.
+ *
+ *   <form data-autosubmit>
+ *       A "change" on an associated control submits the form.
+ *
+ *   <input data-autosubmit="input">
+ *       "input" events submit the associated form after a short trailing
+ *       debounce. A following "change" cancels the pending timer and submits
+ *       immediately. This is intended for sliders and similar live controls.
+ *
+ *   <input type="range" data-for="number-id" list="preset-list">
+ *       The range becomes an equidistant selector for the numeric values in the
+ *       datalist. The referenced number input owns the real value and URL name.
+ *
+ *   <output for="id">
+ *       Mirrors the value of the referenced control, live on "input".
+ * </pre>
+ *
+ * <p>Listeners are delegated at document level and resolved through
+ * {@code event.target.form}, so controls associated with {@code form="id"}
+ * may live outside the form element.</p>
+ */
+(() => {
+  const LIVE_SUBMIT_DELAY = 140;
+  const submitTimers = new WeakMap();
+
+  function autosubmit(event) {
+    const control = event.target;
+    const form = control && control.form;
+    if (!(form instanceof HTMLFormElement) || !form.hasAttribute("data-autosubmit")) {
+      return;
+    }
+
+    cancelLiveSubmit(form);
+    form.requestSubmit();
+  }
+
+  function bindPresetRanges(root = document) {
+    const valuesByList = new WeakMap();
+
+    for (const range of root.querySelectorAll('input[type="range"][data-for][list]')) {
+      const target = document.getElementById(range.dataset.for);
+      const list = document.getElementById(range.getAttribute("list"));
+
+      if (
+        !(target instanceof HTMLInputElement) ||
+        target.type !== "number" ||
+        !(list instanceof HTMLDataListElement)
+      ) {
+        continue;
+      }
+
+      let values = valuesByList.get(list);
+      if (!values) {
+        values = [...list.options]
+          .map(option => Number(option.value))
+          .filter(Number.isFinite);
+
+        if (values.length === 0) {
+          continue;
+        }
+
+        valuesByList.set(list, values);
+
+        /* The visible range uses indices; datalist labels show real values. */
+        list.replaceChildren(
+          ...values.map((value, index) => {
+            const option = document.createElement("option");
+            option.value = String(index);
+            option.label = String(value);
+            return option;
+          })
+        );
+      }
+
+      range.min = "0";
+      range.max = String(values.length - 1);
+      range.step = "1";
+
+      const nearestIndex = value => values.reduce(
+        (best, candidate, index) =>
+          Math.abs(candidate - value) < Math.abs(values[best] - value)
+            ? index
+            : best,
+        0
+      );
+
+      const syncRange = () => {
+        if (Number.isFinite(target.valueAsNumber)) {
+          range.value = String(nearestIndex(target.valueAsNumber));
+          const progress = values.length > 1 ? 100 * range.valueAsNumber / (values.length - 1) : 0;
+          range.style.setProperty("--range-progress", `${progress}%`);
+        }
+      };
+
+      syncRange();
+      target.addEventListener("input", syncRange);
+      target.addEventListener("change", syncRange);
+
+      range.addEventListener("input", () => {
+        const value = values[range.valueAsNumber];
+        if (value === undefined) {
+          return;
+        }
+        target.value = String(value);
+        target.dispatchEvent(new Event("input", { bubbles: true }));
+      });
+
+      range.addEventListener("change", () => {
+        target.dispatchEvent(new Event("change", { bubbles: true }));
+      });
+    }
+  }
+
+  function cancelLiveSubmit(form) {
+    const timer = submitTimers.get(form);
+    if (timer !== undefined) {
+      clearTimeout(timer);
+      submitTimers.delete(form);
+    }
+  }
+
+  function fillControl(control, params) {
+    const name = control.name;
+    if (!name || !params.has(name)) {
+      return;
+    }
+    if (
+      control.type === "button" ||
+      control.type === "submit" ||
+      control.type === "reset" ||
+      control.type === "file" ||
+      control.type === "password"
+    ) {
+      return;
+    }
+
+    const values = params.getAll(name);
+    if (control.type === "checkbox" || control.type === "radio") {
+      control.checked = values.includes(control.value);
+    }
+    else if (control instanceof HTMLSelectElement) {
+      for (const option of control.options) {
+        option.selected = values.includes(option.value);
+      }
+    }
+    else {
+      control.value = values[values.length - 1];
+    }
+  }
+
+  function fillForms(params) {
+    for (const form of document.querySelectorAll("form[data-url]")) {
+      for (const control of form.elements) {
+        fillControl(control, params);
+      }
+    }
+  }
+
+  function init() {
+    /* Fill real controls first; preset range proxies then reflect URL values. */
+    fillForms(new URLSearchParams(window.location.search));
+    bindPresetRanges();
+    syncOutputs();
+
+    document.addEventListener("input", onInput);
+    document.addEventListener("change", autosubmit);
+    document.addEventListener("reset", onReset);
+    document.addEventListener("submit", onSubmit);
+  }
+
+  function liveAutosubmit(control) {
+    if (!(control instanceof HTMLElement) || control.dataset.autosubmit !== "input") {
+      return;
+    }
+
+    const form = control.form;
+    if (!(form instanceof HTMLFormElement) || !form.hasAttribute("data-autosubmit")) {
+      return;
+    }
+
+    cancelLiveSubmit(form);
+    submitTimers.set(form, setTimeout(() => {
+      submitTimers.delete(form);
+      form.requestSubmit();
+    }, LIVE_SUBMIT_DELAY));
+  }
+
+  function onInput(event) {
+    const control = event.target;
+    const id = control && control.id;
+
+    if (id) {
+      for (const output of document.querySelectorAll(`output[for~="${CSS.escape(id)}"]`)) {
+        syncOutput(output);
+      }
+    }
+
+    liveAutosubmit(control);
+  }
+
+  function onReset(event) {
+    const form = event.target;
+    if (!(form instanceof HTMLFormElement)) {
+      return;
+    }
+
+    cancelLiveSubmit(form);
+
+    /* Native reset values are applied after the reset event. */
+    queueMicrotask(() => {
+      for (const control of form.elements) {
+        if (control.id) {
+          control.dispatchEvent(new Event("input", { bubbles: true }));
+        }
+      }
+      syncOutputs();
+      if (form.hasAttribute("data-autosubmit")) {
+        form.requestSubmit();
+      }
+    });
+  }
+
+  function onSubmit(event) {
+    const form = event.target;
+    if (!(form instanceof HTMLFormElement) || !form.hasAttribute("data-url")) {
+      return;
+    }
+
+    event.preventDefault();
+    cancelLiveSubmit(form);
+
+    const url = serialize(form);
+    history.replaceState(null, "", url);
+    form.dispatchEvent(new CustomEvent("urlchange", {
+      bubbles: true,
+      detail: { url }
+    }));
+  }
+
+  /**
+   * Rewrites the current URL with the form's named values. Parameters owned by
+   * the form are removed first, then non-empty values are appended, so an
+   * emptied control falls back to the server default rather than pinning an
+   * empty string in the URL.
+   */
+  function serialize(form) {
+    const url = new URL(window.location.href);
+
+    for (const control of form.elements) {
+      if (control.name) {
+        url.searchParams.delete(control.name);
+      }
+    }
+
+    for (const [name, value] of new FormData(form)) {
+      if (typeof value === "string" && value.trim() !== "") {
+        url.searchParams.append(name, value);
+      }
+    }
+
+    return url;
+  }
+
+  function syncOutput(output) {
+    const ids = (output.getAttribute("for") || "").split(/\s+/).filter(Boolean);
+    const values = [];
+
+    for (const id of ids) {
+      const control = document.getElementById(id);
+      if (control && "value" in control) {
+        values.push(control.value);
+      }
+    }
+
+    if (values.length) {
+      output.value = values.join(" ");
+    }
+  }
+
+  function syncOutputs() {
+    for (const output of document.querySelectorAll("output[for]")) {
+      syncOutput(output);
+    }
+  }
+
+  if (document.readyState === "loading") {
+    document.addEventListener("DOMContentLoaded", init, { once: true });
+  }
+  else {
+    init();
+  }
+})();

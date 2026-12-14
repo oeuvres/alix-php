@@ -1,6 +1,7 @@
-# alix-php — minimal frontend skeleton
+# Alix.php
 
-PHP 7.4 or 8.x, FastRoute 1.3, native PHP templates. No CSS or JavaScript.
+Reference web frontend for the Alix Lucene servlet. PHP 7.4 or 8.x,
+FastRoute 1.x, native PHP templates and reusable CSS/JavaScript. No build step.
 
 ## Install
 
@@ -8,44 +9,50 @@ PHP 7.4 or 8.x, FastRoute 1.3, native PHP templates. No CSS or JavaScript.
 composer install
 ```
 
-Composer targets PHP 7.4.33 for dependency resolution, including on PHP 8.x
-development machines. When migrating from the previous PHP 8.1 requirement,
-regenerate the lock file and Composer autoload files:
+Composer resolves dependencies for PHP 7.4.33. PHP 7.4 is no longer supported
+upstream; use a supported version whenever possible.
 
-```sh
-composer update --lock
-composer install --no-dev
+Edit `config.php` (existing configurations remain valid):
+
+- `api`: Alix servlet base URL, before the corpus name.
+- `mode`: `single` or `multi` (explicit).
+- `default`: corpus name for single mode.
+- `cacheFile`: writable file outside the web root for the servlet's `/` JSON.
+- `cacheTtl`: seconds between metadata refreshes (default 300).
+- `domains` (optional): map of corpus names to lists of domain filter values.
+- `citationBase` (optional): map of corpus names to canonical document URL
+  bases, with trailing slash. Only use this override if document slugs append
+  directly to the canonical URL base. Otherwise the application document route
+  is used for citations.
+
+For example, the following optional keys can be added to the returned config
+array for a Piaget deployment:
+
+```php
+'domains' => [
+    'piaget' => ['Psychologie', 'Biologie', 'Éducation', 'Logique',
+        'Philosophie', 'Épistémologie', 'Sociologie', 'BIE'],
+],
+'citationBase' => [
+    'piaget' => 'https://www.unige.ch/piaget/',
+],
 ```
 
-PHP 7.4 is no longer supported upstream. Use a supported PHP release whenever
-possible.
+Without `domains`, no domain filter is displayed. Chronology is displayed only
+when the corpus metadata contains numeric `fields.year.min` and `.max`.
 
-Edit `config.php`:
+The root corpus registry supplies names, labels, counts and optional `docprefix`
+(a whitespace-separated list of literal prefixes). It is cached to disk;
+concurrent refreshes are serialized with `flock` and stale data is retained
+if a refresh fails. Delete `var/cache/bases.json` to refresh immediately.
 
-- `api`: Alix servlet base URL, before the corpus name
-- `mode`: `single` or `multi` (explicit; not derived from the number of corpora)
-- `default`: corpus name for single mode
-- `cacheFile`: writable file outside the web root for the servlet's `/` JSON
-- `cacheTtl`: number of seconds before attempting a refresh (default 300)
-
-No local list of bases or document regexes. Alix's root JSON provides names,
-labels, counts, and optional `docprefix`. `docprefix` is a whitespace-separated
-list of **literal prefixes**, not glob or regex patterns. `docprefix` is optional.
-
-The root registry is fetched on the first request, then cached to disk.
-Concurrent refreshes are serialized with `flock`, and an old cache is retained
-when a refresh fails. Search results and documents are always fetched live.
-If newly published metadata is needed immediately, delete `var/cache/bases.json`
-(and keep the directory writable).
-
-To try the PHP development server:
+Apache may use `public/` as document root or serve the project under a
+subdirectory using the existing `.htaccess`. No hardcoded installation path.
+For the PHP development server, from the project root:
 
 ```sh
 php -S 127.0.0.1:8000 -t public public/index.php
 ```
-
-Apache may use `public/` as its document root with `.htaccess`.
-With nginx, use `try_files $uri /index.php?$query_string;` for the `public/` root.
 
 ## Routes
 
@@ -56,29 +63,56 @@ With nginx, use `try_files $uri /index.php?$query_string;` for the `public/` roo
 | Search | `/q?q=amour` | `/{base}/q?q=amour` |
 | Document matching `docprefix` | `/{doc}` | `/{base}/{doc}` |
 | Other document | `/doc/{doc}` | `/{base}/doc/{doc}` |
+| Search API | `/api/{base}/…` | `/api/{base}/…` |
 
-If no `docprefix` exists, only the `/doc/{doc}` route is accepted for documents.
-The servlet performs the actual document existence check. Static routes like
-`/q` are reserved for the application and take priority over document paths.
+The browser uses the same-origin API proxy, which forwards corpus metadata,
+`results.html`, `snippets.html`, `terms.json`, `suggest.json` and
+`chronosnips.json` to the configured servlet. Repeated query parameters are
+preserved, and responses are forwarded in chunks. Actual HTTP streaming depends
+on PHP and web-server buffering. No public servlet URL or CORS configuration is
+needed in the browser. Only use a trusted servlet: HTML is inserted unescaped.
 
-## HTML fragments
+## Reusing the interface in another application
 
-Search uses `/{base}/results.html?q=...`, while document pages use
-`/{base}/{doc}.html`. The PHP frontend does not duplicate the servlet's JSON
-field inventory; it only reads the root registry needed for navigation.
+The shared CSS is loaded in this order:
 
-The servlet emits relative links to documents inside `results.html`. The PHP
-client adjusts those anchors to the appropriate public document paths, preserving
-query strings and fragments. Relative `?from=...` pagination URLs are untouched.
-This rewriting is intended specifically for Alix's generated results markup.
+1. `alix-ui.css`: theme defaults, UI controls, surfaces and typography.
+2. `alix-search.css`: search-specific layout and styles.
+3. `alix-histo.css`: histogram.
+4. Host application's stylesheet (e.g. `alix-layout.css`), loaded last.
 
-HTML fragments are rendered unescaped; configure only a trusted Alix servlet.
+The host owns the header, navigation, fonts and other site-specific styles.
+Override existing CSS custom properties rather than copying the common rules.
+For a fixed header set `--alix-search-padding-top` and `--alix-header-offset`
+to its height (a sticky header in the normal flow needs only the offset).
+No proprietary fonts or Piaget assets are required by the shared styles.
+
+Include `templates/search-form.php` in the host header and `templates/q.php`
+in the page body. They are standalone PHP fragments with optional `$placeholder`
+and `$domains` variables; the host must supply the latter if needed.
+Load the shared JS with `defer`: `alix-form.js`, `alix-search.js`,
+`alix-snipcite.js`. `alix-histo.js` is dynamically imported by `alix-search.js`.
+All four JS files must be in the same directory.
+
+Before loading these scripts, set `window.ALIX_BASE` to the corpus API URL,
+with a trailing slash (relative or absolute). For an application with a
+custom document route, set `window.ALIX_DOCUMENT_URL = slug => ...` to return
+its document URL, without the query string or fragment. Search results and
+expanded snippets use this callback to adapt relative `href` and `data-href`
+attributes. If omitted, those attributes remain untouched.
+`window.ALIX_CITATION_BASE` can optionally override the canonical citation URL
+base. When neither is provided, citation links resolve against the page URL.
+Load `alix-snipcite.js` on full document pages as well if text citation is wanted.
+
+The existing `histo` element ID is accepted for older host templates; the new
+shared fragment uses `alix-histo`. The search input name is now `q`, consistent
+with the servlet and browser URL parameter.
 
 ## Files
 
-- `public/index.php`: routing and page controller
-- `src/Alix.php`: HTTP client plus file-backed corpus registry cache
-- `src/functions.php`: URL helpers, fragment link rewriting, native templates
-- `templates/`: common layout and welcome, search, document, error pages
-
-FastRoute is used by the reference application, not by the `Alix` client class.
+- `public/index.php`: routing, search proxy and document controller.
+- `src/Alix.php`: HTTP client and cached corpus registry.
+- `src/functions.php`: subdirectory-aware routing and rendering helpers.
+- `templates/`: page layout and reusable search fragments.
+- `public/assets/css/`: shared UI/search/histogram and application layout.
+- `public/assets/js/`: shared form, search, histogram and citation components.

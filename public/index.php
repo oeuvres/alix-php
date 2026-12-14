@@ -6,10 +6,20 @@ use FastRoute\Dispatcher;
 use FastRoute\RouteCollector;
 use Oeuvres\Alix\Alix;
 use function FastRoute\simpleDispatcher;
+use function Oeuvres\Alix\appPath;
+use function Oeuvres\Alix\docPrefixes;
 use function Oeuvres\Alix\matchesDocPrefix;
 use function Oeuvres\Alix\render;
 use function Oeuvres\Alix\requestPath;
-use function Oeuvres\Alix\resultLinks;
+
+// PHP's development server must serve static assets itself.
+if (PHP_SAPI === 'cli-server') {
+    $path = parse_url($_SERVER['REQUEST_URI'] ?? '/', PHP_URL_PATH);
+    $file = is_string($path) ? realpath(__DIR__ . rawurldecode($path)) : false;
+    if ($file !== false && strpos($file, __DIR__ . DIRECTORY_SEPARATOR) === 0 && is_file($file) && $file !== __FILE__) {
+        return false;
+    }
+}
 
 require dirname(__DIR__) . '/vendor/autoload.php';
 require dirname(__DIR__) . '/src/functions.php';
@@ -31,6 +41,8 @@ try {
 }
 
 $router = simpleDispatcher(static function (RouteCollector $routes) use ($mode): void {
+    $routes->get('/api/{base}/', 'api');
+    $routes->get('/api/{base}/{operation:results\.html|snippets\.html|terms\.json|suggest\.json|chronosnips\.json}', 'api');
     if ($mode === 'multi') {
         $routes->get('/', 'bases');
         $routes->get('/{base}/q', 'q');
@@ -76,16 +88,55 @@ if (!isset($bases[$baseKey])) {
     return;
 }
 
+if ($page === 'api') {
+    // Do not parse via $_GET: repeated parameters such as t=A&t=B must survive.
+    try {
+        $response = $alix->search($baseKey, $vars['operation'] ?? '', $_SERVER['QUERY_STRING'] ?? '');
+    } catch (RuntimeException $exception) {
+        error_log($exception->getMessage());
+        http_response_code(502);
+        header('Content-Type: text/plain; charset=UTF-8');
+        echo 'Alix servlet is unreachable.';
+        return;
+    }
+    $stream = $response['stream'];
+    http_response_code($response['status']);
+    header('Content-Type: ' . $response['contentType'] . '; charset=UTF-8');
+    // Forward complete chunks without accumulating a second copy of the response.
+    try {
+        while (!feof($stream) && !connection_aborted()) {
+            $chunk = fread($stream, 8192);
+            if ($chunk === false || ($chunk === '' && stream_get_meta_data($stream)['timed_out'])) {
+                error_log('Interrupted Alix servlet response');
+                break;
+            }
+            echo $chunk;
+            if (ob_get_level() > 0) {
+                ob_flush();
+            }
+            flush();
+        }
+    } finally {
+        fclose($stream);
+    }
+    return;
+}
+
 $base = $bases[$baseKey];
 $data = [
     'title' => (string) ($base['label'] ?? $baseKey),
     'mode' => $mode,
     'baseKey' => $baseKey,
     'base' => $base,
+    'page' => $page,
+    'apiBase' => appPath() . '/api/' . rawurlencode($baseKey) . '/',
+    'docPrefixes' => docPrefixes($base),
+    'domains' => $config['domains'][$baseKey] ?? [],
+    'citationBase' => $config['citationBase'][$baseKey] ?? null,
 ];
 
-if ($page === 'base') {
-    render('base', $data);
+if ($page === 'base' || $page === 'q') {
+    render($page, $data);
     return;
 }
 
@@ -95,7 +146,7 @@ if ($page === 'shortdoc' && !matchesDocPrefix($vars['doc'], $base)) {
     return;
 }
 
-// Only forward parameters used by the search and highlighting endpoints.
+// Only forward parameters used by the document/highlighting endpoint.
 $params = [];
 foreach (['q', 'from', 'docs', 'rows', 'sort', 'slop', 'ctx', 'start', 'end'] as $name) {
     if (isset($_GET[$name]) && is_string($_GET[$name])) {
@@ -103,14 +154,8 @@ foreach (['q', 'from', 'docs', 'rows', 'sort', 'slop', 'ctx', 'start', 'end'] as
     }
 }
 
-if ($page === 'q' && trim($params['q'] ?? '') === '') {
-    render('q', $data + ['q' => '', 'results' => null]);
-    return;
-}
-
 try {
-    $operation = $page === 'doc' || $page === 'shortdoc' ? $vars['doc'] : 'results';
-    $response = $alix->html($baseKey, $operation, $params);
+    $response = $alix->html($baseKey, $vars['doc'], $params);
     if ($response['status'] !== 200) {
         http_response_code($response['status'] === 404 ? 404 : 502);
         render('error', [
@@ -119,15 +164,7 @@ try {
         ]);
         return;
     }
-
-    if ($page === 'doc' || $page === 'shortdoc') {
-        render('doc', $data + ['doc' => $vars['doc'], 'fragment' => $response['body']]);
-    } else {
-        render('q', $data + [
-            'q' => $params['q'],
-            'results' => resultLinks($response['body'], $mode, $baseKey, $base),
-        ]);
-    }
+    render('doc', $data + ['doc' => $vars['doc'], 'fragment' => $response['body']]);
 } catch (RuntimeException $exception) {
     error_log($exception->getMessage());
     http_response_code(502);
