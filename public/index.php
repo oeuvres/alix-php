@@ -6,7 +6,6 @@ use FastRoute\Dispatcher;
 use FastRoute\RouteCollector;
 use Oeuvres\Alix\Alix;
 use function FastRoute\simpleDispatcher;
-use function Oeuvres\Alix\appPath;
 use function Oeuvres\Alix\docPrefixes;
 use function Oeuvres\Alix\matchesDocPrefix;
 use function Oeuvres\Alix\render;
@@ -41,8 +40,6 @@ try {
 }
 
 $router = simpleDispatcher(static function (RouteCollector $routes) use ($mode): void {
-    $routes->get('/api/{base}/', 'api');
-    $routes->get('/api/{base}/{operation:results\.html|snippets\.html|terms\.json|suggest\.json|chronosnips\.json}', 'api');
     if ($mode === 'multi') {
         $routes->get('/', 'bases');
         $routes->get('/{base}/q', 'q');
@@ -88,40 +85,6 @@ if (!isset($bases[$baseKey])) {
     return;
 }
 
-if ($page === 'api') {
-    // Do not parse via $_GET: repeated parameters such as t=A&t=B must survive.
-    try {
-        $response = $alix->search($baseKey, $vars['operation'] ?? '', $_SERVER['QUERY_STRING'] ?? '');
-    } catch (RuntimeException $exception) {
-        error_log($exception->getMessage());
-        http_response_code(502);
-        header('Content-Type: text/plain; charset=UTF-8');
-        echo 'Alix servlet is unreachable.';
-        return;
-    }
-    $stream = $response['stream'];
-    http_response_code($response['status']);
-    header('Content-Type: ' . $response['contentType'] . '; charset=UTF-8');
-    // Forward complete chunks without accumulating a second copy of the response.
-    try {
-        while (!feof($stream) && !connection_aborted()) {
-            $chunk = fread($stream, 8192);
-            if ($chunk === false || ($chunk === '' && stream_get_meta_data($stream)['timed_out'])) {
-                error_log('Interrupted Alix servlet response');
-                break;
-            }
-            echo $chunk;
-            if (ob_get_level() > 0) {
-                ob_flush();
-            }
-            flush();
-        }
-    } finally {
-        fclose($stream);
-    }
-    return;
-}
-
 $base = $bases[$baseKey];
 $data = [
     'title' => (string) ($base['label'] ?? $baseKey),
@@ -129,7 +92,7 @@ $data = [
     'baseKey' => $baseKey,
     'base' => $base,
     'page' => $page,
-    'apiBase' => appPath() . '/api/' . rawurlencode($baseKey) . '/',
+    'apiBase' => rtrim($config['api'], '/') . '/' . rawurlencode($baseKey) . '/',
     'docPrefixes' => docPrefixes($base),
     'domains' => $config['domains'][$baseKey] ?? [],
     'citationBase' => $config['citationBase'][$baseKey] ?? null,

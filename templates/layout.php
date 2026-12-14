@@ -13,12 +13,16 @@ $json = static fn ($value): string => json_encode($value, JSON_HEX_TAG | JSON_HE
   <meta charset="utf-8">
   <meta name="viewport" content="width=device-width, initial-scale=1">
   <title><?= $e($title) ?> — Alix.php</title>
+  
   <link rel="stylesheet" href="<?= $e($assets) ?>css/alix-ui.css">
+  
   <?php if ($search): ?>
   <link rel="stylesheet" href="<?= $e($assets) ?>css/alix-search.css">
   <link rel="stylesheet" href="<?= $e($assets) ?>css/alix-histo.css">
   <?php endif; ?>
+  
   <link rel="stylesheet" href="<?= $e($assets) ?>css/alix-layout.css">
+
   <?php if ($corpus && ($search || $documentPage)): ?>
   <script>
     window.ALIX_BASE = <?= $json($apiBase) ?>;
@@ -31,10 +35,12 @@ $json = static fn ($value): string => json_encode($value, JSON_HEX_TAG | JSON_HE
     };
   </script>
   <?php endif; ?>
+
   <?php if ($search): ?>
   <script defer src="<?= $e($assets) ?>js/alix-form.js"></script>
   <script defer src="<?= $e($assets) ?>js/alix-search.js"></script>
   <?php endif; ?>
+
   <?php if ($search || $documentPage): ?>
   <script defer src="<?= $e($assets) ?>js/alix-snipcite.js"></script>
   <?php endif; ?>

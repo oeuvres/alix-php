@@ -14,7 +14,8 @@ upstream; use a supported version whenever possible.
 
 Edit `config.php` (existing configurations remain valid):
 
-- `api`: Alix servlet base URL, before the corpus name.
+- `api`: Alix servlet base URL, before the corpus name. It must be accessible
+  from both PHP and the browser.
 - `mode`: `single` or `multi` (explicit).
 - `default`: corpus name for single mode.
 - `cacheFile`: writable file outside the web root for the servlet's `/` JSON.
@@ -63,14 +64,13 @@ php -S 127.0.0.1:8000 -t public public/index.php
 | Search | `/q?q=amour` | `/{base}/q?q=amour` |
 | Document matching `docprefix` | `/{doc}` | `/{base}/{doc}` |
 | Other document | `/doc/{doc}` | `/{base}/doc/{doc}` |
-| Search API | `/api/{base}/…` | `/api/{base}/…` |
 
-The browser uses the same-origin API proxy, which forwards corpus metadata,
-`results.html`, `snippets.html`, `terms.json`, `suggest.json` and
-`chronosnips.json` to the configured servlet. Repeated query parameters are
-preserved, and responses are forwarded in chunks. Actual HTTP streaming depends
-on PHP and web-server buffering. No public servlet URL or CORS configuration is
-needed in the browser. Only use a trusted servlet: HTML is inserted unescaped.
+The browser sends search requests directly to the configured Alix servlet.
+PHP supplies `window.ALIX_BASE` from `api` and the selected corpus name.
+The browser consumes `results.html` progressively; other endpoints retain their
+existing JavaScript response handling. PHP only requests the root corpus registry
+and document HTML. Configure CORS on the servlet when the browser accesses it
+from a different origin. Only use a trusted servlet: HTML is inserted unescaped.
 
 ## Reusing the interface in another application
 
@@ -110,7 +110,7 @@ with the servlet and browser URL parameter.
 
 ## Files
 
-- `public/index.php`: routing, search proxy and document controller.
+- `public/index.php`: routing, search templates and document controller.
 - `src/Alix.php`: HTTP client and cached corpus registry.
 - `src/functions.php`: subdirectory-aware routing and rendering helpers.
 - `templates/`: page layout and reusable search fragments.

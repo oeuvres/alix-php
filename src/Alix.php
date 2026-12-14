@@ -102,48 +102,9 @@ final class Alix
     }
 
     /**
-     * Open a whitelisted search endpoint. The caller must close the stream.
-     * The raw query string preserves repeated parameters (e.g. t=A&t=B).
-     *
-     * @return array{status: int, stream: resource, contentType: string}
+     * @return array{status: int, body: string}
      */
-    public function search(string $index, string $operation, string $query = ''): array
-    {
-        $types = [
-            '' => 'application/json',
-            'results.html' => 'text/html',
-            'snippets.html' => 'text/html',
-            'terms.json' => 'application/json',
-            'suggest.json' => 'application/json',
-            'chronosnips.json' => 'application/json',
-        ];
-        if (!isset($types[$operation])) {
-            throw new \InvalidArgumentException('Unknown search operation');
-        }
-        $path = rawurlencode($index) . '/' . $operation;
-        if ($query !== '') {
-            $path .= '?' . $query;
-        }
-        return $this->open($path, $types[$operation]);
-    }
-
-    /** @return array{status: int, body: string} */
     private function get(string $path, string $accept): array
-    {
-        $response = $this->open($path, $accept);
-        try {
-            $body = stream_get_contents($response['stream']);
-            if ($body === false || stream_get_meta_data($response['stream'])['timed_out']) {
-                throw new RuntimeException('Cannot read Alix servlet response');
-            }
-            return ['status' => $response['status'], 'body' => $body];
-        } finally {
-            fclose($response['stream']);
-        }
-    }
-
-    /** @return array{status: int, stream: resource, contentType: string} */
-    private function open(string $path, string $accept): array
     {
         $url = rtrim($this->api, '/') . '/' . $path;
         $context = stream_context_create([
@@ -156,16 +117,15 @@ final class Alix
             ],
         ]);
 
-        $stream = @fopen($url, 'rb', false, $context);
-        if ($stream === false) {
+        $body = @file_get_contents($url, false, $context);
+        if ($body === false) {
             throw new RuntimeException('Alix servlet is unreachable');
         }
         $statusLine = $http_response_header[0] ?? '';
         if (!preg_match('~^HTTP/\S+\s+(\d{3})~', $statusLine, $matches)) {
-            fclose($stream);
             throw new RuntimeException('Invalid Alix servlet response');
         }
-        return ['status' => (int) $matches[1], 'stream' => $stream, 'contentType' => $accept];
+        return ['status' => (int) $matches[1], 'body' => $body];
     }
 
     /** Validate the corpus registry from either the servlet or the cache. */
