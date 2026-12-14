@@ -23,7 +23,7 @@ function docPrefixes(array $base): array
 function matchesDocPrefix(string $doc, array $base): bool
 {
     foreach (docPrefixes($base) as $prefix) {
-        if (str_starts_with($doc, $prefix) && strlen($doc) > strlen($prefix)) {
+        if (strpos($doc, $prefix) === 0 && strlen($doc) > strlen($prefix)) {
             return true;
         }
     }
@@ -48,7 +48,7 @@ function resultLinks(string $html, string $mode, string $baseKey, array $base): 
             }
             $length = strcspn($href, '?#');
             $doc = substr($href, 0, $length);
-            if ($doc === '' || str_contains($doc, '/') || $doc === '.' || $doc === '..') {
+            if ($doc === '' || strpos($doc, '/') !== false || $doc === '.' || $doc === '..') {
                 return $match[0];
             }
             $url = documentUrl($mode, $baseKey, $base, rawurldecode($doc)) . substr($href, $length);

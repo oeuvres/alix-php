@@ -8,6 +8,7 @@ use Oeuvres\Alix\Alix;
 use function FastRoute\simpleDispatcher;
 use function Oeuvres\Alix\matchesDocPrefix;
 use function Oeuvres\Alix\render;
+use function Oeuvres\Alix\requestPath;
 use function Oeuvres\Alix\resultLinks;
 
 require dirname(__DIR__) . '/vendor/autoload.php';
@@ -44,7 +45,12 @@ $router = simpleDispatcher(static function (RouteCollector $routes) use ($mode):
     }
 });
 
-$uri = parse_url($_SERVER['REQUEST_URI'] ?? '/', PHP_URL_PATH) ?: '/';
+$uri = requestPath();
+if ($uri === null) {
+    http_response_code(404);
+    render('error', ['title' => 'Not found', 'message' => 'Page unavailable.']);
+    return;
+}
 $route = $router->dispatch($_SERVER['REQUEST_METHOD'] ?? 'GET', rawurldecode($uri));
 if ($route[0] !== Dispatcher::FOUND) {
     http_response_code($route[0] === Dispatcher::METHOD_NOT_ALLOWED ? 405 : 404);

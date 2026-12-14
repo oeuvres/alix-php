@@ -8,8 +8,11 @@ use RuntimeException;
 
 final class Alix
 {
-    public function __construct(private readonly string $api)
+    private string $api;
+
+    public function __construct(string $api)
     {
+        $this->api = $api;
     }
 
     /**
@@ -53,13 +56,8 @@ final class Alix
                 }
 
                 $bases = json_decode($response['body'], true, 512, JSON_THROW_ON_ERROR);
-                if (!is_array($bases) || ($bases !== [] && array_is_list($bases))) {
+                if (!is_array($bases) || !self::isRegistry($bases)) {
                     throw new RuntimeException('Invalid Alix metadata registry');
-                }
-                foreach ($bases as $key => $base) {
-                    if (!is_string($key) || !is_array($base)) {
-                        throw new RuntimeException('Invalid Alix corpus metadata');
-                    }
                 }
 
                 $temporary = tempnam($directory, '.bases-');
@@ -130,6 +128,17 @@ final class Alix
         return ['status' => (int) $matches[1], 'body' => $body];
     }
 
+    /** Validate the corpus registry from either the servlet or the cache. */
+    private static function isRegistry(array $data): bool
+    {
+        foreach ($data as $key => $base) {
+            if (!is_string($key) || !is_array($base)) {
+                return false;
+            }
+        }
+        return true;
+    }
+
     /** @return array<string, array<string, mixed>>|null */
     private static function readCache(string $file): ?array
     {
@@ -141,7 +150,7 @@ final class Alix
             return null;
         }
         $data = json_decode($content, true);
-        return is_array($data) && !array_is_list($data) ? $data : null;
+        return is_array($data) && self::isRegistry($data) ? $data : null;
     }
 
     private static function fresh(string $file, int $ttl): bool

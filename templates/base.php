@@ -1,4 +1,4 @@
-<h1><?= $e($base['title']) ?></h1>
+<h1><?= $e($title) ?></h1>
 <?php
 $q = '';
 $results = null;

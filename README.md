@@ -1,12 +1,24 @@
 # alix-php — minimal frontend skeleton
 
-PHP 8.1+, FastRoute 1.3, native PHP templates. No CSS or JavaScript.
+PHP 7.4 or 8.x, FastRoute 1.3, native PHP templates. No CSS or JavaScript.
 
 ## Install
 
 ```sh
 composer install
 ```
+
+Composer targets PHP 7.4.33 for dependency resolution, including on PHP 8.x
+development machines. When migrating from the previous PHP 8.1 requirement,
+regenerate the lock file and Composer autoload files:
+
+```sh
+composer update --lock
+composer install --no-dev
+```
+
+PHP 7.4 is no longer supported upstream. Use a supported PHP release whenever
+possible.
 
 Edit `config.php`:
 
