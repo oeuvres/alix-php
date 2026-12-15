@@ -20,10 +20,10 @@ if (PHP_SAPI === 'cli-server') {
     }
 }
 
-require dirname(__DIR__) . '/vendor/autoload.php';
-require dirname(__DIR__) . '/src/functions.php';
+require __DIR__ . '/vendor/autoload.php';
+require __DIR__ . '/src/functions.php';
 
-$config = require dirname(__DIR__) . '/config.php';
+$config = require __DIR__ . '/config.php';
 $mode = $config['mode'];
 if (!in_array($mode, ['single', 'multi'], true)) {
     throw new LogicException('Invalid Alix mode');
