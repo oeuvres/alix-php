@@ -31,7 +31,7 @@ if (!in_array($mode, ['single', 'multi'], true)) {
 
 $alix = new Alix($config['api']);
 try {
-    $bases = $alix->bases($config['cacheFile'], $config['cacheTtl']);
+    $bases = $alix->bases($config['cacheDir'], $config['cacheTtl']);
 } catch (RuntimeException $exception) {
     error_log($exception->getMessage());
     http_response_code(502);

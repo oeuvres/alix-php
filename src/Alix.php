@@ -21,15 +21,15 @@ final class Alix
      *
      * @return array<string, array<string, mixed>>
      */
-    public function bases(string $cacheFile, int $ttl = 300): array
+    public function bases(string $cacheDir, int $ttl = 300): array
     {
+        $cacheFile = $cacheDir . '/bases.json';
         $cached = self::readCache($cacheFile);
         if ($cached !== null && self::fresh($cacheFile, $ttl)) {
             return $cached;
         }
 
-        $directory = dirname($cacheFile);
-        if (!is_dir($directory) && !mkdir($directory, 0775, true) && !is_dir($directory)) {
+        if (!is_dir($cacheDir) && !mkdir($cacheDir, 0775, true) && !is_dir($cacheDir)) {
             throw new RuntimeException('Cannot create Alix metadata cache directory');
         }
 
@@ -60,7 +60,7 @@ final class Alix
                     throw new RuntimeException('Invalid Alix metadata registry');
                 }
 
-                $temporary = tempnam($directory, '.bases-');
+                $temporary = tempnam($cacheDir, '.bases-');
                 if ($temporary === false) {
                     throw new RuntimeException('Cannot write Alix metadata cache');
                 }
