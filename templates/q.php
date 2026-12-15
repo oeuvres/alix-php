@@ -40,7 +40,7 @@
 
     </aside>
 
-    <main id="alix-main">
+    <section id="alix-main" aria-label="Résultats de recherche">
 
       <div id="alix-filter">
 
@@ -143,6 +143,6 @@
       <div id="alix-results" aria-live="polite"></div>
       <noscript>JavaScript est nécessaire pour la recherche.</noscript>
 
-    </main>
+    </section>
 
   </div>

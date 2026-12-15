@@ -26,64 +26,6 @@
   padding: 0.5rem 0 2rem 0rem;
 }
 
-.searchfield {
-  position: relative;
-  display: flex;
-  align-items: center;
-  width: 100%;
-  min-width: 0;
-}
-
-.searchfield .icon-search {
-  position: absolute;
-  left: 0.3rem;
-  top: 50%;
-  transform: translateY(-50%);
-  pointer-events: none;
-  color: var(--color-hot);
-}
-
-input[type="search"]::-webkit-search-cancel-button {
-  display: none;
-}
-
-.searchfield button.reset {
-  position: absolute;
-  right: 0rem;
-  top: 50%;
-  transform: translateY(-50%);
-  color: hsla(0, 0%, 50%, 0.5);
-  background-color: transparent;
-  border: none;
-  min-width: 2rem;
-  min-height: 2rem;
-  padding: 0;
-  box-shadow: none;
-}
-
-.searchfield button.reset:hover {
-  color: hsla(0, 0%, 30%, 1);
-  box-shadow: none;
-}
-
-
-#alix-q {
-  align-self: center;
-  display: block;
-  border: 1px solid var(--ui-border);
-  font-family: var(--ui-font-family);
-  font-size: 1.5rem;
-  width: 100%;
-  min-width: 0;
-  padding: 0 2rem;
-  background: var(--ui-bg-highlight, #fff);
-  border-radius: 0.5rem;
-}
-
-#alix-q:focus-visible {
-  outline: none;
-}
-
 #alix-filter {
   padding: 0.5rem;
 }
@@ -502,8 +444,7 @@ input[type="number"].year {
 }
 
 #alix-search { min-width: 0; }
-#alix-search .result-title a:focus-visible,
-#alix-q:focus-visible { outline: 2px solid var(--color-accent); outline-offset: -2px; }
+#alix-search .result-title a:focus-visible { outline: 2px solid var(--color-accent); outline-offset: -2px; }
 @media (max-width: 760px) {
   #alix-search { flex-direction: column; }
   #alix-aside { position: static; height: auto; width: 100%; }

@@ -1,0 +1,2917 @@
+/*! Teinte.css, generic TEI styling, https://github.com/oeuvres/teinte   */
+
+
+/*
+ * Part of Teinte https://github.com/oeuvres/teinte
+ * Copyright (c) 2024 frederic.glorieux@fictif.org & Centre Jean Piaget / Université de Genève
+ * Copyright (c) 2020 frederic.glorieux@fictif.org
+ * Copyright (c) 2013 frederic.glorieux@fictif.org & LABEX OBVIL
+ * Copyright (c) 2012 frederic.glorieux@fictif.org
+ * Copyright (c) 2007 frederic.glorieux@fictif.org & École Nationale des Chartes
+ * BSD-3-Clause https://opensource.org/licenses/BSD-3-Clause
+ */
+
+/* General rules first, explicit rendering classes next, then progressively
+   more specialized TEI and interface styles. Keep contextual rules with
+   their component and ordinary component rules before their variants.
+   Theme-wide font assignments and reading conventions belong in Theme.
+   Keep responsive and print overrides at the end. */
+
+/* #region Theme and shared typography */
+/* Theme variables, font families and common reading conventions. */
+
+:root {
+  --color-accent: #be1622;
+  --color-bg: #fff;
+  --color-bg-active: #e2ded0;
+  --color-bg-alt: #f5f5f5;
+  --color-border: #e2ded0;
+  --color-border-alt: #c9c6bb;
+  --color-hover: rgba(255, 255, 255, 0.3);
+  --color-hover-alt: rgba(226, 222, 208, 0.3);
+  --color-shadow: rgba(0, 0, 0, 0.25);
+  --color-text: #181a1b;
+  --color-text-alt: #757575;
+  --color-button-bg-active: var(--color-bg-active);
+  --color-button-hover: var(--color-hover);
+  --color-button-bg: var(--color-toolbar-bg);
+  --color-button-border: var(--color-border);
+  --color-button-focus: var(--color-accent);
+  --color-button-shadow: var(--color-shadow);
+  --color-button-text: var(--color-text);
+  --color-link: var(--color-accent);
+  --color-toolbar-bg: var(--color-bg);
+  --color-toolbar-text: var(--color-text);
+  --text-font-family: system-ui, sans-serif;
+  --ui-font-family: system-ui, sans-serif;
+}
+
+/* Main reading font. */
+html,
+body {
+  font-family: var(--text-font-family);
+}
+
+/* Interface markers and non-selectable labels. */
+.bookmark,
+.cb,
+div.biblverse span.lb::after,
+.mark a.prev,
+.mark a.next,
+.noselect,
+.noteback,
+.noteref,
+.pb,
+small.l,
+small.l-n,
+.unselectable {
+  font-family: var(--ui-font-family);
+  user-select: none;
+}
+
+/* Secondary content and navigation. */
+.note,
+table.data,
+table.table,
+table.search,
+.witness,
+.toc,
+ol.tree {
+  font-family: var(--ui-font-family);
+}
+
+/* Keep preformatted labels in their surrounding font. */
+pre .label {
+  font-family: inherit;
+}
+
+/* Shared justification and hyphenation. */
+blockquote,
+dd,
+p.p,
+div.p,
+.argument,
+.availability,
+div.bibl,
+li.bibl,
+p.bibl,
+.dialogue li,
+.justify,
+aside.note,
+div.note,
+div.stage {
+  text-align: justify;
+  text-justify: inter-word;
+  hyphens: auto;
+  hyphenate-limit-chars: 8 3 4;
+}
+
+/* #endregion */
+
+/* #region HTML defaults */
+/* Native HTML defaults, basic layout, links and resets. */
+
+html {
+  font-size: 100%;
+  background: var(--color-bg);
+  color: var(--color-text);
+  line-height: 1.5;
+  font-optical-sizing: auto;
+  box-sizing: border-box;
+}
+
+html,
+body {
+  max-width: 100vw;
+  min-height: 100vh;
+  margin: 0;
+  padding: 0;
+}
+
+*,
+*:after,
+*:before {
+  box-sizing: inherit;
+}
+
+:target {
+  outline: none;
+}
+
+[hidden],
+template {
+  display: none;
+}
+
+article {
+  clear: both;
+}
+
+section {
+  display: block;
+  clear: both;
+  margin-bottom: 3em;
+}
+
+aside header {
+  border: none;
+  padding-right: 1em;
+}
+
+article a {
+  background-color: transparent;
+  text-decoration: none;
+  color: var(--color-link);
+}
+
+article a:active,
+article a:hover {
+  outline: none;
+}
+
+article a:hover {
+  background-color: var(--color-hover);
+  color: var(--color-text);
+  border-color: inherit;
+  text-decoration: none;
+}
+
+a img {
+  border: none;
+}
+
+abbr[title] {
+  border-bottom: none;
+  text-decoration: underline;
+  text-decoration: underline dotted;
+}
+
+acronym {
+  font-variant-caps: small-caps;
+}
+
+address {
+  font-style: normal;
+  line-height: 1.1;
+}
+
+audio,
+canvas,
+progress,
+video {
+  display: inline-block;
+  vertical-align: baseline;
+}
+
+audio:not([controls]) {
+  display: none;
+  height: 0;
+}
+
+cite {
+  font-style: normal;
+}
+
+dfn {
+  font-style: normal;
+}
+
+dt {
+  font-weight: bold;
+}
+
+hr {
+  height: 0;
+  overflow: visible;
+  color: var(--color-border);
+  border-left: none;
+  border-top: 1px solid var(--color-border);
+  border-bottom: 1px solid var(--color-border-alt);
+}
+
+i > i {
+  font-weight: normal;
+}
+
+i > i > i {
+  font-weight: italic;
+}
+
+
+img,
+table {
+  max-width: 100%;
+  height: auto;
+}
+
+optgroup {
+  font-weight: bold;
+}
+
+pre {
+  white-space: pre;
+  width: 95%;
+  line-height: 1;
+  border-left: 1px dotted var(--color-border);
+  padding-left: 10px;
+  overflow: auto;
+  overflow-y: hidden;
+}
+
+small {
+  font-weight: normal;
+  font-size: 80%;
+}
+
+summary {
+  cursor: pointer;
+}
+
+summary i {
+  font-weight: 100;
+}
+
+svg:not(:root) {
+  overflow: hidden;
+}
+
+table,
+td,
+code,
+dd {
+  font-size: inherit;
+  font-family: inherit;
+}
+
+header {
+  clear: both;
+}
+
+img {
+  max-width: 100%;
+  height: auto;
+  border: 0;
+}
+
+q {
+  quotes: none;
+}
+
+q:before,
+q:after {
+  content: "";
+}
+
+i i,
+i em,
+em i,
+em em {
+  font-style: normal;
+}
+
+kbd {
+  font-family: inherit;
+  font-variant-caps: small-caps;
+}
+
+samp {
+  font-family: inherit;
+  font-style: italic;
+}
+
+sub {
+  bottom: -0.25em;
+}
+
+sup {
+  top: -0.5em;
+}
+
+sup,
+sub {
+  font-size: 75%;
+  line-height: 0;
+  position: relative;
+  vertical-align: baseline;
+  font-variant: normal;
+  text-transform: none;
+}
+
+/* #endregion */
+
+
+/* #region Headings and document structure */
+/* Ordinary headings first, then document-specific heading variants. */
+
+h1,
+h2,
+h3,
+h4,
+h5,
+h6 {
+  clear: both;
+  hyphens: none;
+  page-break-inside: avoid;
+  break-inside: avoid;
+  break-after: avoid;
+  break-before: avoid;
+  orphans: 0;
+}
+
+h1 {
+  font-size: 130%;
+  font-weight: 600;
+  margin: 2em 0;
+  text-align: center;
+  hyphens: none;
+}
+
+h1 a,
+h1 a:link,
+h1 a:visited,
+h2 a,
+h2 a:link,
+h2 a:visited,
+h3 a,
+h3 a:link,
+h3 a:visited {
+  text-decoration: none;
+  color: inherit;
+}
+
+h1 small {
+  font-weight: normal;
+  opacity: 1;
+  letter-spacing: normal;
+  font-variant: normal;
+  text-shadow: none;
+}
+
+h2 {
+  clear: both;
+  font-size: 130%;
+  margin: 2em 0;
+  text-align: center;
+  hyphens: none;
+  font-weight: 600;
+}
+
+h3 {
+  font-size: 117%;
+  clear: both;
+  font-weight: bold;
+  margin-top: calc(2em/1.17);
+  margin-bottom: calc(1em/1.17);
+  padding-top: 0;
+  text-indent: 0;
+}
+
+h5,
+h6 {
+  font-size: 100%;
+}
+
+article>header {
+  margin-bottom: 2em;
+}
+
+footer h4 {
+  margin-top: 0;
+  margin-bottom: 0;
+}
+
+section.article {
+  border-bottom: 2px white solid;
+  margin-top: 0;
+  padding-top: 2em;
+}
+
+section.article h2 {
+  margin-top: 0;
+}
+
+h1.i,
+h2.sub,
+h2.i,
+h3.sub,
+h4.sub,
+h5.sub,
+h6.sub {
+  font-style: italic;
+  font-weight: normal;
+  border: none;
+  margin-top: 0;
+  padding-top: 0;
+}
+
+h1.main {
+  margin-top: 2em;
+}
+
+h1.sub {
+  font-size: 100%;
+  padding-top: 0;
+}
+
+.subtitle {
+  font-style: italic;
+  font-weight: normal;
+  text-align: center;
+  hyphens: none;
+  font-size: 200%;
+  margin-bottom: calc(2em / 2);
+}
+
+section section .subtitle {
+  font-size: 150%;
+}
+
+header.center {
+  text-align: center;
+}
+
+header.center>* {
+  line-height: 1.2em;
+}
+
+header.center h1 {
+  font-weight: normal;
+  border: none;
+}
+
+header.center .titleresp {
+  font-size: 1.5em;
+}
+
+h1.collection {
+  text-transform: uppercase;
+}
+
+h1.collection,
+h1.collection-sub {
+  font-weight: normal;
+  padding: 0;
+  margin: 0;
+}
+
+p.label,
+div.label {
+  margin: 1em 0 0.5em 0;
+  line-height: 1.05;
+  text-align: center;
+  hyphens: none;
+  text-indent: 0;
+  padding-left: 0;
+  font-weight: bold;
+}
+
+
+/* #endregion */
+
+/* #region Paragraphs and quotations */
+/* Running text, quotations and introductory or concluding paratext. */
+
+.footnote p,
+p.p,
+div.p,
+.dialogue li {
+  margin: 0;
+  text-align: justify;
+}
+
+p.p {
+  text-indent: 2em;
+}
+
+blockquote.q {
+  font-style: italic;
+}
+
+blockquote.q,
+blockquote.quote {
+  margin: 0 0 0 0.5em;
+  padding: 0.4em 0em 0.6em 1em;
+  line-height: 1.2;
+  color: var(--color-text-alt);
+}
+
+blockquote.q i,
+blockquote.q em {
+  font-style: normal;
+}
+
+q.quote {
+  font-style: italic;
+}
+
+q.quote em,
+q.quote i,
+q.quote q {
+  font-style: normal;
+}
+
+.argument {
+  margin: calc(2em/1.05) 0 calc(3em/1.05) 0;
+  font-size: 105%;
+  text-indent: 0;
+  font-style: italic;
+  text-align: justify;
+}
+
+.argument em,
+.argument i {
+  font-style: normal;
+}
+
+p.argument {
+  font-style: normal;
+  text-indent: 2em;
+}
+
+.argument p {
+  text-indent: 0;
+}
+
+.byline {
+  text-align: right;
+  margin-left: 2em;
+  text-indent: 0;
+}
+
+aside .byline {
+  margin-top: 0;
+  text-align: left;
+  margin: 0 20% 0 0;
+}
+
+.dateline {
+  margin: 2em 0;
+  text-align: right;
+  text-indent: 0;
+}
+
+.epigraph {
+  margin: calc(2em/0.92) 0 calc(3em/0.92) calc(5em/0.92);
+  font-size: 92%;
+}
+
+.floatingText {
+  font-size: 80%;
+  line-height: 1.2;
+  padding: 0% 1% 1% 5%;
+  background-color: var(--color-bg-active);
+}
+
+.opener {
+  margin-bottom: 1em;
+}
+
+.p.manuscrits {
+  font-size: 80%;
+  margin-top: calc(2em/0.80);
+  background-color: var(--color-bg-alt);
+  border-radius: 8px;
+}
+
+.signed {
+  margin-top: 2em;
+  margin-bottom: 2em;
+  text-indent: 0;
+  text-align: right;
+}
+
+.trailer {
+  font-style: italic;
+  text-align: center;
+  hyphens: none;
+  text-indent: 0;
+}
+
+div.question,
+p.question {
+  font-weight: 300;
+  text-align: justify;
+  font-style: italic;
+  text-align: left;
+  font-size: 95%;
+  line-height: inherit;
+}
+
+div.question i,
+p.question i,
+div.question em,
+p.question em {
+  font-style: normal;
+}
+
+.questions {
+  margin: 1em 0 1em 0;
+}
+
+div.salute,
+p.salute {
+  margin: 1em 0 1em 0;
+  text-align: left;
+  text-indent: 2em;
+}
+
+.letter .salute {
+  text-align: left;
+  font-style: inherit;
+}
+
+blockquote.quote .label {
+  margin: 0.5em 0 0.25em 2em;
+}
+
+/* #endregion */
+
+/* #region Character typography and semantic inline elements */
+/* Inline names, titles, foreign words and semantic annotations. */
+
+.foreign {
+  font-style: italic;
+}
+
+.forename {
+  font-variant: normal;
+}
+
+.surname {
+  font-variant-caps: small-caps;
+}
+
+.title {
+  font-style: italic;
+}
+
+.taxon > .authority
+.title > abbr {
+  font-variant-caps: small-caps;
+}
+
+.title > em,
+.title > i,
+.title > .title,
+.title > .sc
+.title > i,
+i > .title,
+.i > .title {
+  font-style: normal;
+}
+
+
+/* TEI <date type="century"> → <data class="date century">.
+   Other dates, numbers and normalized names have no automatic typography. */
+.century {
+  font-variant-caps: all-small-caps;
+}
+
+.century sup,
+.century sub {
+  font-variant-caps: normal;
+}
+
+/* #endregion */
+
+/* #region Rendering utilities */
+/* Explicit source rendering classes and common formatting overrides. */
+
+p.p.no {
+  margin-top: 1em;
+  text-indent: 0;
+}
+
+p.noindent,
+p.autofirst {
+  text-indent: 0;
+}
+
+.i,
+.italic {
+  font-style: italic;
+}
+
+.i > i,
+.italic > i,
+.i > em,
+.italic > em,
+.i > .title,
+.italic > .title {
+  font-style: normal;
+}
+
+i > abbr {
+  font-style: normal;
+}
+
+.b,
+.bold {
+  font-weight: bold;
+}
+
+.u,
+.underline {
+  text-decoration: underline;
+}
+
+.sc,
+.smallcaps,
+.small-caps,
+.pmaj {
+  font-variant-caps: small-caps;
+}
+
+blockquote .sc,
+.i .sc {
+  font-style: normal;
+}
+
+.sc.i {
+  font-style: italic;
+}
+
+.uc,
+.uppercase,
+.maj {
+  text-transform: uppercase;
+}
+
+.ls,
+.letter-spacing {
+  letter-spacing: 0.2em;
+}
+
+.big {
+  font-size: 130%;
+}
+
+.larger {
+  font-size: larger;
+  font-weight: bold;
+}
+
+.small {
+  font-size: 70%;
+}
+
+.sb {
+  font-size: 200%;
+  margin: calc(1em / 2);
+  text-indent: 0;
+}
+
+.alert {
+  color: var(--color-accent);
+  font-size: 120%;
+}
+
+span.exquote {
+  font-style: normal;
+}
+
+.he {
+  direction: rtl;
+  display: inline-block;
+}
+
+.normal,
+div.normal,
+.n {
+  quotes: "" "";
+  color: inherit;
+  font-weight: normal;
+  font-style: normal;
+  text-decoration: none;
+  border-bottom: none;
+  font-variant: normal;
+  text-transform: none;
+}
+
+p.center,
+blockquote.center>* {
+  text-align: center;
+  hyphens: none;
+  text-indent: 0;
+  margin-left: auto;
+  margin-right: auto;
+  padding-left: 0;
+}
+
+.center h1,
+.center h2,
+.center h3,
+.center h4,
+.center .l,
+.center p {
+  text-align: inherit;
+  text-indent: 0;
+}
+
+.center li {
+  text-align: left;
+}
+
+span.center {
+  display: block;
+  hyphens: none;
+}
+
+div.left {
+  text-align: left;
+}
+
+p.right {
+  margin-bottom: 1em;
+  text-align: right;
+}
+
+.hanging,
+p.hanging {
+  margin-left: 2em;
+  text-indent: -2em;
+}
+
+.lmarg1 {
+  margin-left: 2em;
+}
+
+p.lmarg1,
+p.lmarg2,
+p.lmarg3,
+p.lmarg4,
+p.lmarg25,
+p.lmarg50 {
+  text-indent: 0;
+}
+
+.lmarg2 {
+  margin-left: 3em;
+}
+
+.lmarg3 {
+  margin-left: 4.5em;
+}
+
+.lmarg4 {
+  margin-left: 6em;
+}
+
+.lmarg25 {
+  margin-left: 25%;
+}
+
+.lmarg50 {
+  margin-left: 50%;
+}
+
+.margin {
+  margin-left: 20%;
+  text-indent: 0;
+}
+
+div.border,
+blockquote.border {
+  margin: 1em 0;
+  border: 1px solid var(--color-border);
+  padding: 0.5em 1.5em;
+}
+
+.center.border {
+  padding: 0.2em 0.5em;
+  display: table;
+}
+
+.noborder {
+  border: none;
+}
+
+.clear {
+  clear: both;
+}
+
+.clear:after {
+  content: " ";
+  display: block;
+  height: 0;
+  clear: both;
+  visibility: hidden;
+}
+
+hr.dots {
+  border: none;
+  border-bottom: 2.6px dotted var(--color-border);
+}
+
+.p.dropcap,
+.l.dropcap {
+  text-indent: 0;
+  padding-left: 0;
+}
+
+.dropcap::first-letter {
+  display: block;
+  font-weight: bold;
+  padding-top: 10px;
+  margin-right: 5px;
+  font-size: 3.5em;
+  float: left;
+  line-height: 1;
+}
+
+p.dropcap {
+  margin-top: 1em;
+}
+
+.i .dropcap::first-letter {
+  margin-right: 10px;
+}
+
+span.initial2,
+span.initial4 {
+  font-variant-caps: small-caps;
+  font-weight: bold;
+}
+
+p.initial4::first-letter {
+  display: block;
+  font-weight: bold;
+  margin-top: -0.8em;
+  margin-left: -0.2em;
+  margin-right: 5px;
+  font-size: 6em;
+  float: left;
+  line-height: 1;
+}
+
+p.initial2::first-letter {
+  display: block;
+  font-weight: bold;
+  font-size: 2.8em;
+  float: left;
+  line-height: 1;
+  padding-top: 0.2em;
+  margin-right: 0.2em;
+}
+
+.dinkus,
+.ornament.star {
+  letter-spacing: 0.6em;
+}
+
+.dinkus,
+div.ornament {
+  line-height: 0.95;
+  margin: 1em 5em;
+  text-align: center;
+  hyphens: none;
+}
+
+hr.clear {
+  visibility: hidden;
+  height: 0;
+}
+
+article::after,
+.clearfix::after {
+  content: "";
+  clear: both;
+  display: table;
+}
+
+mark,
+b.mark,
+a.mark {
+  background-color: var(--color-bg-alt);
+  font-weight: bold;
+}
+
+a:target,
+mark:target,
+b.mark:target {
+  background-color: var(--color-bg-alt);
+}
+
+/* #endregion */
+
+/* #region Lists and labels */
+/* Lists, labels, dictionary entries and list numbering. */
+
+ul,
+ol {
+  padding-left: 2em;
+  orphans: 2;
+  widows: 2;
+}
+
+li {
+  break-inside: avoid;
+}
+
+li:last-child {
+  break-before: avoid;
+}
+
+footer ol,
+footer ul {
+  margin-top: 0;
+  margin-bottom: 0;
+}
+
+li.item {
+  line-height: 1.2;
+  margin-top: 0.25em;
+  margin-bottom: 0.25em;
+}
+
+li.item blockquote {
+  margin: 1em 0 1em 0;
+}
+
+li.item p {
+  margin: 0;
+}
+
+li.item pre {
+  margin: 0;
+}
+
+li.item blockquote p {
+  text-indent: 2em;
+}
+
+li.item>p:first-child {
+  text-indent: 0;
+}
+
+li.label {
+  list-style-type: none;
+  text-align: center;
+  margin-top: 1em;
+  margin-bottom: 0.5em;
+  display: block;
+}
+
+li.label i {
+  font-weight: bold;
+}
+
+ol>li.label {
+  counter-increment: none;
+}
+
+dl.dl dd {
+  margin-top: 0em;
+  margin-bottom: 0.5em;
+}
+
+dl.dl dt {
+  font-weight: 900;
+}
+
+.entry>* {
+  margin-left: 2em;
+}
+
+.entry>.form {
+  font-weight: bold;
+  margin-left: 0;
+}
+
+div.index {
+  background-color: var(--color-bg-alt);
+  padding: 0.2em 1em;
+}
+
+.circle {
+  list-style-type: circle;
+}
+
+.decimal {
+  list-style-type: decimal;
+}
+
+.decimal-leading-zero {
+  list-style-type: decimal-leading-zero;
+}
+
+.lower-alpha {
+  list-style-type: lower-alpha;
+}
+
+.lower-greek {
+  list-style-type: lower-greek;
+}
+
+ul.none,
+ol.none,
+ul.simple,
+ol.simple {
+  list-style-type: none;
+}
+
+ol.a,
+.lower-latin {
+  list-style-type: lower-latin;
+}
+
+ol.i,
+.lower-roman {
+  list-style-type: lower-roman;
+}
+
+.square {
+  list-style-type: square;
+}
+
+.upper-alpha {
+  list-style-type: upper-alpha;
+}
+
+ol.A,
+.upper-latin {
+  list-style-type: upper-latin;
+}
+
+ol.I,
+.upper-roman {
+  list-style-type: upper-roman;
+}
+
+.upper-roman>li {
+  margin-top: 1em;
+  margin-bottom: 1em;
+}
+
+/* #endregion */
+
+/* #region Tables */
+/* Native table defaults, printed tables, data tables and alignment. */
+
+caption {
+  font-size: 110%;
+  color: inherit;
+  font-weight: bold;
+  text-align: center;
+  hyphens: none;
+  padding: 4px 2px 2px 2px;
+}
+
+table a {
+  border: none;
+}
+
+table a:hover {
+  border-width: 0;
+}
+
+tfoot {
+  border-top: solid 1px var(--color-text);
+}
+
+th {
+  padding: 1px 0.5em;
+}
+
+thead {
+  background-color: var(--color-bg-active);
+}
+
+table.data,
+table.table,
+table.search {
+  border: 1px solid;
+  border-color: var(--color-border);
+  margin-top: 1em;
+  margin-bottom: 2em;
+  border-collapse: collapse;
+}
+
+table.text,
+table.table {
+  width: 100%;
+}
+
+table.table p {
+  line-height: 1.1;
+}
+
+table.table pre {
+  font-size: 110%;
+  white-space: normal;
+}
+
+table.table td {
+  padding: 1px 0.5em;
+  border-top: 1px var(--color-border) solid;
+  border-left: 1px var(--color-border) solid;
+}
+
+table.table th,
+table.data th {
+  vertical-align: middle;
+  text-align: right;
+  padding: 5px 0.5em 5px 0.5em;
+  background-color: var(--color-bg-alt);
+  border: none;
+  border-right: 2px var(--color-bg) solid;
+  border-bottom: 2px var(--color-bg) solid;
+}
+
+table.table tr.head td {
+  padding-top: 0.5em;
+  border-left: none;
+  border-right: none;
+  font-style: italic;
+}
+
+table.table tr.head td.data {
+  font-style: normal;
+  font-weight: bold;
+}
+
+thead td,
+table.data thead td {
+  background-color: var(--color-bg);
+  padding: 5px 0.5em;
+  border-bottom: var(--color-bg) solid 1px;
+}
+
+table.data {
+  font-size: 85%;
+  line-height: 1.1;
+}
+
+table.data td {
+  padding: 1px 0.25em 1px 0.5em;
+  text-align: right;
+  border-bottom: 1px solid var(--color-border);
+  border-top: 1px solid var(--color-border);
+  border-left: 1px solid var(--color-text);
+  border-right: 1px solid var(--color-text);
+}
+
+td.data p {
+  text-align: left;
+  text-indent: 0;
+}
+
+table.data td a {
+  padding: 1px 0.5em;
+  display: block;
+}
+
+table.data tr:hover,
+table.data tr:hover th {
+  background-color: var(--color-bg-alt);
+}
+
+table.data td a:hover {
+  background-color: var(--color-bg-alt);
+}
+
+table.graph th {
+  font-weight: normal;
+  background-color: var(--color-bg-alt);
+}
+
+table.noborder,
+table.noborder td {
+  border: none;
+}
+
+th.border,
+td.border {
+  border: var(--color-border) 1px solid;
+  padding: 2px 0.5em;
+}
+
+td.left,
+th.left {
+  text-align: left;
+}
+
+td.center,
+th.center {
+  text-align: center;
+  hyphens: none;
+}
+
+td.right,
+th.right {
+  text-align: right;
+}
+
+td.top,
+th.top {
+  vertical-align: top;
+}
+
+td.middle,
+th.middle {
+  vertical-align: middle;
+}
+
+td.bottom,
+th.bottom {
+  vertical-align: bottom;
+}
+
+.table-container {
+  overflow-x: auto;
+  -webkit-overflow-scrolling: touch;
+}
+
+/* Keep wide printed tables scrollable without widening the document. */
+.table-container > table {
+  border-collapse: collapse;
+  width: max-content;
+  min-width: 100%;
+  max-width: none;
+}
+
+/* #endregion */
+
+/* #region Notes and editorial interventions */
+/* Notes, glosses, marginalia, reference links and editorial highlights. */
+
+.note:target,
+.marginnote:target,
+.l:target {
+  border: 0.1pt solid var(--color-border);
+}
+
+.note {
+  font-size: 90%;
+  line-height: 1.25;
+  margin: 1px 0 calc(1em / 0.9) 0;
+  clear: both;
+  position: relative;
+}
+
+p.note {
+  text-indent: 0;
+  margin-top: 0.5em;
+  margin-bottom: 0.5em;
+}
+
+.note blockquote {
+  margin: 0.5em 0em 0.5em 2em;
+}
+
+.note p {
+  margin: 0;
+  line-height: inherit;
+  text-indent: 1em;
+}
+
+.note p:first-of-type,
+.note p.noindent,
+.note p.autofirst {
+  text-indent: 0;
+}
+
+.footnotes {
+  margin-top: 3em;
+  margin-bottom: 1em;
+}
+
+hr.footnotes {
+  width: 15%;
+  text-align: left;
+  margin-right: auto;
+  margin-left: 0;
+}
+
+.marginnote {
+  float: right;
+  text-indent: 0;
+  clear: both;
+  margin: 1px -10em 1px 1em;
+  border: 1px var(--color-border) solid;
+  box-shadow: 10px 0px 10px var(--color-bg-active);
+  padding: 0.1em 0.5em;
+  background: var(--color-hover);
+  z-index: 5;
+  position: relative;
+  width: 15em;
+  text-align: right;
+  line-height: 1.2;
+}
+
+.marginnote a {
+  border: none;
+  text-decoration: none;
+}
+
+body.nota {
+  box-shadow: 10px 0px 50px var(--color-bg-active);
+  height: auto;
+  width: 5em;
+  margin: 3em auto 2em auto;
+  padding: 1em;
+  background: var(--color-bg);
+}
+
+.note-margin-left {
+  float: left;
+  margin-left: -2em;
+  margin-right: 0.5em;
+}
+
+.note-page {
+  font-size: 80%;
+}
+
+.noteback {
+  display: inline-block;
+  vertical-align: baseline;
+}
+
+.noteref,
+.noteback {
+  font-variant-numeric: lining-nums;
+  text-decoration: none;
+  font-style: normal;
+  border-radius: 40%;
+  border: 0.5px solid var(--color-accent);
+  color: var(--color-accent);
+  line-height: 1.1;
+  padding: 0 0.5ex;
+  font-size: 90%;
+}
+
+h1 .noteback,
+h1 .noteref,
+h2 .noteback,
+h2 .noteref,
+h3 .noteback,
+h3 .noteref {
+  font-size: 1rem;
+}
+
+.noteref sup {
+  font-size: 100%;
+  vertical-align: baseline;
+  top: 0;
+}
+
+.noteback:hover {
+  border-color: var(--color-accent);
+  color: var(--color-accent) !important;
+}
+
+.noteref:hover {
+  color: inherit;
+}
+
+.notes-abc,
+.notes-123,
+.notes-misc {
+  margin-top: 0.5em;
+}
+
+li.mark,
+.footnotes div.mark {
+  padding-top: 1em;
+  border: 1px var(--color-border) solid;
+  background-color: var(--color-bg-alt);
+  padding: 1px;
+}
+
+.choice:not(data) {
+  background-color: var(--color-bg-active);
+}
+
+p dfn.gloss,
+div.gloss {
+  padding: 5px 5px 5px 5px;
+  border-radius: 10px;
+  line-height: 1.1;
+  text-align: left;
+  font-size: small;
+  background-color: var(--color-bg-active);
+  text-indent: 0;
+}
+
+div.l dfn.gloss {
+  display: block;
+  position: absolute;
+  padding: 5px 5px 5px 5px;
+  border-radius: 10px;
+  line-height: 1.1;
+  text-align: left;
+  float: right;
+  margin-left: 25em;
+  width: 250px;
+  font-size: small;
+  background-color: var(--color-bg-active);
+  text-indent: 0;
+}
+
+/* #endregion */
+
+/* #region Figures and illustrations */
+/* Images, figures, captions, sizing, alignment and embedded objects. */
+
+p img {
+  vertical-align: top;
+}
+
+p img {
+  margin-right: 0.25em;
+}
+
+img.right {
+  float: right;
+  margin-right: 0;
+  margin-left: 0.25em;
+}
+
+figure {
+  display: block;
+  position: relative;
+  line-height: 1.05;
+  margin: 0;
+  text-align: left;
+  margin-top: 1em;
+  margin-bottom: 1em;
+  break-inside: avoid;
+}
+
+figure:after {
+  content: " ";
+  visibility: hidden;
+  display: block;
+  clear: both;
+  height: 0;
+}
+
+figure>img {
+  margin-left: auto;
+  margin-right: auto;
+  display: block;
+}
+
+figure a {
+  text-decoration: none;
+  border-bottom: none;
+}
+
+figure a:hover {
+  text-decoration: none;
+  border-bottom: none;
+}
+
+figure h1 {
+  font-size: inherit;
+  font-weight: bold;
+  margin: 1em 0 0.5em 0;
+  text-align: center;
+  hyphens: none;
+}
+
+figure h2 {
+  font-size: inherit;
+  font-weight: bold;
+  margin: 1em 0 0.5em 0;
+  text-align: left;
+}
+
+figure.center {
+  float: none;
+  margin-left: auto;
+  margin-right: auto;
+}
+
+figure.w25 {
+  width: 25%;
+  float: left;
+  clear: both;
+}
+
+figure.w33 {
+  width: 33%;
+  float: left;
+  clear: both;
+}
+
+figure.w50 {
+  width: 50%;
+  float: left;
+  clear: both;
+}
+
+figure.w75 {
+  width: 75%;
+  float: none;
+  margin-left: auto;
+  margin-right: auto;
+}
+
+figure.left {
+  float: left;
+  margin: 15px 15px 8px 0;
+}
+
+figure.right {
+  float: right;
+  margin: 15px 0 8px 15px;
+  clear: both;
+}
+
+figure .label {
+  text-align: right;
+  margin-top: 0;
+}
+
+figcaption {
+  display: block;
+  padding: 6px 8px;
+  break-before: avoid;
+}
+
+figcaption img {
+  float: right;
+  display: block;
+  padding-left: 6px;
+  margin-right: -10px;
+  margin-top: -8px;
+}
+
+figcaption a:hover {
+  background-color: var(--color-bg);
+}
+
+p.caption {
+  font-weight: bold;
+}
+
+figcaption.head {
+  background: var(--color-text-alt);
+  text-align: center;
+  hyphens: none;
+}
+
+div.embed {
+  padding: 6px;
+  border: 1px solid var(--color-border);
+}
+
+figcaption.embedjs {
+  cursor: pointer;
+}
+
+figcaption.embedjs:before {
+  float: left;
+  margin-left: -2em;
+  content: "▶";
+}
+
+figcaption.less:before {
+  float: left;
+  margin-left: -2em;
+  content: "◿";
+}
+
+/* #endregion */
+
+/* #region Bibliography and metadata */
+/* Bibliographical descriptions, witnesses and document metadata. */
+
+.availability {
+  margin: 0 0 1em 0;
+  text-align: justify;
+}
+
+.availability p.p {
+  text-indent: 0;
+}
+
+li.bibl {
+  list-style: circle;
+  font-size: 90%;
+}
+
+section>.bibl,
+article>.bibl,
+figcaption.bibl {
+  text-indent: -2em;
+  padding-left: 2em;
+  padding-right: 0.5em;
+  margin-top: 1em;
+  margin-bottom: 1em;
+}
+
+figcaption.bibl {
+  font-style: normal;
+  text-align: left;
+  padding: 0 0 0 2em;
+}
+
+figure.bibl {
+  margin: 0;
+  padding: 0;
+  border: none;
+}
+
+blockquote .bibl {
+  text-align: right;
+  margin-top: 0.5em;
+  line-height: 1.1;
+}
+
+.epigraph .bibl {
+  text-align: right;
+}
+
+.quote.l .bibl {
+  margin-left: 4em;
+  text-align: left;
+  margin-right: 15%;
+}
+
+.byline .docAuthor {
+  font-variant-caps: small-caps;
+}
+
+div.docAuthor {
+  text-align: center;
+  hyphens: none;
+  font-variant-caps: small-caps;
+  font-size: 150%;
+}
+
+aside .docDate {
+  float: right;
+}
+
+div.docDate {
+  text-align: center;
+  hyphens: none;
+}
+
+div.docImprint {
+  text-align: center;
+  hyphens: none;
+}
+
+.fileDesc,
+.fileDesc>p {
+  text-align: center;
+  hyphens: none;
+  text-indent: 0;
+}
+
+.fileDesc label {
+  font-weight: bold;
+}
+
+.fileDesc>.titleStmt {
+  text-align: center;
+  hyphens: none;
+  margin: 0 0 5em 0;
+}
+
+.fileDesc>.editionStmt,
+.fileDesc>.publicationStmt,
+.fileDesc>.sourceDesc {
+  text-align: left;
+  line-height: 1.2;
+}
+
+.titleStmt div {
+  margin-top: 0.5em;
+  margin-bottom: 0.5em;
+}
+
+.titleStmt h1 {
+  padding-top: 0;
+  padding-bottom: 0;
+  margin-top: 1em;
+  margin-bottom: 1em;
+  border: none;
+}
+
+.titleStmt>p {
+  text-align: center;
+  hyphens: none;
+  text-indent: 0;
+}
+
+.witness {
+  list-style: square;
+  font-size: 90%;
+}
+
+.witness label,
+a.wit,
+i.wit,
+a.msDesc {
+  font-style: italic;
+  color: inherit;
+}
+
+.listBibl h4 {
+  font-weight: normal;
+  font-style: italic;
+}
+
+.listBibl li.desc,
+.listBibl li.note {
+  list-style-type: none;
+  padding-left: 0;
+  margin-left: 0;
+}
+
+/* #endregion */
+
+/* #region Title pages */
+/* Title-page layout and title components. */
+
+.docTitle {
+  margin: 1em 1em 4em 1em;
+}
+
+.titlePage {
+  text-align: center;
+  hyphens: none;
+}
+
+.titlePage figure {
+  border: none;
+  margin-top: 5em;
+  font-weight: normal;
+}
+
+.titlePage p {
+  margin-top: 1em;
+}
+
+.titlePage .byline {
+  margin-top: 2em;
+  margin-left: auto;
+  margin-right: auto;
+  text-align: center;
+  hyphens: none;
+}
+
+.titlePage p,
+.titlePage blockquote,
+.titlePage .l {
+  text-align: center;
+  hyphens: none;
+  text-indent: 0;
+  margin-left: 0;
+  margin-right: 0;
+}
+
+.titlePage .docAuthor {
+  font-size: 150%;
+  font-variant-caps: small-caps;
+  margin: calc(1em / 1.5) 0;
+}
+
+.titlePage>.docImprint {
+  font-size: 100%;
+  line-height: 1.5;
+  margin-top: 1em;
+}
+
+.titlePage h1.sub {
+  font-weight: normal;
+  margin-top: 0;
+  padding-top: 0;
+}
+
+.titlePage div.rights {
+  font-size: 100%;
+}
+
+.titlePart {
+  margin-top: 0.5em;
+  font-size: 200%;
+  margin-top: calc(1em / 2);
+}
+
+.titlePart.sub {
+  font-style: italic;
+  margin-top: 0em;
+}
+
+/* #endregion */
+
+/* #region Pagination */
+/* Page, column and line markers, milestones and page breaks. */
+
+.cb,
+.pb,
+.ed,
+small.l,
+small.l-n {
+  font-weight: 100;
+  font-style: normal;
+  color: grey;
+  margin-top: 0;
+  margin-bottom: 0;
+  text-indent: 0;
+  text-decoration: none;
+  border: none;
+  font-size: 0.8rem;
+}
+
+.lb {
+  color: var(--color-text-alt);
+  font-size: 80%;
+}
+
+a.pb {
+  color: var(--color-text-alt);
+}
+
+article>.pb,
+footer>.pb,
+header>.pb,
+section>.pb {
+  float: left;
+  margin-right: 0.5em;
+  margin-top: 0.3em;
+}
+
+.pb[aria-label]::before {
+  content: attr(aria-label);
+}
+
+.milestone.no::before {
+  content: "\A ";
+  white-space: pre;
+}
+
+a.pb:hover {
+  background-color: var(--color-bg);
+}
+
+.l-n {
+  position: absolute;
+  left: 0.7em;
+  color: var(--color-text-alt);
+  font-size: 80%;
+}
+
+small.no {
+  font-weight: 900;
+  font-style: normal;
+  width: 3em;
+}
+
+.page-break-after {
+  page-break-after: always;
+}
+
+.page-break-before {
+  page-break-before: always;
+  margin-top: 6em;
+  height: 5em;
+  border-top: 1px var(--color-border) solid;
+}
+
+.page-spacer {
+  margin-top: 6em;
+  height: 5em;
+  border-top: 1px var(--color-border) solid;
+}
+
+/* #endregion */
+
+/* #region Navigation */
+/* Links, bookmarks, tables of contents and navigation controls. */
+
+nav a {
+  border-bottom: none;
+}
+
+nav blockquote,
+nav dl {
+  padding-left: 0;
+  margin-left: 0;
+  padding-right: 0;
+  margin-right: 0;
+}
+
+nav h1 {
+  padding: 0.1em;
+  color: inherit;
+  text-align: left;
+  margin: 1em 0.8em 0.5em 0;
+  letter-spacing: 0.4em;
+}
+
+nav header {
+  font-size: 120%;
+  display: block;
+  padding: 1px calc(0.5em/1.20);
+  margin-bottom: calc(0.5em/1.20);
+  margin-top: calc(0.5em/1.20);
+  font-weight: bold;
+  border: 1px var(--color-bg) solid;
+  border-right: none;
+  border-radius: 0;
+  border-top-left-radius: calc(0.5em/1.20);
+  border-bottom-left-radius: calc(0.5em/1.20);
+}
+
+nav hr {
+  margin: 1em 0 0 0;
+  width: 100%;
+  border-top-color: var(--color-bg);
+  border-bottom-color: var(--color-border);
+}
+
+nav li {
+  text-align: left;
+}
+
+nav li.back {
+  margin-top: 0.5em;
+  padding-top: 0.5em;
+  border-top: 1px var(--color-bg) solid;
+}
+
+nav li.front {
+  margin-bottom: 0.5em;
+  padding-bottom: 0.5em;
+  border-bottom: 1px var(--color-bg) solid;
+}
+
+a.bookmark {
+  font-size: 60%;
+  opacity: 0;
+}
+
+h1:hover a.bookmark,
+h2:hover a.bookmark,
+h3:hover a.bookmark,
+h4:hover a.bookmark,
+h5:hover a.bookmark,
+h6:hover a.bookmark,
+a.bookmark:hover,
+a.bookmark:focus-visible {
+  opacity: 0.5;
+  visibility: visible;
+}
+
+.breadcrumb a {
+  padding: 1px 0.25em;
+}
+
+nav.breadcrumb {
+  padding: 2px 2px;
+}
+
+.breadcrumb a:hover {
+  background-color: var(--color-hover);
+  color: var(--color-text);
+}
+
+.mark a.prev,
+.mark a.next {
+  color: var(--color-text-alt);
+}
+
+.mark a.prev:hover,
+.mark a:hover.next {
+  color: inherit;
+  text-decoration: none;
+}
+
+a.next>span,
+a.prev>span {
+  display: table-cell;
+  vertical-align: middle;
+}
+
+a.prev,
+a.next {
+  border-bottom: none;
+}
+
+nav.prevnext {
+  margin-top: 0.5em;
+  margin-bottom: 0.5em;
+  display: flex;
+}
+
+nav.prevnext div.prev {
+  text-align: left;
+}
+
+nav.prevnext div.next {
+  text-align: right;
+}
+
+nav.prevnext div.prev,
+nav.prevnext div.next {
+  width: 50%;
+  padding: 0 1em;
+}
+
+.toc,
+ol.tree {
+  max-width: 100%;
+  margin: 0;
+  padding: calc(0.5em * 1.05) 0;
+  background: var(--color-bg);
+  font-size: 105%;
+  font-weight: 100;
+}
+
+.toc a,
+ol.tree a {
+  display: block;
+  padding: 1em 1.25em;
+  color: inherit;
+  text-decoration: none;
+  transition: background 0.15s, color 0.15s;
+  border-radius: 0.5em;
+  -webkit-tap-highlight-color: rgba(34, 34, 34, 0.1);
+}
+
+.toc li,
+ol.tree li {
+  margin: 0;
+  padding: 0;
+  border-top: 1px solid var(--color-border);
+}
+
+.toc ol,
+ol.tree,
+ol.tree ol {
+  list-style: none;
+  margin: 0;
+  padding: 0;
+  border-bottom: 1px solid var(--color-border);
+}
+
+.toc ol ol,
+ol.tree ol {
+  margin-left: 1.2em;
+  border-left: 1px solid var(--color-border);
+  border-bottom: none;
+}
+
+.toc a:active,
+.toc a:focus,
+ol.tree a:active,
+ol.tree a:focus {
+  background-color: var(--color-bg-active);
+  color: var(--color-link);
+  outline: none;
+}
+
+article a:focus-visible,
+nav a:focus-visible,
+.toc a:focus-visible,
+ol.tree a:focus-visible {
+  outline: 2px solid var(--color-accent);
+  outline-offset: 2px;
+}
+
+.toc a:hover,
+ol.tree a:hover {
+  text-decoration: none;
+}
+
+/* A tree may be used directly or within a navigation wrapper. */
+.toc ol.tree {
+  font-size: inherit;
+  margin: 0;
+  padding: 0;
+}
+
+menu a {
+  border-bottom-color: transparent;
+}
+
+menu li {
+  margin-bottom: 0;
+  margin-top: 0;
+  line-height: 1.1;
+  list-style: none;
+}
+
+menu ul {
+  padding-top: 0;
+  margin-top: 0;
+  padding-bottom: 0;
+  margin-bottom: 0;
+}
+
+menu ul li {
+  line-height: 1.05;
+  padding-top: 0;
+  margin-top: 0;
+  padding-bottom: 0;
+  margin-bottom: 0;
+}
+
+/* #endregion */
+
+/* #region Forms and interface controls */
+/* Native form controls and specific input styles. */
+
+button,
+input,
+optgroup,
+textarea {
+  font: inherit;
+  margin: 0;
+}
+
+input {
+  line-height: normal;
+}
+
+input[type="checkbox"],
+input[type="radio"] {
+  padding: 0;
+}
+
+textarea {
+  overflow: auto;
+  display: block;
+}
+
+fieldset {
+  margin: 2em 0 1em 0;
+  padding: 0 0.5em 0.5em 0.5em;
+}
+
+fieldset blockquote {
+  margin: 0.25em 0 0 0;
+}
+
+fieldset div {
+  line-height: 1.1;
+  margin: 0.25em 0;
+}
+
+fieldset ul {
+  margin: 0.25em 0 0 0;
+}
+
+legend {
+  background: var(--color-bg);
+  white-space: normal;
+  font-size: 1.05em;
+  color: var(--color-text-alt);
+  font-weight: bold;
+  padding: 0 calc(0.5em/1.05);
+  margin: calc(0.5em/1.05) 0;
+  text-decoration: underline;
+}
+
+form a {
+  text-decoration: none;
+  border-bottom: none;
+}
+
+form h1 {
+  margin: 0;
+  padding: 0;
+}
+
+form label {
+  padding: 0;
+  line-height: 1;
+}
+
+input[readonly],
+input.readonly {
+  background: var(--color-bg-active);
+}
+
+textarea[readonly],
+textarea.readonly {
+  font-size: 110%;
+  padding: 1em;
+  height: 10em;
+  width: 90%;
+  border: 1px var(--color-border) solid;
+}
+
+input.year {
+  width: 3em;
+}
+
+/* #endregion */
+
+/* #region Mathematics */
+/* Inline and displayed formulas and logical negation. */
+
+/* <formula> is span.formula inline or p.formula in display mode.
+   data-noindex is an indexing instruction, never a display instruction. */
+.formula {
+  hyphens: none;
+  font-variant-numeric: lining-nums;
+}
+
+p.formula {
+  margin: 0.75em 0;
+  padding-inline-start: 2em;
+  text-indent: 0;
+  text-align: left;
+  line-height: 1.5;
+  white-space: pre-wrap;
+  overflow-x: auto;
+}
+
+.overline {
+  text-decoration: overline;
+}
+
+/* #endregion */
+
+/* #region Poetry */
+/* Verse lines, metrical indentation and verse groups. */
+
+.l .vertical {
+  font-size: 170%;
+  font-weight: bold;
+  display: inline-block;
+  transform-origin: top right 0;
+  margin-top: 1em;
+  position: absolute;
+  transform: rotate(90deg);
+}
+
+.l.indent {
+  text-indent: -1em;
+}
+
+.l.epimythium {
+  margin-top: 1em;
+  text-indent: 0;
+  padding-left: 0;
+}
+
+.l.promythium {
+  margin-bottom: 1em;
+  text-indent: 0;
+  padding-left: 0;
+}
+
+.l.hendeca {
+  margin-left: 0.5em;
+}
+
+.l10,
+.l.deca {
+  margin-left: 1.0em;
+}
+
+.l9,
+.l.ennea {
+  margin-left: 1.5em;
+}
+
+.l8,
+.l.octo {
+  margin-left: 2.0em;
+}
+
+.l.hepta {
+  margin-left: 2.5em;
+}
+
+.l6,
+.l.hexa {
+  margin-left: 3.0em;
+}
+
+.l5,
+.l.penta {
+  margin-left: 3.5em;
+}
+
+.l4,
+.l.tetra {
+  margin-left: 4.0em;
+}
+
+.l3,
+.l.tri {
+  margin-left: 4.5em;
+}
+
+.l2,
+.l.dis {
+  margin-left: 5.0em;
+  text-indent: 0;
+  padding-left: 0;
+}
+
+.l.penta_el {
+  margin-left: 3.0em;
+  text-indent: 0;
+  padding-left: 0;
+}
+
+div.lg {
+  margin-top: 1em;
+  margin-bottom: 1em;
+}
+
+.lg>.lg:first-of-type>.l:first-of-type {
+  text-indent: 0;
+}
+
+.l.refrain {
+  font-style: italic;
+}
+
+.lg div.ornament {
+  text-align: left;
+}
+
+/* #endregion */
+
+/* #region Theatre and dialogue */
+/* Acts, cast lists, speeches, stage directions and dialogue. */
+
+h1.act,
+h2.act,
+h1.castList,
+h2.castList {
+  text-transform: uppercase;
+}
+
+ul.castList {
+  list-style: none;
+}
+
+.actor {
+  font-variant-caps: small-caps;
+}
+
+.roleDesc {
+  font-style: italic;
+}
+
+.act h2,
+.scene h3 {
+  margin-top: 0;
+  padding: 0;
+  margin-bottom: 1em;
+  font-weight: normal;
+  text-align: center;
+  hyphens: none;
+  margin-left: auto;
+  margin-right: auto;
+  text-transform: uppercase;
+  font-size: 200%;
+}
+
+section.act.verse {
+  width: 27em;
+}
+
+.sp {
+  orphans: 2;
+  widows: 2;
+}
+
+.sp blockquote {
+  margin-left: 2em;
+  font-style: italic;
+}
+
+.sp p {
+  text-indent: 0;
+  margin-bottom: 0.3em;
+}
+
+.sp.float {
+  margin: 0.5em 0;
+}
+
+.sp .lg {
+  margin-top: 0;
+  margin-bottom: 0;
+}
+
+.sp .speaker {
+  margin: 0;
+  font-variant-caps: small-caps;
+  text-align: center;
+  font-weight: 250;
+}
+
+.sp.center {
+  hyphens: none;
+  margin: 0.5em 0;
+}
+
+.sp .lg+.lg {
+  margin-top: 0.7em;
+}
+
+.sp.center .speaker {
+  margin: 0;
+}
+
+.sp.float div.speaker {
+  float: left;
+  margin: 0;
+  text-indent: 0;
+  line-height: inherit;
+}
+
+.sp.float div.speaker::after {
+  content: " — ";
+  font-weight: 300;
+}
+
+.speaker i,
+.speaker em {
+  font-weight: inherit;
+  font-variant: normal;
+  text-transform: none;
+}
+
+.stage {
+  font-style: italic;
+  font-variant: normal;
+  font-weight: 300;
+}
+
+.stage .i,
+.stage i,
+.stage em {
+  font-style: normal;
+}
+
+div.stage {
+  text-align: justify;
+  text-indent: 2em;
+}
+
+.stage.indent {
+  text-indent: 3em;
+}
+
+div.stage.sc {
+  font-style: normal;
+  text-align: center;
+  hyphens: none;
+  font-size: 105%;
+  margin-bottom: calc(0.5em / 1.05);
+}
+
+div.stage.right {
+  margin-top: 0;
+  margin-bottom: 0;
+  text-indent: 0;
+  margin-left: 30%;
+  text-align: justify;
+  text-align-last: right;
+  hyphens: none;
+}
+
+blockquote>div.stage.sc {
+  text-align: left;
+}
+
+.scene>.stage {
+  font-size: 150%;
+  font-style: normal;
+  text-align: center;
+  margin-bottom: calc(1em / 1.5);
+  text-indent: 0;
+}
+
+.scene>.stage i,
+.scene>.stage em {
+  font-style: italic;
+}
+
+.sp.center>.stage {
+  hyphens: none;
+  text-align: center;
+}
+
+.dialogue {
+  margin: 0;
+  padding: 0;
+  list-style-type: none;
+}
+
+.dialogue li {
+  text-align: justify;
+  margin-top: 0;
+  margin-bottom: 0;
+}
+
+/* #endregion */
+
+/* #region XML and technical documentation */
+/* Preformatted XML, syntax colouring and documentation comments. */
+
+dd.code {
+  margin: 0;
+  padding: 0;
+  padding-left: 1em;
+  border-left: 1px dotted var(--color-border);
+}
+
+.pre .text {
+  background: var(--color-bg-alt);
+  color: var(--color-text-alt);
+}
+
+pre.xml span.text,
+pre.xml .val,
+pre.xml .cdata {
+  color: #444;
+}
+
+pre.xml .cdata {
+  color: red;
+}
+
+pre.xml .ns {
+  color: #000080;
+  font-weight: 100;
+}
+
+dl.xml {
+  margin: 0;
+  padding: 0;
+}
+
+dl.xml dt {
+  font-weight: normal;
+}
+
+div.comment {
+  white-space: normal;
+}
+
+fieldset.comment pre {
+  color: #008;
+}
+
+/* #endregion */
+
+/* #region Responsive layout */
+/* Screen and viewport adjustments, in their original order. */
+
+@media (max-width: 600px) {
+  .toc a,
+  ol.tree a {
+    padding: 1em 0.7em;
+    font-size: 100%;
+  }
+
+  .toc ol ol,
+  ol.tree ol {
+    margin-left: 0.9em;
+  }
+}
+
+@media screen {
+  section>.note {
+    margin: 1em 0 1em 0;
+    padding-left: 2em;
+  }
+
+  .footnotes .note {
+    padding: 0.5em 0.5em 0.5em 2.5em;
+    margin: 0;
+  }
+
+  .noteback {
+    display: inline-block;
+    float: left;
+    min-width: 1.5em;
+    text-align: right;
+    margin: 0.15em 0.3em 0 -2em;
+  }
+
+  aside.marginnote {
+    margin-right: -2.5em;
+    width: 20em;
+  }
+}
+
+@media (max-width: 600px) {
+
+  
+  blockquote,
+  dd,
+  p.p,
+  div.p,
+  .argument,
+  .availability,
+  div.bibl,
+  li.bibl,
+  p.bibl,
+  .dialogue li,
+  .justify,
+  aside.note,
+  div.note,
+  div.stage {
+    text-align: left;
+    text-indent: 0;
+  }
+
+  p.p {
+    margin: 0.5em 0 1em 0;
+  }
+
+}
+
+@media screen and (min-width: 1024px) {
+  aside.marginnote {
+    margin-right: -10em;
+  }
+}
+
+@media (pointer: fine) {
+
+  a:hover {
+    text-decoration: none;
+  }
+
+}
+
+@media screen and (max-width: 600px) {
+  .marginnote,
+  aside.marginnote {
+    float: none;
+    clear: none;
+    width: auto;
+    max-width: 100%;
+    margin: 0.5em 0;
+    text-align: left;
+    box-shadow: none;
+  }
+
+  p.formula {
+    padding-inline-start: 0.75em;
+  }
+}
+
+/* #endregion */
+
+/* #region Print */
+/* Print-specific rules, in their original order. */
+
+@media print {
+  :root {
+    print-color-adjust: exact;
+    -webkit-print-color-adjust: exact;
+  }
+
+  @page {
+    size: A4;
+    margin: 0;
+  }
+
+  html, body {
+    height: auto !important;
+    min-height: 0 !important;
+  }
+
+  html {
+    background-color: transparent;
+    margin: 0px;
+    padding: 0;
+    font-size: 9pt;
+  }
+
+  body { 
+    margin: 0px;
+    padding: 20mm 20mm 20mm 20mm;
+    box-decoration-break: clone;
+  }
+
+  .dialogue li {
+    line-height: 1.3;
+  }
+
+  .speaker,
+  .stage {
+    text-align: center;
+    hyphens: none;
+  }
+
+  .stage {
+    font-size: 95%;
+  }
+
+  blockquote.q,
+  blockquote.quote {
+    margin-left: 1em;
+    margin-right: 0;
+  }
+
+  ul,
+  ol {
+    padding-left: 1em;
+    margin-left: 0;
+  }
+
+  li {
+    padding-left: 0;
+    margin-left: 0;
+  }
+
+  p,
+  div.p,
+  .dialogue li,
+  h3,
+  h4 {
+    text-indent: 2em;
+  }
+
+  figure {
+    padding-top: 0;
+    padding-bottom: 0;
+    border: solid 1pt var(--color-border);
+  }
+
+  figcaption {
+    padding-top: 0;
+    padding-bottom: 0;
+  }
+
+  .sp.float {
+    margin-bottom: 0;
+  }
+
+  .pb {
+    position: static;
+    background: transparent;
+    float: none;
+    margin: 0;
+  }
+
+  main {
+    display: block;
+    min-height: 0;
+  }
+
+    main,
+  .article-flow,
+  .chapter-flow {
+    max-width: none;
+    padding: 0;
+  }
+  p.formula {
+    text-indent: 0;
+    overflow: visible;
+    overflow-wrap: anywhere;
+  }
+}
+
+/* #endregion */
