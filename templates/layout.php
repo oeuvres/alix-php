@@ -2,9 +2,24 @@
 use function Oeuvres\Alix\appPath;
 
 $assets = appPath() . '/assets/';
-$search = ($page ?? '') === 'q';
+$search = $template === 'q';
+$document = $template === 'doc';
 $corpus = isset($baseKey, $mode);
-$documentPage = in_array($page ?? '', ['doc', 'shortdoc'], true);
+
+$styles = ['alix-ui.css'];
+$scripts = [];
+switch ($template) {
+    case 'q':
+        $styles[] = 'alix-search.css';
+        $styles[] = 'alix-histo.css';
+        $scripts = ['alix-form.js', 'alix-search.js', 'alix-snipcite.js'];
+        break;
+    case 'doc':
+        $scripts = ['alix-snipcite.js'];
+        break;
+}
+$styles[] = 'alix-layout.css';
+
 $json = static fn ($value): string => json_encode($value, JSON_HEX_TAG | JSON_HEX_AMP | JSON_HEX_APOS | JSON_HEX_QUOT | JSON_UNESCAPED_SLASHES);
 ?>
 <!doctype html>
@@ -14,16 +29,10 @@ $json = static fn ($value): string => json_encode($value, JSON_HEX_TAG | JSON_HE
   <meta name="viewport" content="width=device-width, initial-scale=1">
   <title><?= $e($title) ?> — Alix.php</title>
   
-  <link rel="stylesheet" href="<?= $e($assets) ?>css/alix-ui.css">
-  
-  <?php if ($search): ?>
-  <link rel="stylesheet" href="<?= $e($assets) ?>css/alix-search.css">
-  <link rel="stylesheet" href="<?= $e($assets) ?>css/alix-histo.css">
-  <?php endif; ?>
-  
-  <link rel="stylesheet" href="<?= $e($assets) ?>css/alix-layout.css">
+  <?php foreach ($styles as $style): ?>
+  <link rel="stylesheet" href="<?= $e($assets . 'css/' . $style) ?>">
+  <?php endforeach; ?>
 
-  <?php if ($corpus && ($search || $documentPage)): ?>
   <script>
     window.ALIX_BASE = <?= $json($apiBase) ?>;
     window.ALIX_CITATION_BASE = <?= $json($citationBase) ?>;
@@ -34,16 +43,10 @@ $json = static fn ($value): string => json_encode($value, JSON_HEX_TAG | JSON_HE
       return base + (short ? '/' : '/doc/') + encodeURIComponent(slug);
     };
   </script>
-  <?php endif; ?>
 
-  <?php if ($search): ?>
-  <script defer src="<?= $e($assets) ?>js/alix-form.js"></script>
-  <script defer src="<?= $e($assets) ?>js/alix-search.js"></script>
-  <?php endif; ?>
-
-  <?php if ($search || $documentPage): ?>
-  <script defer src="<?= $e($assets) ?>js/alix-snipcite.js"></script>
-  <?php endif; ?>
+  <?php foreach ($scripts as $script): ?>
+  <script defer src="<?= $e($assets . 'js/' . $script) ?>"></script>
+  <?php endforeach; ?>
 </head>
 <body>
   <header id="app-header" class="surface chrome">
