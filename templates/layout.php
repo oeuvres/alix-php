@@ -3,8 +3,8 @@ use function Oeuvres\Alix\appPath;
 
 $assets = appPath() . '/assets/';
 
-// overidde CSS variables
-$themeCss = $baseKey . "-theme.css";
+// overidde CSS variables by base.
+$themeCss = (isset($baseKey)?$baseKey:"alix") . "-theme.css";
 if (!file_exists(dirname(__DIR__) . '/assets/css/' . $themeCss)) $themeCss = 'alix-theme.css';
 
 $json = static fn ($value): string => json_encode($value, JSON_HEX_TAG | JSON_HEX_AMP | JSON_HEX_APOS | JSON_HEX_QUOT | JSON_UNESCAPED_SLASHES | JSON_THROW_ON_ERROR);
