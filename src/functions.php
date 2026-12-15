@@ -99,6 +99,8 @@ function render(string $template, array $data): void
         pageUrl($mode, $base, $suffix);
 
     extract($data, EXTR_SKIP);
+    $styles = [];
+    $scripts = [];
 
     ob_start();
     require __DIR__ . '/../templates/' . $template . '.php';

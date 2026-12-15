@@ -1,0 +1,133 @@
+/*
+ * Rougemont — application theme.
+ *
+ * Load instead of alix-ui.css, after the common layout and component styles.
+ * Source: https://github.com/eRougemont/ddr_c5/tree/master/themes/rougemont
+ * The original site uses Fira Sans for text, EB Garamond for headings,
+ * a red reader toolbar (#cf1308), pale grey panels (#f5f4f5) and white paper.
+ * The Alix accent/hot distinction is retained for statistical visualizations:
+ * neutral charcoal for the reference population, red for the query.
+ */
+
+/* #region Fonts */
+/* Same font service and families as the original Rougemont site. */
+@import url('https://fonts.googleapis.com/css2?family=EB+Garamond:ital@0;1&family=Fira+Sans:ital,wght@0,300;0,400;0,500;1,300;1,400;1,500&display=swap');
+/* #endregion */
+
+:root {
+
+  /* #region Accent, action and neutral colors */
+  --color-accent: #212529;
+  --color-accent-lighter: #6c757d;
+  --color-accent-a50: rgba(33, 37, 41, 0.5);
+  --color-accent-a00: rgba(33, 37, 41, 0);
+  --color-on-accent: #fff;
+  --color-on-accent-hover: #fff;
+  --color-shadow: rgba(0, 0, 0, 0.05);
+  --color-hot: #cf1308;
+  --color-hot-hsl: hsl(3.32, 92.56%, 42.16%);
+  --color-hot-a50: rgba(207, 19, 8, 0.5);
+  --color-hot-a00: rgba(207, 19, 8, 0);
+  --color-hot-light: #fba19d;
+  --color-hot-mid: #cc6b66;
+  --color-on-hot: #fff;
+  --color-on-hot-a12: rgba(255, 255, 255, 0.12);
+  --color-on-hot-a85: rgba(255, 255, 255, 0.85);
+  --color-muted: #6c757d;
+  --color-link: var(--color-hot);
+  /* #endregion */
+
+  /* #region Interface surfaces and typography */
+  --ui-font-family: 'Fira Sans', 'Open Sans', Roboto, sans-serif;
+  --ui-font-weight: 300;
+  --ui-font-size: 17px;
+  --ui-line-height: 1.5;
+  --heading-font-family: 'EB Garamond', Georgia, serif;
+  --ui-bg: #f5f4f5;
+  --ui-bg-a00: rgba(245, 244, 245, 0);
+  --ui-bg-highlight: #fff;
+  --ui-bg-caption: #e7e5e7;
+  --ui-fg: var(--color-accent);
+  --ui-fg-hover: #000;
+  --ui-fg-highlight: var(--ui-fg-hover);
+  --ui-bg-hover: #fff;
+  --ui-border: #d7d4d7;
+  --ui-border-hover: var(--color-muted);
+  --ui-border-alt: #eceaec;
+  --ui-shadow: 0 2px 6px rgba(0, 0, 0, 0.18);
+  /* #endregion */
+
+  /* #region Reader surfaces and typography */
+  /* Fira Sans, not EB Garamond, is the original reader's running-text font. */
+  --reader-bg: #fff;
+  --reader-bg-hover: var(--ui-bg);
+  --reader-fg: var(--ui-fg);
+  --reader-quote-color: var(--reader-fg);
+  --reader-quote-bg: transparent;
+  --reader-font-family: var(--ui-font-family);
+  --reader-font-size: 18px;
+  /* #endregion */
+
+  /* #region Chrome: headers and toolbars */
+  --chrome-bg: var(--color-hot);
+  --chrome-fg: var(--color-on-hot);
+  --chrome-border: var(--color-hot-light);
+  --chrome-bg-hover: #a50f06;
+  --chrome-fg-hover: var(--color-on-hot);
+  /* #endregion */
+
+  /* #region Button states */
+  --button-bg: var(--color-hot);
+  --button-fg: var(--color-on-hot);
+  --button-border: #a50f06;
+  --button-shadow: none;
+  --button-bg-hover: #a50f06;
+  --button-fg-hover: var(--color-on-hot);
+  --button-border-hover: #850c05;
+  --button-shadow-hover: 0 0 4px var(--color-hot-a50);
+  --button-bg-active: #850c05;
+  --button-border-active: #850c05;
+  --button-bg-pressed: #fce8e7;
+  --button-fg-pressed: var(--ui-fg);
+  --button-focus: var(--color-hot-a50);
+  --button-shadow-pressed: inset 0 2px 6px rgba(0, 0, 0, 0.15);
+  --button-radius: 10px;
+  /* #endregion */
+
+  /* #region Native control details */
+  --select-arrow-image: url('data:image/svg+xml;utf8,<svg stroke="%23212529" xmlns="http://www.w3.org/2000/svg" viewBox="0 0 12 8" fill="none" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M1 1l5 5 5-5"/></svg>');
+  --input-placeholder-fg: var(--color-muted);
+  --range-track-bg: #fff;
+  --search-reset-fg: var(--color-muted);
+  --search-reset-fg-hover: var(--color-hot);
+  /* #endregion */
+}
+
+/* #region Typography and appearance overrides */
+/* Temporary bindings for visual tokens not yet consumed by alix-layout.css. */
+html {
+  font-size: var(--ui-font-size);
+  font-weight: var(--ui-font-weight);
+  line-height: var(--ui-line-height);
+}
+
+h1,
+h2,
+h3,
+h4,
+h5,
+h6 {
+  font-family: var(--heading-font-family);
+}
+
+b,
+strong {
+  font-weight: 500;
+}
+
+button,
+.button {
+  border-radius: var(--button-radius);
+  font-weight: 500;
+}
+/* #endregion */

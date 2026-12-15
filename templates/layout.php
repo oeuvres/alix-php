@@ -2,40 +2,31 @@
 use function Oeuvres\Alix\appPath;
 
 $assets = appPath() . '/assets/';
-$search = $template === 'q';
-$document = $template === 'doc';
-$corpus = isset($baseKey, $mode);
 
-$styles = ['alix-ui.css'];
-$scripts = [];
-switch ($template) {
-    case 'q':
-        $styles[] = 'alix-search.css';
-        $styles[] = 'alix-histo.css';
-        $scripts = ['alix-form.js', 'alix-search.js', 'alix-snipcite.js'];
-        break;
-    case 'doc':
-        $scripts = ['alix-snipcite.js'];
-        break;
-}
-$styles[] = 'alix-layout.css';
+// overidde CSS variables
+$themeCss = $baseKey . "-theme.css";
+if (!file_exists(dirname(__DIR__) . '/public/assets/css/' . $themeCss)) $themeCss = 'alix-theme.css';
 
-$json = static fn ($value): string => json_encode($value, JSON_HEX_TAG | JSON_HEX_AMP | JSON_HEX_APOS | JSON_HEX_QUOT | JSON_UNESCAPED_SLASHES);
+$json = static fn ($value): string => json_encode($value, JSON_HEX_TAG | JSON_HEX_AMP | JSON_HEX_APOS | JSON_HEX_QUOT | JSON_UNESCAPED_SLASHES | JSON_THROW_ON_ERROR);
 ?>
 <!doctype html>
 <html lang="fr">
 <head>
   <meta charset="utf-8">
   <meta name="viewport" content="width=device-width, initial-scale=1">
-  <title><?= $e($title) ?> — Alix.php</title>
+  <title><?= $e($title) ?> </title>
   
+  <link rel="stylesheet" href="<?= $e($assets) ?>css/alix-layout.css">
   <?php foreach ($styles as $style): ?>
   <link rel="stylesheet" href="<?= $e($assets . 'css/' . $style) ?>">
   <?php endforeach; ?>
+  <link rel="stylesheet" href="<?= $e($assets .'css/' . $themeCss) ?>">
 
+
+  <?php if (isset($baseKey)): ?>
   <script>
     window.ALIX_BASE = <?= $json($apiBase) ?>;
-    window.ALIX_CITATION_BASE = <?= $json($citationBase) ?>;
+    window.ALIX_CITATION_BASE = <?= $json($citationBase ?? null) ?>;
     window.ALIX_DOCUMENT_URL = function (slug) {
       const base = <?= $json(rtrim($link($mode, $baseKey), '/')) ?>;
       const prefixes = <?= $json($docPrefixes) ?>;
@@ -43,29 +34,36 @@ $json = static fn ($value): string => json_encode($value, JSON_HEX_TAG | JSON_HE
       return base + (short ? '/' : '/doc/') + encodeURIComponent(slug);
     };
   </script>
+  <?php endif; ?>
 
   <?php foreach ($scripts as $script): ?>
   <script defer src="<?= $e($assets . 'js/' . $script) ?>"></script>
   <?php endforeach; ?>
+
 </head>
 <body>
   <header id="app-header" class="surface chrome">
-    <a class="app-brand" href="<?= $e(appPath() . '/') ?>">Alix.php</a>
-    <?php if ($corpus): ?>
+    <a class="app-brand" href="<?= $e(appPath() . '/') ?>">Alix</a>
+    <?php if (isset($baseKey)): ?>
     <a class="app-corpus" href="<?= $e($link($mode, $baseKey)) ?>"><?= $e($title) ?></a>
-    <?php if ($search): ?>
-    <?php require __DIR__ . '/search-form.php'; ?>
-    <?php else: ?>
-    <a class="button" href="<?= $e($link($mode, $baseKey, '/q')) ?>">Rechercher</a>
-    <?php endif; ?>
+    <form id="alix-form" class="searchfield" name="alix" method="get" action="<?= $e($link($mode, $baseKey, '/q')) ?>">
+      <svg class="icon icon-search" aria-hidden="true" viewBox="0 0 24 24">
+        <circle cx="11" cy="11" r="8" />
+        <line x1="21" y1="21" x2="16.65" y2="16.65" />
+      </svg>
+      <input name="q" type="search" id="alix-q" aria-label="Recherche" placeholder="<?= $e($placeholder ?? 'Rechercher…') ?>" autocomplete="off"
+        autocapitalize="none" spellcheck="true" />
+      <button id="alix-reset" class="reset" type="reset" title="Effacer la recherche">
+        <svg class="icon icon-cross" aria-hidden="true" viewBox="0 0 24 24">
+          <path d="m19 6-1-1-6 6-6-6-1 1 6 6-6 6 1 1 6-6 6 6 1-1-6-6z" />
+        </svg>
+      </button>
+    </form>
+    <button id="alix-submit" type="submit" form="alix-form">Rechercher</button>
     <?php endif; ?>
   </header>
-  <?php if ($search): ?>
-  <?= $content ?>
-  <?php else: ?>
-  <main class="app-page">
+  <main id="app-main" class="app-page <?= $e($template) ?>">
     <?= $content ?>
   </main>
-  <?php endif; ?>
 </body>
 </html>

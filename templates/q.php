@@ -1,3 +1,11 @@
+<?php declare(strict_types=1);
+$styles[] = 'alix-search.css';
+$styles[] = 'alix-histo.css';
+$scripts[] = 'alix-form.js';
+$scripts[] = 'alix-search.js';
+$scripts[] = 'alix-snipcite.js';
+
+?>
 <div id="alix-search">
 
     <aside id="alix-aside">
