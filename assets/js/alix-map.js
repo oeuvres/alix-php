@@ -4,7 +4,7 @@
   const NS = "http://www.w3.org/2000/svg";
 
   const DEFAULT_BASE = "http://localhost:8888/alix/piaget/";
-  const DEFAULT_ENDPOINT = window.ALIX_ENDPOINT || "compass.json";
+  const DEFAULT_ENDPOINT = window.ALIX_ENDPOINT || "map.json";
   const SHOW_ADDRESS = false;
   const DEFAULT_PARAMS = {
     terms: "50",

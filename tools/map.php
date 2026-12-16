@@ -59,9 +59,25 @@ $formAutosubmit = true;
         <option value="AUCTOR">Auteurs</option>
       </select>
     </label>
+    <label class="sort" title="(SimpleMaths) 0 = fréquents, 0.5 = pertinents, 1 = exclusifs">
+      <div>Spécificité : <input type="number" form="alix-form" id="specif" name="specif" step="0.1" min="0" max="1" value="0.5" size="3"></div>
+      <input type="range" list="specif-values" data-for="specif">
+      <datalist id="specif-values">
+        <option value="0" label="fréquence">
+        <option value="0.1">
+        <option value="0.2">
+        <option value="0.3">
+        <option value="0.4">
+        <option value="0.5">
+        <option value="0.6">
+        <option value="0.7">
+        <option value="0.8">
+        <option value="0.9">
+        <option value="1">
+      </datalist>
+    </label>
+
   </div>
-  <details class="advanced-options">
-    <summary>Paramètres avancés</summary>
     <div class="results-options">
       <label class="sort">
         <div>Formule</div>
@@ -78,23 +94,6 @@ $formAutosubmit = true;
         </select>
       </label>
 
-      <label class="sort" title="(SimpleMaths) 0 = fréquents, 0.5 = pertinents, 1 = exclusifs">
-        <div>Spécificité : <input type="number" form="alix-form" id="specif" name="specif" step="0.1" min="0" max="1" value="0.5" size="3"></div>
-        <input type="range" list="specif-values" data-for="specif">
-        <datalist id="specif-values">
-          <option value="0" label="fréquence">
-          <option value="0.1">
-          <option value="0.2">
-          <option value="0.3">
-          <option value="0.4">
-          <option value="0.5">
-          <option value="0.6">
-          <option value="0.7">
-          <option value="0.8">
-          <option value="0.9">
-          <option value="1">
-        </datalist>
-      </label>
       <label class="sort">
         <div>Modèle</div>
         <select name="model" class="select sort" form="alix-form">
@@ -126,7 +125,6 @@ $formAutosubmit = true;
         </select>
       </label>
     </div>
-  </details>
 
   <div class="wrap">
     <div id="plot">
