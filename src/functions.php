@@ -4,7 +4,7 @@ declare(strict_types=1);
 
 namespace Oeuvres\Alix;
 
-/** URL prefix of the public directory, without a trailing slash. */
+/** URL prefix of the application, without a trailing slash. */
 function appPath(): string
 {
     $script = $_SERVER['SCRIPT_NAME'] ?? '';
@@ -88,7 +88,55 @@ function resultLinks(string $html, string $mode, string $baseKey, array $base): 
     ) ?? $html;
 }
 
-function render(string $template, array $data): void
+/** Parameters shared when switching between analytical tools. */
+const SHARED_PARAMS = ['q', 'slop'];
+
+/** URL query suffix containing only the shared research parameters. */
+function sharedQuery(): string
+{
+    $params = [];
+    foreach (SHARED_PARAMS as $name) {
+        if (isset($_GET[$name]) && is_string($_GET[$name]) && trim($_GET[$name]) !== '') {
+            $params[$name] = $_GET[$name];
+        }
+    }
+    return $params ? '?' . http_build_query($params, '', '&', PHP_QUERY_RFC3986) : '';
+}
+
+/** Discover analytical tools without executing their PHP files. */
+function tools(): array
+{
+    $tools = [];
+    $reserved = ['assets', 'base', 'bases', 'config', 'doc', 'error', 'index',
+        'layout', 'shortdoc', 'src', 'templates', 'tools', 'var', 'vendor'];
+    foreach (glob(__DIR__ . '/../tools/*.php') ?: [] as $file) {
+        $name = basename($file, '.php');
+        if (!preg_match('/^[a-z][a-z0-9-]*$/D', $name) || in_array($name, $reserved, true)
+            || !is_file($file) || !is_readable($file) || is_link($file)) {
+            continue;
+        }
+        $header = file_get_contents($file, false, null, 0, 2048);
+        $label = preg_match('/^\s*\*\s*@label[ \t]+([^\r\n]+)$/m', $header ?: '', $match)
+            ? trim($match[1]) : $name;
+        $requires = preg_match('/^\s*\*\s*@requires[ \t]+([a-zA-Z0-9_-]+)[ \t]*$/m', $header ?: '', $match)
+            ? $match[1] : null;
+        $tools[$name] = ['file' => $file, 'label' => $label, 'requires' => $requires];
+    }
+    // Search is the primary entry point. Other tools follow alphabetically.
+    if (isset($tools['q'])) {
+        $tools = ['q' => $tools['q']] + $tools;
+    }
+    return $tools;
+}
+
+/** Whether the corpus has the metadata required by an installed tool. */
+function toolAvailable(array $tool, array $base): bool
+{
+    return $tool['requires'] === null || !empty($base[$tool['requires']]);
+}
+
+/** Render a common page or a trusted path obtained from tool discovery. */
+function render(string $template, array $data, ?string $toolFile = null): void
 {
     $e = static fn (string $value): string => htmlspecialchars(
         $value,
@@ -101,9 +149,10 @@ function render(string $template, array $data): void
     extract($data, EXTR_SKIP);
     $styles = [];
     $scripts = [];
+    $sharedQuery = sharedQuery();
 
     ob_start();
-    require __DIR__ . '/../templates/' . $template . '.php';
+    require $toolFile ?? (__DIR__ . '/../templates/' . $template . '.php');
     $content = ob_get_clean();
 
     require __DIR__ . '/../templates/layout.php';

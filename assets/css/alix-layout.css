@@ -150,27 +150,66 @@ body {
   top: 0;
   z-index: 10;
   display: flex;
-  align-items: center;
+  align-items: flex-end;
   gap: .75rem;
   padding: .5rem 1rem;
   min-height: var(--header-height);
 }
+
 #app-header a {
   color: inherit;
 }
-.app-brand {
-  font-weight: 700;
-  white-space: nowrap;
+
+.app-search {
+  flex: 1;
+  min-width: 0;
 }
+
+.app-tools {
+  display: flex;
+  align-items: center;
+  gap: 1rem;
+  overflow-x: auto;
+  white-space: nowrap;
+  font-size: .85rem;
+  margin-bottom: .25rem;
+}
+
+.app-tools a[aria-current="page"] {
+  font-weight: 600;
+  text-decoration: underline;
+  text-underline-offset: .2em;
+}
+
+.app-query {
+  display: flex;
+  align-items: center;
+  gap: .25rem;
+}
+
 #app-header .searchfield {
   flex: 1;
 }
-#app-header #alix-submit {
-  align-self: center;
+
+#app-header #alix-q {
+  padding-left: .5rem;
+  min-height: var(--button-height);
 }
+
+#app-header #alix-submit {
+  padding: 0 .4rem;
+}
+
+#app-corpus {
+  min-width: 0;
+  max-width: 35%;
+  min-height: var(--button-height);
+}
+
 #app-header .app-corpus {
   font-weight: 500;
 }
+
 .app-page {
   padding: 1rem 2rem;
   max-width: 75rem;
@@ -181,21 +220,28 @@ body {
 }
 @media (max-width: 760px) {
   #app-header {
-    flex-wrap: wrap;
+    padding: .5rem;
+    gap: .5rem;
   }
-  #app-header .searchfield {
-    flex: 1 1 55%;
+  .app-tools {
+    gap: .65rem;
   }
   .app-page {
     padding: 1rem;
   }
 }
 
-/* Search uses the same main element, without the reader width limit. */
-.app-page.q {
+/* Analytical tools use the full width; documents keep the reader width. */
+.app-page.tool-page {
   padding: 0;
   max-width: none;
   margin: 0;
+}
+
+details.advanced-options > summary {
+  cursor: pointer;
+  color: var(--color-muted);
+  font-size: .9em;
 }
 
 /* #endregion */

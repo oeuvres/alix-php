@@ -1,7 +1,9 @@
 <?php declare(strict_types=1);
+/**
+ * @label Recherche
+ */
 $styles[] = 'alix-search.css';
 $styles[] = 'alix-histo.css';
-$scripts[] = 'alix-form.js';
 $scripts[] = 'alix-search.js';
 $scripts[] = 'alix-snipcite.js';
 
@@ -22,23 +24,26 @@ $scripts[] = 'alix-snipcite.js';
               <option value="AUCTOR">Auteurs</option>
             </select>
           </label>
-          <label class="sort" title="(SimpleMaths) 0 = fréquents, 0.5=pertinents, 1 = exclusifs">
-            <div>Spécificité : <input type="number" form="alix-form" id="specif" name="specif" step="0.1" min="0" max="1" value="0.5" size="3" /></div>
-            <input type="range" aria-label="Spécificité" list="specif-values" data-for="specif">
-            <datalist id="specif-values">
-              <option value="0" label="fréquence">
-              <option value="0.1">
-              <option value="0.2">
-              <option value="0.3">
-              <option value="0.4">
-              <option value="0.5">
-              <option value="0.6">
-              <option value="0.7">
-              <option value="0.8">
-              <option value="0.9">
-              <option value="1">
-            </datalist>
-          </label>
+          <details class="advanced-options">
+            <summary>Paramètres avancés</summary>
+            <label class="sort" title="(SimpleMaths) 0 = fréquents, 0.5=pertinents, 1 = exclusifs">
+              <div>Spécificité : <input type="number" form="alix-form" id="specif" name="specif" step="0.1" min="0" max="1" value="0.5" size="3" /></div>
+              <input type="range" aria-label="Spécificité" list="specif-values" data-for="specif">
+              <datalist id="specif-values">
+                <option value="0" label="fréquence">
+                <option value="0.1">
+                <option value="0.2">
+                <option value="0.3">
+                <option value="0.4">
+                <option value="0.5">
+                <option value="0.6">
+                <option value="0.7">
+                <option value="0.8">
+                <option value="0.9">
+                <option value="1">
+              </datalist>
+            </label>
+          </details>
         </div>
         <table id="alix-terms">
           <caption id="alix-terms-caption"></caption>
@@ -81,7 +86,7 @@ $scripts[] = 'alix-snipcite.js';
       </div>
       <div class="results-options">
         <div title="Nombre de mots maximum entre les mots trouvés.">
-          <label>Contexte : <input type="number" form="alix-form" id="slop" name="slop" min="0" max="100" value="30" size="3" /> mots</label>
+          <label>Contexte : <input type="number" form="alix-form" id="slop" name="slop" min="0" max="200" value="30" size="3" /> mots</label>
           <input type="range" aria-label="Contexte" list="slop-values" data-for="slop">
           <datalist id="slop-values">
             <option value="0">
@@ -94,6 +99,7 @@ $scripts[] = 'alix-snipcite.js';
             <option value="30">
             <option value="50">
             <option value="100">
+            <option value="200">
           </datalist>
         </div>
         <div title="Mots avant et après un extrait ou au moins un mot est trouvé.">

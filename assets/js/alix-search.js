@@ -847,6 +847,9 @@
     updateRangeOutputs();
 
     if (histo) histo.setRange(start, end);
+    form.dispatchEvent(new CustomEvent("urlchange", {
+      bubbles: true, detail: { url: new URL(location.href) }
+    }));
   }
 
   /**
@@ -1557,16 +1560,15 @@
       + location.search
       + location.hash;
 
-    if (url === current) return false;
-
-    if (pushHistory) {
-      history.pushState(null, "", url);
+    const changed = url !== current;
+    if (changed) {
+      if (pushHistory) history.pushState(null, "", url);
+      else history.replaceState(null, "", url);
     }
-    else {
-      history.replaceState(null, "", url);
-    }
-
-    return true;
+    form.dispatchEvent(new CustomEvent("urlchange", {
+      bubbles: true, detail: { url: new URL(location.href) }
+    }));
+    return changed;
   }
 
   document.addEventListener("click", event => {

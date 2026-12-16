@@ -1,12 +1,19 @@
 <?php
 use function Oeuvres\Alix\appPath;
+use function Oeuvres\Alix\toolAvailable;
+use const Oeuvres\Alix\SHARED_PARAMS;
 
 $assets = appPath() . '/assets/';
-
-// overidde CSS variables by base.
-$themeCss = (isset($baseKey)?$baseKey:"alix") . "-theme.css";
+$themeCss = ($baseKey ?? 'alix') . '-theme.css';
 if (!file_exists(dirname(__DIR__) . '/assets/css/' . $themeCss)) $themeCss = 'alix-theme.css';
-
+$corpus = isset($baseKey, $base);
+$multi = ($mode ?? '') === 'multi';
+$tools = $tools ?? [];
+$activeTool = $activeTool ?? null;
+$formAction = $formAction ?? ($corpus ? $link($mode, $baseKey, '/' . ($activeTool ?? 'q')) : '');
+$formAutosubmit = $formAutosubmit ?? false;
+$formUrl = $formUrl ?? $formAutosubmit;
+$scripts = array_unique(array_merge(['alix-form.js'], $scripts));
 $json = static fn ($value): string => json_encode($value, JSON_HEX_TAG | JSON_HEX_AMP | JSON_HEX_APOS | JSON_HEX_QUOT | JSON_UNESCAPED_SLASHES | JSON_THROW_ON_ERROR);
 ?>
 <!doctype html>
@@ -14,16 +21,14 @@ $json = static fn ($value): string => json_encode($value, JSON_HEX_TAG | JSON_HE
 <head>
   <meta charset="utf-8">
   <meta name="viewport" content="width=device-width, initial-scale=1">
-  <title><?= $e($title) ?> </title>
-  
+  <title><?= $e($title) ?></title>
   <link rel="stylesheet" href="<?= $e($assets) ?>css/alix-layout.css">
   <?php foreach ($styles as $style): ?>
   <link rel="stylesheet" href="<?= $e($assets . 'css/' . $style) ?>">
   <?php endforeach; ?>
-  <link rel="stylesheet" href="<?= $e($assets .'css/' . $themeCss) ?>">
+  <link rel="stylesheet" href="<?= $e($assets . 'css/' . $themeCss) ?>">
 
-
-  <?php if (isset($baseKey)): ?>
+  <?php if ($corpus): ?>
   <script>
     window.ALIX_BASE = <?= $json($apiBase) ?>;
     window.ALIX_CITATION_BASE = <?= $json($citationBase ?? null) ?>;
@@ -35,34 +40,58 @@ $json = static fn ($value): string => json_encode($value, JSON_HEX_TAG | JSON_HE
     };
   </script>
   <?php endif; ?>
-
   <?php foreach ($scripts as $script): ?>
   <script defer src="<?= $e($assets . 'js/' . $script) ?>"></script>
   <?php endforeach; ?>
-
 </head>
 <body>
-  <header id="app-header" class="surface chrome">
-    <a class="app-brand" href="<?= $e(appPath() . '/') ?>">Alix</a>
-    <?php if (isset($baseKey)): ?>
-    <a class="app-corpus" href="<?= $e($link($mode, $baseKey)) ?>"><?= $e($title) ?></a>
-    <form id="alix-form" class="searchfield" name="alix" method="get" action="<?= $e($link($mode, $baseKey, '/q')) ?>">
-      <svg class="icon icon-search" aria-hidden="true" viewBox="0 0 24 24">
-        <circle cx="11" cy="11" r="8" />
-        <line x1="21" y1="21" x2="16.65" y2="16.65" />
-      </svg>
-      <input name="q" type="search" id="alix-q" aria-label="Recherche" placeholder="<?= $e($placeholder ?? 'Rechercher…') ?>" autocomplete="off"
-        autocapitalize="none" spellcheck="true" />
-      <button id="alix-reset" class="reset" type="reset" title="Effacer la recherche">
-        <svg class="icon icon-cross" aria-hidden="true" viewBox="0 0 24 24">
-          <path d="m19 6-1-1-6 6-6-6-1 1 6 6-6 6 1 1 6-6 6 6 1-1-6-6z" />
-        </svg>
-      </button>
-    </form>
-    <button id="alix-submit" type="submit" form="alix-form">Rechercher</button>
+  <header id="app-header" class="surface chrome" data-shared-params="<?= $e(implode(' ', SHARED_PARAMS)) ?>">
+    <?php if ($corpus): ?>
+    <div class="app-search">
+      <nav class="app-tools" aria-label="Outils">
+        <?php foreach ($tools as $name => $tool): ?>
+        <?php if (!toolAvailable($tool, $base)) continue; ?>
+        <a data-alix-nav href="<?= $e($link($mode, $baseKey, '/' . $name) . $sharedQuery) ?>"<?= $activeTool === $name ? ' aria-current="page"' : '' ?>><?= $e($tool['label']) ?></a>
+        <?php endforeach; ?>
+      </nav>
+      <div class="app-query">
+        <form id="alix-form" class="searchfield" name="alix" method="get" action="<?= $e($formAction) ?>"<?= $formUrl ? ' data-url' : '' ?><?= $formAutosubmit ? ' data-autosubmit' : '' ?>>
+          <input name="q" type="search" id="alix-q" aria-label="Recherche" placeholder="<?= $e($placeholder ?? 'Rechercher…') ?>" value="<?= $e(is_string($_GET['q'] ?? null) ? $_GET['q'] : '') ?>" autocomplete="off" autocapitalize="none" spellcheck="true" />
+          <button id="alix-reset" class="reset" type="reset" title="Effacer la recherche" aria-label="Effacer la recherche">
+            <svg class="icon icon-cross" aria-hidden="true" viewBox="0 0 24 24">
+              <path d="m19 6-1-1-6 6-6-6-1 1 6 6-6 6 1 1 6-6 6 6 1-1-6-6z" />
+            </svg>
+          </button>
+        </form>
+        <button id="alix-submit" type="submit" form="alix-form" title="Rechercher" aria-label="Rechercher">
+          <svg class="icon icon-search" aria-hidden="true" viewBox="0 0 24 24">
+            <circle cx="11" cy="11" r="8" />
+            <line x1="21" y1="21" x2="16.65" y2="16.65" />
+          </svg>
+        </button>
+      </div>
+    </div>
+    <?php endif; ?>
+    <?php if ($multi && isset($bases)): ?>
+    <select id="app-corpus" aria-label="Corpus" title="Corpus" data-alix-corpus>
+      <option value="<?= $e(appPath() . '/') ?>"<?= !$corpus ? ' selected' : '' ?>>Alix — Accueil</option>
+      <?php foreach ($bases as $key => $info): ?>
+      <?php
+      $destination = $activeTool;
+      if ($destination !== null && (!isset($tools[$destination]) || !toolAvailable($tools[$destination], $info))) {
+          $destination = isset($tools['q']) && toolAvailable($tools['q'], $info) ? 'q' : null;
+      }
+      ?>
+      <option value="<?= $e($link($mode, $key, $destination === null ? '' : '/' . $destination)) ?>"<?= ($baseKey ?? null) === $key ? ' selected' : '' ?>><?= $e((string) ($info['label'] ?? $key)) ?></option>
+      <?php endforeach; ?>
+    </select>
+    <?php elseif ($corpus): ?>
+    <a class="app-corpus" data-alix-nav href="<?= $e($link($mode, $baseKey) . $sharedQuery) ?>"><?= $e($title) ?></a>
+    <?php else: ?>
+    <a class="app-corpus" href="<?= $e(appPath() . '/') ?>">Alix</a>
     <?php endif; ?>
   </header>
-  <main id="app-main" class="app-page <?= $e($template) ?>">
+  <main id="app-main" class="app-page <?= $e($template) ?><?= $activeTool !== null ? ' tool-page' : '' ?>">
     <?= $content ?>
   </main>
 </body>

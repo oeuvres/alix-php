@@ -10,12 +10,15 @@ use function Oeuvres\Alix\docPrefixes;
 use function Oeuvres\Alix\matchesDocPrefix;
 use function Oeuvres\Alix\render;
 use function Oeuvres\Alix\requestPath;
+use function Oeuvres\Alix\toolAvailable;
+use function Oeuvres\Alix\tools;
 
 // PHP's development server must serve static assets itself.
 if (PHP_SAPI === 'cli-server') {
     $path = parse_url($_SERVER['REQUEST_URI'] ?? '/', PHP_URL_PATH);
     $file = is_string($path) ? realpath(__DIR__ . rawurldecode($path)) : false;
-    if ($file !== false && strpos($file, __DIR__ . DIRECTORY_SEPARATOR) === 0 && is_file($file) && $file !== __FILE__) {
+    if ($file !== false && is_file($file)
+        && strpos($file, __DIR__ . DIRECTORY_SEPARATOR . 'assets' . DIRECTORY_SEPARATOR) === 0) {
         return false;
     }
 }
@@ -39,19 +42,18 @@ try {
     return;
 }
 
-$router = simpleDispatcher(static function (RouteCollector $routes) use ($mode): void {
-    if ($mode === 'multi') {
-        $routes->get('/', 'bases');
-        $routes->get('/{base}/q', 'q');
-        $routes->get('/{base}/doc/{doc}', 'doc');
-        $routes->get('/{base}', 'base');
-        $routes->get('/{base}/{doc}', 'shortdoc');
-    } else {
-        $routes->get('/', 'base');
-        $routes->get('/q', 'q');
-        $routes->get('/doc/{doc}', 'doc');
-        $routes->get('/{doc}', 'shortdoc');
+$tools = tools();
+$router = simpleDispatcher(static function (RouteCollector $routes) use ($mode, $tools): void {
+    $prefix = $mode === 'multi' ? '/{base}' : '';
+    $routes->get('/', $mode === 'multi' ? 'bases' : 'base');
+    foreach ($tools as $name => $tool) {
+        $routes->get($prefix . '/' . $name, 'tool:' . $name);
     }
+    $routes->get($prefix . '/doc/{doc}', 'doc');
+    if ($mode === 'multi') {
+        $routes->get('/{base}', 'base');
+    }
+    $routes->get($prefix . '/{doc}', 'shortdoc');
 });
 
 $uri = requestPath();
@@ -75,7 +77,7 @@ $vars = $route[2];
 $baseKey = $vars['base'] ?? $config['default'];
 
 if ($page === 'bases') {
-    render('bases', ['title' => 'Corpora', 'mode' => $mode, 'bases' => $bases]);
+    render('bases', ['title' => 'Corpora', 'mode' => $mode, 'bases' => $bases, 'tools' => $tools]);
     return;
 }
 
@@ -91,6 +93,8 @@ $data = [
     'mode' => $mode,
     'baseKey' => $baseKey,
     'base' => $base,
+    'bases' => $bases,
+    'tools' => $tools,
     'page' => $page,
     'apiBase' => rtrim($config['api'], '/') . '/' . rawurlencode($baseKey) . '/',
     'docPrefixes' => docPrefixes($base),
@@ -98,7 +102,21 @@ $data = [
     'citationBase' => $config['citationBase'][$baseKey] ?? null,
 ];
 
-if ($page === 'base' || $page === 'q') {
+if (strpos($page, 'tool:') === 0) {
+    $name = substr($page, 5);
+    $tool = $tools[$name];
+    if (!toolAvailable($tool, $base)) {
+        http_response_code(404);
+        render('error', $data + ['message' => 'Cet outil est indisponible pour ce corpus.']);
+        return;
+    }
+    $data['page'] = $name;
+    $data['activeTool'] = $name;
+    render($name, $data, $tool['file']);
+    return;
+}
+
+if ($page === 'base') {
     render($page, $data);
     return;
 }

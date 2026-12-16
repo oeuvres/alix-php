@@ -173,11 +173,70 @@
     fillForms(new URLSearchParams(window.location.search));
     bindPresetRanges();
     syncOutputs();
+    initNavigation();
 
     document.addEventListener("input", onInput);
     document.addEventListener("change", autosubmit);
     document.addEventListener("reset", onReset);
     document.addEventListener("submit", onSubmit);
+  }
+
+  /** Transfer only the parameters declared by the application header. */
+  function navigationParams(useControls = true) {
+    const header = document.querySelector("#app-header[data-shared-params]");
+    const params = new URLSearchParams();
+    if (!header) return params;
+    const current = new URLSearchParams(location.search);
+    const form = document.getElementById("alix-form");
+    for (const name of header.dataset.sharedParams.split(/\s+/)) {
+      const control = useControls && form ? form.elements.namedItem(name) : null;
+      const value = control && !control.disabled ? control.value : current.get(name);
+      if (typeof value === "string" && value.trim() !== "") params.set(name, value);
+    }
+    return params;
+  }
+
+  function syncNavigation(useControls = true) {
+    const search = navigationParams(useControls).toString();
+    for (const link of document.querySelectorAll("a[data-alix-nav]")) {
+      const url = new URL(link.href, location.href);
+      url.search = search;
+      link.href = url.href;
+    }
+  }
+
+  function initNavigation() {
+    const header = document.querySelector("#app-header[data-shared-params]");
+    if (!header) return;
+    // The query is restored from the URL, but Reset must clear it.
+    const q = document.getElementById("alix-q");
+    if (q) {
+      const value = q.value;
+      q.defaultValue = "";
+      q.value = value;
+    }
+    // Keep sticky tool panels below the two-line header, also when fonts load.
+    if (typeof ResizeObserver !== "undefined") {
+      new ResizeObserver(() => {
+        document.documentElement.style.setProperty("--alix-header-offset", header.offsetHeight + "px");
+      }).observe(header);
+    }
+    const form = document.getElementById("alix-form");
+    if (form && form.hasAttribute("data-url")) syncNavigation();
+    // Search restores its own controls after fetching metadata. Until then,
+    // the server-rendered links already carry the correct URL parameters.
+    document.addEventListener("input", () => syncNavigation());
+    document.addEventListener("change", () => syncNavigation());
+    document.addEventListener("urlchange", () => syncNavigation());
+    window.addEventListener("popstate", () => queueMicrotask(() => syncNavigation()));
+    const select = document.querySelector("select[data-alix-corpus]");
+    if (select) {
+      select.addEventListener("change", () => {
+        const url = new URL(select.value, location.href);
+        url.search = navigationParams().toString();
+        location.assign(url.href);
+      });
+    }
   }
 
   function liveAutosubmit(control) {
@@ -234,7 +293,18 @@
 
   function onSubmit(event) {
     const form = event.target;
-    if (!(form instanceof HTMLFormElement) || !form.hasAttribute("data-url")) {
+    if (!(form instanceof HTMLFormElement)) return;
+    if (!form.hasAttribute("data-url")) {
+      if (!event.defaultPrevented && form.id === "alix-form") {
+        for (const [name, value] of navigationParams(false)) {
+          if (form.elements.namedItem(name)) continue;
+          const input = document.createElement("input");
+          input.type = "hidden";
+          input.name = name;
+          input.value = value;
+          form.append(input);
+        }
+      }
       return;
     }
 
