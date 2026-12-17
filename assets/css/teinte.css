@@ -20,37 +20,8 @@
 /* #region Theme and shared typography */
 /* Theme variables, font families and common reading conventions. */
 
-:root {
-  --color-accent: #be1622;
-  --color-bg: #fff;
-  --color-bg-active: #e2ded0;
-  --color-bg-alt: #f5f5f5;
-  --color-border: #e2ded0;
-  --color-border-alt: #c9c6bb;
-  --color-hover: rgba(255, 255, 255, 0.3);
-  --color-hover-alt: rgba(226, 222, 208, 0.3);
-  --color-shadow: rgba(0, 0, 0, 0.25);
-  --color-text: #181a1b;
-  --color-text-alt: #757575;
-  --color-button-bg-active: var(--color-bg-active);
-  --color-button-hover: var(--color-hover);
-  --color-button-bg: var(--color-toolbar-bg);
-  --color-button-border: var(--color-border);
-  --color-button-focus: var(--color-accent);
-  --color-button-shadow: var(--color-shadow);
-  --color-button-text: var(--color-text);
-  --color-link: var(--color-accent);
-  --color-toolbar-bg: var(--color-bg);
-  --color-toolbar-text: var(--color-text);
-  --text-font-family: system-ui, sans-serif;
-  --ui-font-family: system-ui, sans-serif;
-}
-
-/* Main reading font. */
-html,
-body {
-  font-family: var(--text-font-family);
-}
+/* Color roles are supplied by alix-theme.css and corpus overrides.
+   Reading typography is supplied by the host. */
 
 /* Interface markers and non-selectable labels. */
 .bookmark,
@@ -65,7 +36,7 @@ div.biblverse span.lb::after,
 small.l,
 small.l-n,
 .unselectable {
-  font-family: var(--ui-font-family);
+  font-family: var(--md-ref-typeface-plain);
   user-select: none;
 }
 
@@ -77,7 +48,7 @@ table.search,
 .witness,
 .toc,
 ol.tree {
-  font-family: var(--ui-font-family);
+  font-family: var(--md-ref-typeface-plain);
 }
 
 /* Keep preformatted labels in their surrounding font. */
@@ -111,29 +82,6 @@ div.stage {
 /* #region HTML defaults */
 /* Native HTML defaults, basic layout, links and resets. */
 
-html {
-  font-size: 100%;
-  background: var(--color-bg);
-  color: var(--color-text);
-  line-height: 1.5;
-  font-optical-sizing: auto;
-  box-sizing: border-box;
-}
-
-html,
-body {
-  max-width: 100vw;
-  min-height: 100vh;
-  margin: 0;
-  padding: 0;
-}
-
-*,
-*:after,
-*:before {
-  box-sizing: inherit;
-}
-
 :target {
   outline: none;
 }
@@ -161,17 +109,12 @@ aside header {
 article a {
   background-color: transparent;
   text-decoration: none;
-  color: var(--color-link);
-}
-
-article a:active,
-article a:hover {
-  outline: none;
+  color: var(--md-sys-color-primary);
 }
 
 article a:hover {
-  background-color: var(--color-hover);
-  color: var(--color-text);
+  background-color: var(--md-sys-color-surface-container-low);
+  color: var(--md-sys-color-on-surface);
   border-color: inherit;
   text-decoration: none;
 }
@@ -223,10 +166,10 @@ dt {
 hr {
   height: 0;
   overflow: visible;
-  color: var(--color-border);
+  color: var(--md-sys-color-outline-variant);
   border-left: none;
-  border-top: 1px solid var(--color-border);
-  border-bottom: 1px solid var(--color-border-alt);
+  border-top: 1px solid var(--md-sys-color-outline-variant);
+  border-bottom: 1px solid var(--md-sys-color-outline);
 }
 
 i > i {
@@ -252,7 +195,7 @@ pre {
   white-space: pre;
   width: 95%;
   line-height: 1;
-  border-left: 1px dotted var(--color-border);
+  border-left: 1px dotted var(--md-sys-color-outline-variant);
   padding-left: 10px;
   overflow: auto;
   overflow-y: hidden;
@@ -421,7 +364,7 @@ footer h4 {
 }
 
 section.article {
-  border-bottom: 2px white solid;
+  border-bottom: 2px var(--md-sys-color-surface) solid;
   margin-top: 0;
   padding-top: 2em;
 }
@@ -532,7 +475,7 @@ blockquote.quote {
   margin: 0 0 0 0.5em;
   padding: 0.4em 0em 0.6em 1em;
   line-height: 1.2;
-  color: var(--color-text-alt);
+  color: var(--md-sys-color-on-surface-variant);
 }
 
 blockquote.q i,
@@ -599,7 +542,7 @@ aside .byline {
   font-size: 80%;
   line-height: 1.2;
   padding: 0% 1% 1% 5%;
-  background-color: var(--color-bg-active);
+  background-color: var(--md-sys-color-surface-container-high);
 }
 
 .opener {
@@ -609,7 +552,7 @@ aside .byline {
 .p.manuscrits {
   font-size: 80%;
   margin-top: calc(2em/0.80);
-  background-color: var(--color-bg-alt);
+  background-color: var(--md-sys-color-surface-container-low);
   border-radius: 8px;
 }
 
@@ -802,7 +745,7 @@ blockquote .sc,
 }
 
 .alert {
-  color: var(--color-accent);
+  color: var(--md-sys-color-primary);
   font-size: 120%;
 }
 
@@ -913,7 +856,7 @@ p.lmarg50 {
 div.border,
 blockquote.border {
   margin: 1em 0;
-  border: 1px solid var(--color-border);
+  border: 1px solid var(--md-sys-color-outline-variant);
   padding: 0.5em 1.5em;
 }
 
@@ -940,7 +883,7 @@ blockquote.border {
 
 hr.dots {
   border: none;
-  border-bottom: 2.6px dotted var(--color-border);
+  border-bottom: 2.6px dotted var(--md-sys-color-outline-variant);
 }
 
 .p.dropcap,
@@ -1022,14 +965,15 @@ article::after,
 mark,
 b.mark,
 a.mark {
-  background-color: var(--color-bg-alt);
+  background-color: var(--md-sys-color-surface-container-high);
+  color: var(--md-sys-color-on-surface);
   font-weight: bold;
 }
 
 a:target,
 mark:target,
 b.mark:target {
-  background-color: var(--color-bg-alt);
+  background-color: var(--md-sys-color-surface-container-high);
 }
 
 /* #endregion */
@@ -1119,7 +1063,7 @@ dl.dl dt {
 }
 
 div.index {
-  background-color: var(--color-bg-alt);
+  background-color: var(--md-sys-color-surface-container-low);
   padding: 0.2em 1em;
 }
 
@@ -1206,7 +1150,7 @@ table a:hover {
 }
 
 tfoot {
-  border-top: solid 1px var(--color-text);
+  border-top: solid 1px var(--md-sys-color-on-surface);
 }
 
 th {
@@ -1214,14 +1158,14 @@ th {
 }
 
 thead {
-  background-color: var(--color-bg-active);
+  background-color: var(--md-sys-color-surface-container-high);
 }
 
 table.data,
 table.table,
 table.search {
   border: 1px solid;
-  border-color: var(--color-border);
+  border-color: var(--md-sys-color-outline-variant);
   margin-top: 1em;
   margin-bottom: 2em;
   border-collapse: collapse;
@@ -1243,8 +1187,8 @@ table.table pre {
 
 table.table td {
   padding: 1px 0.5em;
-  border-top: 1px var(--color-border) solid;
-  border-left: 1px var(--color-border) solid;
+  border-top: 1px var(--md-sys-color-outline-variant) solid;
+  border-left: 1px var(--md-sys-color-outline-variant) solid;
 }
 
 table.table th,
@@ -1252,10 +1196,10 @@ table.data th {
   vertical-align: middle;
   text-align: right;
   padding: 5px 0.5em 5px 0.5em;
-  background-color: var(--color-bg-alt);
+  background-color: var(--md-sys-color-surface-container-low);
   border: none;
-  border-right: 2px var(--color-bg) solid;
-  border-bottom: 2px var(--color-bg) solid;
+  border-right: 2px var(--md-sys-color-surface) solid;
+  border-bottom: 2px var(--md-sys-color-surface) solid;
 }
 
 table.table tr.head td {
@@ -1272,9 +1216,9 @@ table.table tr.head td.data {
 
 thead td,
 table.data thead td {
-  background-color: var(--color-bg);
+  background-color: var(--md-sys-color-surface);
   padding: 5px 0.5em;
-  border-bottom: var(--color-bg) solid 1px;
+  border-bottom: var(--md-sys-color-surface) solid 1px;
 }
 
 table.data {
@@ -1285,10 +1229,10 @@ table.data {
 table.data td {
   padding: 1px 0.25em 1px 0.5em;
   text-align: right;
-  border-bottom: 1px solid var(--color-border);
-  border-top: 1px solid var(--color-border);
-  border-left: 1px solid var(--color-text);
-  border-right: 1px solid var(--color-text);
+  border-bottom: 1px solid var(--md-sys-color-outline-variant);
+  border-top: 1px solid var(--md-sys-color-outline-variant);
+  border-left: 1px solid var(--md-sys-color-on-surface);
+  border-right: 1px solid var(--md-sys-color-on-surface);
 }
 
 td.data p {
@@ -1303,16 +1247,16 @@ table.data td a {
 
 table.data tr:hover,
 table.data tr:hover th {
-  background-color: var(--color-bg-alt);
+  background-color: var(--md-sys-color-surface-container-low);
 }
 
 table.data td a:hover {
-  background-color: var(--color-bg-alt);
+  background-color: var(--md-sys-color-surface-container-low);
 }
 
 table.graph th {
   font-weight: normal;
-  background-color: var(--color-bg-alt);
+  background-color: var(--md-sys-color-surface-container-low);
 }
 
 table.noborder,
@@ -1322,7 +1266,7 @@ table.noborder td {
 
 th.border,
 td.border {
-  border: var(--color-border) 1px solid;
+  border: var(--md-sys-color-outline-variant) 1px solid;
   padding: 2px 0.5em;
 }
 
@@ -1378,7 +1322,7 @@ th.bottom {
 .note:target,
 .marginnote:target,
 .l:target {
-  border: 0.1pt solid var(--color-border);
+  border: 0.1pt solid var(--md-sys-color-outline-variant);
 }
 
 .note {
@@ -1428,10 +1372,10 @@ hr.footnotes {
   text-indent: 0;
   clear: both;
   margin: 1px -10em 1px 1em;
-  border: 1px var(--color-border) solid;
-  box-shadow: 10px 0px 10px var(--color-bg-active);
+  border: 1px var(--md-sys-color-outline-variant) solid;
+  box-shadow: 0 2px 10px color-mix(in srgb, var(--md-sys-color-shadow) 15%, transparent);
   padding: 0.1em 0.5em;
-  background: var(--color-hover);
+  background: var(--md-sys-color-surface-container-low);
   z-index: 5;
   position: relative;
   width: 15em;
@@ -1445,12 +1389,12 @@ hr.footnotes {
 }
 
 body.nota {
-  box-shadow: 10px 0px 50px var(--color-bg-active);
+  box-shadow: 0 2px 20px color-mix(in srgb, var(--md-sys-color-shadow) 15%, transparent);
   height: auto;
   width: 5em;
   margin: 3em auto 2em auto;
   padding: 1em;
-  background: var(--color-bg);
+  background: var(--md-sys-color-surface);
 }
 
 .note-margin-left {
@@ -1474,8 +1418,8 @@ body.nota {
   text-decoration: none;
   font-style: normal;
   border-radius: 40%;
-  border: 0.5px solid var(--color-accent);
-  color: var(--color-accent);
+  border: 0.5px solid var(--md-sys-color-primary);
+  color: var(--md-sys-color-primary);
   line-height: 1.1;
   padding: 0 0.5ex;
   font-size: 90%;
@@ -1497,8 +1441,8 @@ h3 .noteref {
 }
 
 .noteback:hover {
-  border-color: var(--color-accent);
-  color: var(--color-accent) !important;
+  border-color: var(--md-sys-color-primary);
+  color: var(--md-sys-color-primary) !important;
 }
 
 .noteref:hover {
@@ -1514,13 +1458,13 @@ h3 .noteref {
 li.mark,
 .footnotes div.mark {
   padding-top: 1em;
-  border: 1px var(--color-border) solid;
-  background-color: var(--color-bg-alt);
+  border: 1px var(--md-sys-color-outline-variant) solid;
+  background-color: var(--md-sys-color-surface-container-low);
   padding: 1px;
 }
 
 .choice:not(data) {
-  background-color: var(--color-bg-active);
+  background-color: var(--md-sys-color-surface-container-high);
 }
 
 p dfn.gloss,
@@ -1530,7 +1474,7 @@ div.gloss {
   line-height: 1.1;
   text-align: left;
   font-size: small;
-  background-color: var(--color-bg-active);
+  background-color: var(--md-sys-color-surface-container-high);
   text-indent: 0;
 }
 
@@ -1545,7 +1489,7 @@ div.l dfn.gloss {
   margin-left: 25em;
   width: 250px;
   font-size: small;
-  background-color: var(--color-bg-active);
+  background-color: var(--md-sys-color-surface-container-high);
   text-indent: 0;
 }
 
@@ -1680,7 +1624,7 @@ figcaption img {
 }
 
 figcaption a:hover {
-  background-color: var(--color-bg);
+  background-color: var(--md-sys-color-surface);
 }
 
 p.caption {
@@ -1688,14 +1632,14 @@ p.caption {
 }
 
 figcaption.head {
-  background: var(--color-text-alt);
+  background: var(--md-sys-color-on-surface-variant);
   text-align: center;
   hyphens: none;
 }
 
 div.embed {
   padding: 6px;
-  border: 1px solid var(--color-border);
+  border: 1px solid var(--md-sys-color-outline-variant);
 }
 
 figcaption.embedjs {
@@ -1951,7 +1895,7 @@ small.l,
 small.l-n {
   font-weight: 100;
   font-style: normal;
-  color: grey;
+  color: var(--md-sys-color-on-surface-variant);
   margin-top: 0;
   margin-bottom: 0;
   text-indent: 0;
@@ -1961,12 +1905,12 @@ small.l-n {
 }
 
 .lb {
-  color: var(--color-text-alt);
+  color: var(--md-sys-color-on-surface-variant);
   font-size: 80%;
 }
 
 a.pb {
-  color: var(--color-text-alt);
+  color: var(--md-sys-color-on-surface-variant);
 }
 
 article>.pb,
@@ -1988,13 +1932,13 @@ section>.pb {
 }
 
 a.pb:hover {
-  background-color: var(--color-bg);
+  background-color: var(--md-sys-color-surface);
 }
 
 .l-n {
   position: absolute;
   left: 0.7em;
-  color: var(--color-text-alt);
+  color: var(--md-sys-color-on-surface-variant);
   font-size: 80%;
 }
 
@@ -2012,13 +1956,13 @@ small.no {
   page-break-before: always;
   margin-top: 6em;
   height: 5em;
-  border-top: 1px var(--color-border) solid;
+  border-top: 1px var(--md-sys-color-outline-variant) solid;
 }
 
 .page-spacer {
   margin-top: 6em;
   height: 5em;
-  border-top: 1px var(--color-border) solid;
+  border-top: 1px var(--md-sys-color-outline-variant) solid;
 }
 
 /* #endregion */
@@ -2053,7 +1997,7 @@ nav header {
   margin-bottom: calc(0.5em/1.20);
   margin-top: calc(0.5em/1.20);
   font-weight: bold;
-  border: 1px var(--color-bg) solid;
+  border: 1px var(--md-sys-color-surface) solid;
   border-right: none;
   border-radius: 0;
   border-top-left-radius: calc(0.5em/1.20);
@@ -2063,8 +2007,8 @@ nav header {
 nav hr {
   margin: 1em 0 0 0;
   width: 100%;
-  border-top-color: var(--color-bg);
-  border-bottom-color: var(--color-border);
+  border-top-color: var(--md-sys-color-surface);
+  border-bottom-color: var(--md-sys-color-outline-variant);
 }
 
 nav li {
@@ -2074,13 +2018,13 @@ nav li {
 nav li.back {
   margin-top: 0.5em;
   padding-top: 0.5em;
-  border-top: 1px var(--color-bg) solid;
+  border-top: 1px var(--md-sys-color-surface) solid;
 }
 
 nav li.front {
   margin-bottom: 0.5em;
   padding-bottom: 0.5em;
-  border-bottom: 1px var(--color-bg) solid;
+  border-bottom: 1px var(--md-sys-color-surface) solid;
 }
 
 a.bookmark {
@@ -2109,13 +2053,13 @@ nav.breadcrumb {
 }
 
 .breadcrumb a:hover {
-  background-color: var(--color-hover);
-  color: var(--color-text);
+  background-color: var(--md-sys-color-surface-container-low);
+  color: var(--md-sys-color-on-surface);
 }
 
 .mark a.prev,
 .mark a.next {
-  color: var(--color-text-alt);
+  color: var(--md-sys-color-on-surface-variant);
 }
 
 .mark a.prev:hover,
@@ -2160,7 +2104,7 @@ ol.tree {
   max-width: 100%;
   margin: 0;
   padding: calc(0.5em * 1.05) 0;
-  background: var(--color-bg);
+  background: var(--md-sys-color-surface);
   font-size: 105%;
   font-weight: 100;
 }
@@ -2173,14 +2117,14 @@ ol.tree a {
   text-decoration: none;
   transition: background 0.15s, color 0.15s;
   border-radius: 0.5em;
-  -webkit-tap-highlight-color: rgba(34, 34, 34, 0.1);
+  -webkit-tap-highlight-color: color-mix(in srgb, var(--md-sys-color-on-surface) 10%, transparent);
 }
 
 .toc li,
 ol.tree li {
   margin: 0;
   padding: 0;
-  border-top: 1px solid var(--color-border);
+  border-top: 1px solid var(--md-sys-color-outline-variant);
 }
 
 .toc ol,
@@ -2189,13 +2133,13 @@ ol.tree ol {
   list-style: none;
   margin: 0;
   padding: 0;
-  border-bottom: 1px solid var(--color-border);
+  border-bottom: 1px solid var(--md-sys-color-outline-variant);
 }
 
 .toc ol ol,
 ol.tree ol {
   margin-left: 1.2em;
-  border-left: 1px solid var(--color-border);
+  border-left: 1px solid var(--md-sys-color-outline-variant);
   border-bottom: none;
 }
 
@@ -2203,8 +2147,8 @@ ol.tree ol {
 .toc a:focus,
 ol.tree a:active,
 ol.tree a:focus {
-  background-color: var(--color-bg-active);
-  color: var(--color-link);
+  background-color: var(--md-sys-color-surface-container-high);
+  color: var(--md-sys-color-primary);
   outline: none;
 }
 
@@ -2212,7 +2156,7 @@ article a:focus-visible,
 nav a:focus-visible,
 .toc a:focus-visible,
 ol.tree a:focus-visible {
-  outline: 2px solid var(--color-accent);
+  outline: 2px solid var(--md-sys-color-primary);
   outline-offset: 2px;
 }
 
@@ -2300,10 +2244,10 @@ fieldset ul {
 }
 
 legend {
-  background: var(--color-bg);
+  background: var(--md-sys-color-surface);
   white-space: normal;
   font-size: 1.05em;
-  color: var(--color-text-alt);
+  color: var(--md-sys-color-on-surface-variant);
   font-weight: bold;
   padding: 0 calc(0.5em/1.05);
   margin: calc(0.5em/1.05) 0;
@@ -2327,7 +2271,7 @@ form label {
 
 input[readonly],
 input.readonly {
-  background: var(--color-bg-active);
+  background: var(--md-sys-color-surface-container-high);
 }
 
 textarea[readonly],
@@ -2336,7 +2280,7 @@ textarea.readonly {
   padding: 1em;
   height: 10em;
   width: 90%;
-  border: 1px var(--color-border) solid;
+  border: 1px var(--md-sys-color-outline-variant) solid;
 }
 
 input.year {
@@ -2660,26 +2604,26 @@ dd.code {
   margin: 0;
   padding: 0;
   padding-left: 1em;
-  border-left: 1px dotted var(--color-border);
+  border-left: 1px dotted var(--md-sys-color-outline-variant);
 }
 
 .pre .text {
-  background: var(--color-bg-alt);
-  color: var(--color-text-alt);
+  background: var(--md-sys-color-surface-container-low);
+  color: var(--md-sys-color-on-surface-variant);
 }
 
 pre.xml span.text,
 pre.xml .val,
 pre.xml .cdata {
-  color: #444;
+  color: var(--md-sys-color-on-surface-variant);
 }
 
 pre.xml .cdata {
-  color: red;
+  color: var(--md-sys-color-tertiary);
 }
 
 pre.xml .ns {
-  color: #000080;
+  color: var(--md-sys-color-primary);
   font-weight: 100;
 }
 
@@ -2697,7 +2641,7 @@ div.comment {
 }
 
 fieldset.comment pre {
-  color: #008;
+  color: var(--md-sys-color-primary);
 }
 
 /* #endregion */
@@ -2877,7 +2821,7 @@ fieldset.comment pre {
   figure {
     padding-top: 0;
     padding-bottom: 0;
-    border: solid 1pt var(--color-border);
+    border: solid 1pt var(--md-sys-color-outline-variant);
   }
 
   figcaption {

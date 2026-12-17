@@ -70,7 +70,7 @@
       themeInfo: `
 <p><b>Mots</b> — Les {n} termes affichés sont sélectionnés d’après leur score thématique dans l’ensemble du corpus et disposent d’un vecteur dans le modèle lexical.</p>
 <p data-if="sizes"><b>Taille des bulles</b> — Fréquence dans le corpus, de {minFreq} (<i>{minWord}</i>) à {maxFreq} (<i>{maxWord}</i>).</p>
-<p data-if="clusterColours"><b>Couleur des bulles</b> — Groupes détectés dans le graphe complet des associations positives G² (pas seulement les liens visibles). Le paramètre clusters fixe le nombre de groupes (quatre par défaut) ; en mode auto, le plus grand saut spectral retenu le détermine. La légende nomme chaque groupe par son terme représentatif et les deux autres termes de plus fort poids interne (si disponibles). La couleur tend vers le blanc lorsque le poids des liens vers le groupe attribué se rapproche du poids vers le groupe concurrent le plus fortement associé, ou lui est inférieur. Le gris indique un terme non attribué. Les couleurs ne dépendent pas des coordonnées du modèle lexical.</p>
+<p data-if="clusterColours"><b>Couleur des bulles</b> — Groupes détectés dans le graphe complet des associations positives G² (pas seulement les liens visibles). Le paramètre clusters fixe le nombre de groupes (quatre par défaut) ; en mode auto, le plus grand saut spectral retenu le détermine. La légende nomme chaque groupe par son terme représentatif et les deux autres termes de plus fort poids interne (si disponibles). La couleur tend vers celle du fond lorsque le poids des liens vers le groupe attribué se rapproche du poids vers le groupe concurrent le plus fortement associé, ou lui est inférieur. Le gris indique un terme non attribué. Les couleurs ne dépendent pas des coordonnées du modèle lexical.</p>
 <p data-if="noClusters">Aucun groupe spectral affiché ; les bulles restent grises.</p>
 <p><b>Modèle lexical</b> — Deux mots employés dans des contextes similaires ont des vecteurs proches, même s’ils n’apparaissent jamais ensemble. Il n’y a pas de pivot dans cette carte.</p>
 <p><b>Géométrie</b> — <span data-if="pca">Analyse en composantes principales (PCA) des termes sélectionnés.</span><span data-if="mds">Positionnement multidimensionnel (MDS) des termes sélectionnés.</span><span data-if="umap">Projection UMAP privilégiant les voisinages locaux.</span><span data-if="lpp">Projection LPP privilégiant la conservation des voisinages.</span> La proximité sur la carte n’est qu’une approximation de la proximité dans le modèle.</p>
@@ -89,7 +89,7 @@
 <ul style="margin: 0">{similar}</ul>
 </div>
 
-<p data-if="clusterColours"><b>Couleur des bulles</b> — Groupes détectés dans le graphe complet des associations positives G² entre les cooccurrents, calculées dans les contextes de {query} (pas seulement les liens visibles). La légende nomme chaque groupe par son terme représentatif et les deux autres termes de plus fort poids interne (si disponibles). La couleur tend vers le blanc lorsque le poids des liens vers le groupe attribué se rapproche du poids vers le groupe concurrent le plus fortement associé, ou lui est inférieur. Les termes non attribués restent gris. Les liens internes reprennent la teinte du groupe ; les autres restent gris. Le pivot ne fait pas partie du graphe de groupes. La proximité vectorielle reste indiquée dans l’infobulle.</p>
+<p data-if="clusterColours"><b>Couleur des bulles</b> — Groupes détectés dans le graphe complet des associations positives G² entre les cooccurrents, calculées dans les contextes de {query} (pas seulement les liens visibles). La légende nomme chaque groupe par son terme représentatif et les deux autres termes de plus fort poids interne (si disponibles). La couleur tend vers celle du fond lorsque le poids des liens vers le groupe attribué se rapproche du poids vers le groupe concurrent le plus fortement associé, ou lui est inférieur. Les termes non attribués restent gris. Les liens internes reprennent la teinte du groupe ; les autres restent gris. Le pivot ne fait pas partie du graphe de groupes. La proximité vectorielle reste indiquée dans l’infobulle.</p>
 <p data-if="noClusters">Aucun groupe spectral affiché ; les cooccurrents restent gris.</p>
 
 <p data-if="focusColours"><b>Couleur des bulles</b> — Les couleurs indiquent les contributions positives des différents foyers de la requête, d’après leurs scores de spécificité : {focusLegend}. Les couleurs se mélangent pour les mots retenus dans plusieurs populations ou dans leurs intersections. Avec deux ou trois foyers, le vert représente un équilibre entre les deux premiers foyers. Un mot sans contribution positive est gris. La proximité vectorielle reste indiquée dans l’infobulle.</p>
@@ -170,7 +170,7 @@ Deux mots proches sur la carte sont donc souvent, mais pas toujours, proches dan
       themeInfo: `
 <p><b>Words</b>: the {n} displayed terms are selected by their thematic score in the whole corpus and have a vector in the lexical model.</p>
 <p data-if="sizes"><b>Bubble size</b>: corpus frequency, from {minFreq} (<i>{minWord}</i>) to {maxFreq} (<i>{maxWord}</i>).</p>
-<p data-if="clusterColours"><b>Bubble colour</b>: clusters detected from the full positive G² association graph, not just the visible edges. The clusters parameter sets their number (four by default); in auto mode the largest eligible spectral gap selects it. Each is named in the legend by its representative and the two other terms with the greatest internal association weight (when available). Colours fade to white as the weight of links to the assigned cluster approaches or falls below that to its strongest competitor. Grey indicates an unassigned term. Colours are independent of the lexical model coordinates.</p>
+<p data-if="clusterColours"><b>Bubble colour</b>: clusters detected from the full positive G² association graph, not just the visible edges. The clusters parameter sets their number (four by default); in auto mode the largest eligible spectral gap selects it. Each is named in the legend by its representative and the two other terms with the greatest internal association weight (when available). Colours fade into the background as the weight of links to the assigned cluster approaches or falls below that to its strongest competitor. Grey indicates an unassigned term. Colours are independent of the lexical model coordinates.</p>
 <p data-if="noClusters">No spectral clusters are displayed; bubbles remain grey.</p>
 <p><b>Lexical model</b>: words used in similar contexts have close vectors, even if they never occur together. There is no query pivot in this map.</p>
 <p><b>Geometry</b>: <span data-if="pca">principal component analysis (PCA) of the selected terms.</span><span data-if="mds">multidimensional scaling (MDS) of the selected terms.</span><span data-if="umap">UMAP projection emphasizing local neighborhoods.</span><span data-if="lpp">locality preserving projection (LPP).</span> Proximity on the map only approximates proximity in the model.</p>
@@ -185,7 +185,7 @@ Deux mots proches sur la carte sont donc souvent, mais pas toujours, proches dan
 <span data-if="similar">Most similar words in this model:</span></p>
 <ul data-if="similar">{similar}</ul>
 
-<p data-if="clusterColours"><b>Bubble colour</b>: clusters detected from the full positive G² association graph between cooccurring terms, calculated within the contexts of {query} (not just the visible edges). Each cluster is named in the legend by its representative and the two other terms with the greatest internal association weight (when available). Colours fade to white as the weight of links to the assigned cluster approaches or falls below that to its strongest competitor. Unassigned terms remain grey. Internal edges take the cluster hue; other edges remain grey. The pivot is excluded from clustering. Vector distance remains available in the tooltip.</p>
+<p data-if="clusterColours"><b>Bubble colour</b>: clusters detected from the full positive G² association graph between cooccurring terms, calculated within the contexts of {query} (not just the visible edges). Each cluster is named in the legend by its representative and the two other terms with the greatest internal association weight (when available). Colours fade into the background as the weight of links to the assigned cluster approaches or falls below that to its strongest competitor. Unassigned terms remain grey. Internal edges take the cluster hue; other edges remain grey. The pivot is excluded from clustering. Vector distance remains available in the tooltip.</p>
 <p data-if="noClusters">No spectral clusters are displayed; cooccurring terms remain grey.</p>
 
 <p data-if="focusColours"><b>Bubble colour</b>: colours show the positive contributions of the query focuses, using their keyness scores: {focusLegend}. Colours mix for words selected in several populations or in their intersections. With two or three focuses, green represents balance between the first two focuses. A word without a positive contribution is grey. Vector distance remains available in the tooltip.</p>
@@ -240,7 +240,7 @@ in this model, from {dotClose} <i>{closeWord}</i> (strongest) to {dotFar} <i>{fa
       LINK_STRONG_OPACITY for the highest: width says how often two words
       meet, darkness how far that is from chance. Display choices, not
       corpus values. */
-  const LINK_COLOUR = "#70767b";
+  const LINK_COLOUR = "var(--md-sys-color-on-surface-variant)";
   const LINK_MAX_WIDTH = 20;
   const LINK_MIN_WIDTH = 0.5;
   const LINK_STRONG_OPACITY = 0.6;
@@ -258,7 +258,7 @@ in this model, from {dotClose} <i>{closeWord}</i> (strongest) to {dotFar} <i>{fa
   const CLUSTER_COLOURS = [[33, 102, 172], [178, 24, 43], [35, 132, 67], [207, 128, 0], [118, 42, 131]];
   /** Node fill by rank of model distance to the nearest query pivot. */
   const NODE_CLOSE_COLOUR = [0x14, 0x73, 0xad];
-  const NODE_FAR_COLOUR = [0xf8, 0xf8, 0xf8];
+  const NODE_FAR_COLOUR = "var(--md-sys-color-surface-container-low)";
   // Focus colours for two or three focuses; the first pair has a green midpoint.
   const FOCUS_COLOURS = [[255, 207, 51], [23, 82, 184], [184, 54, 120]];
   const FOCUS_MIDDLE = [39, 139, 78];
@@ -279,11 +279,11 @@ in this model, from {dotClose} <i>{closeWord}</i> (strongest) to {dotFar} <i>{fa
       downloaded SVG and PNG rasterisation all use the same graphic rules. */
   const SVG_CSS = `
 svg.alix-map-svg {
-  font-family: system-ui, sans-serif;
+  font-family: var(--md-ref-typeface-plain);
 }
 
 svg.alix-map-svg .factor-axis {
-  stroke: #c8cdd2;
+  stroke: var(--md-sys-color-outline-variant);
   stroke-width: 1;
   vector-effect: non-scaling-stroke;
 }
@@ -302,31 +302,31 @@ svg.alix-map-svg .node {
 }
 
 svg.alix-map-svg .node-bubble circle {
-  fill: var(--node-fill, #70767b);
+  fill: var(--node-fill, var(--md-sys-color-outline));
   stroke-width: 0.5;
-  stroke: #70767b;
+  stroke: var(--md-sys-color-outline);
   vector-effect: non-scaling-stroke;
 }
 
 svg.alix-map-svg .node-bubble.pivot circle {
-  fill: var(--node-fill, #c01622);
+  fill: var(--node-fill, var(--md-sys-color-tertiary));
   fill-opacity: 1;
-  stroke: #fff;
+  stroke: var(--md-sys-color-surface);
   stroke-width: 2;
 }
 
-/* The white stroke painted under the glyphs is a translucent halo, so a
+/* The surface-coloured stroke painted under the glyphs is a translucent halo, so a
    label stays readable over links and bubbles. */
 svg.alix-map-svg .label {
-  fill: #000;
+  fill: var(--md-sys-color-on-surface);
   font-size: 16px;
   font-weight: 400;
   paint-order: stroke;
-  text-shadow: 0 0 2px rgb(255 255 255 / .8), 0 0 2px rgb(255 255 255 / .8), 0 0 4px rgb(255 255 255 / .8);
+  text-shadow: 0 0 2px color-mix(in srgb, var(--md-sys-color-surface) 80%, transparent), 0 0 2px color-mix(in srgb, var(--md-sys-color-surface) 80%, transparent), 0 0 4px color-mix(in srgb, var(--md-sys-color-surface) 80%, transparent);
 }
 
 svg.alix-map-svg .label.pivot {
-  fill: var(--node-fill, #c01622);
+  fill: light-dark(var(--node-fill, var(--md-sys-color-tertiary)), color-mix(in srgb, var(--node-fill, var(--md-sys-color-tertiary)) 35%, var(--md-sys-color-on-surface)));
   fill-opacity: 1;
   font-size: 20px;
   font-weight: 700;
@@ -337,24 +337,24 @@ svg.alix-map-svg .label.hidden {
 }
 
 svg.alix-map-svg .leader {
-  stroke: #92999f;
+  stroke: var(--md-sys-color-outline);
   stroke-width: 1;
   vector-effect: non-scaling-stroke;
 }
 
 svg.alix-map-svg .node-bubble.hot circle {
   fill-opacity: 1;
-  stroke: #4b5660;
+  stroke: var(--md-sys-color-on-surface-variant);
 }
 
 svg.alix-map-svg .node-bubble.selected circle {
   fill-opacity: 1;
-  fill: #c01622;
+  fill: var(--md-sys-color-tertiary);
 }
 
 svg.alix-map-svg .node-label.hot .label,
 svg.alix-map-svg .node-label.selected .label {
-  fill: #c01622;
+  fill: var(--md-sys-color-tertiary);
 }
 
 svg.alix-map-svg.dragging,
@@ -364,17 +364,17 @@ svg.alix-map-svg.dragging .node {
 
 /* Key band under the map, part of the figure on screen and in exports. */
 svg.alix-map-svg .key-band {
-  fill: #fff;
+  fill: var(--md-sys-color-surface);
 }
 
 svg.alix-map-svg .head-title {
-  fill: #000;
+  fill: var(--md-sys-color-on-surface);
   font-size: 18px;
   font-weight: 600;
 }
 
 svg.alix-map-svg .key-url {
-  fill: #4b5660;
+  fill: var(--md-sys-color-on-surface-variant);
   font-size: 12px;
 }
 
@@ -868,7 +868,7 @@ svg.alix-map-svg .node {
       marginRight: "12px",
       padding: "0",
       fontSize: "13px",
-      color: "#46505a",
+      color: "var(--md-sys-color-on-surface-variant)",
     });
     fieldset.append(legend);
 
@@ -1160,10 +1160,9 @@ svg.alix-map-svg .node {
     svg.append(axes);
   }
 
-  /** Single cluster hue, fading to white at zero affiliation. */
+  /** Single cluster hue, fading into the plot surface at zero affiliation. */
   function clusterColour(group, strength) {
-    const rgb = mixColour([255, 255, 255], CLUSTER_COLOURS[group], clamp(strength, 0, 1));
-    return `rgb(${rgb.map(Math.round).join(",")})`;
+    return `color-mix(in srgb, rgb(${CLUSTER_COLOURS[group].join(",")}) ${100 * clamp(strength, 0, 1)}%, var(--md-sys-color-surface))`;
   }
 
   /** True when graph clusters can be displayed. */
@@ -1208,9 +1207,7 @@ svg.alix-map-svg .node {
         high++;
       }
       const t = sorted.length > 1 ? clamp((low + high) / 2 / last, 0, 1) : 0;
-      const channels = NODE_CLOSE_COLOUR.map((close, i) =>
-        Math.round(close + t * (NODE_FAR_COLOUR[i] - close)));
-      fills.set(point.id, `rgb(${channels.join(",")})`);
+      fills.set(point.id, `color-mix(in srgb, rgb(${NODE_CLOSE_COLOUR.join(",")}) ${100 * (1 - t)}%, ${NODE_FAR_COLOUR})`);
     }
     return fills;
   }
@@ -1279,7 +1276,7 @@ svg.alix-map-svg .node {
       }
       const colour = focusColour(weights);
       if (colour) fills.set(point.id, `rgb(${colour.map(Math.round).join(",")})`);
-      else if (point.type !== "pivot") fills.set(point.id, "#b5b9bc");
+      else if (point.type !== "pivot") fills.set(point.id, "var(--md-sys-color-outline)");
     }
     return fills;
   }
@@ -2003,7 +2000,7 @@ svg.alix-map-svg .node {
     });
   }
 
-  /** The map as displayed, nothing added in view: the same viewBox, a white
+  /** The map as displayed, nothing added in view: the same viewBox, the plot
       background, and the title of the figure as <title>, for accessibility.
 
       @param svg the live map
@@ -2018,6 +2015,16 @@ svg.alix-map-svg .node {
     clone.setAttribute("height", String(height ?? box.height));
     clone.setAttribute("lang", state.lang);
 
+    // A standalone image does not inherit the page palette.
+    const style = getComputedStyle(svg);
+    const roles = new Set(clone.outerHTML.match(/--md-(?:sys-color|ref-typeface)-[\w-]+/g) || []);
+    for (const name of roles) {
+      clone.style.setProperty(name, style.getPropertyValue(name));
+    }
+    clone.style.colorScheme = style.colorScheme === "dark"
+      || (style.colorScheme === "light dark" && matchMedia("(prefers-color-scheme: dark)").matches)
+      ? "dark" : "light";
+
     const title = elem("title");
     title.textContent = figureTitle();
     clone.insertBefore(title, clone.firstChild);
@@ -2027,7 +2034,7 @@ svg.alix-map-svg .node {
       y: box.y,
       width: box.width,
       height: box.height,
-      fill: "#fff",
+      fill: getComputedStyle(els.plot).backgroundColor,
     });
     const defs = clone.querySelector("defs");
     clone.insertBefore(background, defs ? defs.nextSibling : clone.firstChild);
@@ -2550,7 +2557,7 @@ svg.alix-map-svg .node {
             fill: clusterColour(i, j / 9) }));
         }
         item.append(elem("rect", { x: 0, y: 1, width: 50, height: 11,
-          fill: "none", stroke: "#999", "stroke-width": 0.5 }));
+          fill: "none", stroke: "var(--md-sys-color-outline)", "stroke-width": 0.5 }));
         legend.append(item);
         x += itemWidth + 10;
       });
@@ -2649,7 +2656,7 @@ svg.alix-map-svg .node {
     const esc = text => String(text).replace(/[&<>"]/g,
       c => ({ "&": "&amp;", "<": "&lt;", ">": "&gt;", "\"": "&quot;" })[c]);
     const dot = fill => `<span style="display:inline-block;width:0.7em;height:0.7em;`
-      + `border-radius:50%;border:1px solid #70767b;background:${fill}"></span>`;
+      + `border-radius:50%;border:1px solid var(--md-sys-color-outline);background:${fill}"></span>`;
     const rgb = colour => `rgb(${colour.join(",")})`;
     const colon = state.lang === "fr" ? "&nbsp;: " : ": ";
 
@@ -2717,9 +2724,9 @@ svg.alix-map-svg .node {
       onePivot: pivots.length === 1,
       manyPivots: pivots.length > 1,
       pivots: pivots.map(node => `<i>${esc(node.form)}</i>`).join(", "),
-      dotPivot: dot("#c01622"),
+      dotPivot: dot("var(--md-sys-color-tertiary)"),
       dotClose: dot(rgb(NODE_CLOSE_COLOUR)),
-      dotFar: dot(rgb(NODE_FAR_COLOUR)),
+      dotFar: dot(NODE_FAR_COLOUR),
       closeWord: colours ? esc(byDistance[0].form) : "",
       farWord: colours ? esc(byDistance[byDistance.length - 1].form) : "",
       pca: mode === "pca",

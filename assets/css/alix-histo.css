@@ -27,13 +27,13 @@ svg.alix-histo {
 
     display: block;
     width: 100%;
-    height: 100px;
+    height: 100%;
     font-size: 11px;
     cursor: pointer;
 }
 
 svg.alix-histo .ygrid line {
-    stroke: hsla(220, 25%, 25%, 0.25);
+    stroke: var(--md-sys-color-outline-variant);
     stroke-width: 1;
 }
 
@@ -47,12 +47,12 @@ svg.alix-histo .ygrid .bottom {
 }
 
 svg.alix-histo .xgrid .step1 {
-    stroke: hsla(220, 25%, 25%, 0.35);
+    stroke: var(--md-sys-color-outline-variant);
     stroke-width: 1;
 }
 
 svg.alix-histo .xgrid .step2 {
-    stroke: hsla(45, 8%, 50%, 0.3);
+    stroke: var(--md-sys-color-outline-variant);
     stroke-width: 1;
 }
 
@@ -61,28 +61,28 @@ svg.alix-histo .curtains {
 }
 
 svg.alix-histo .curtains rect {
-    fill: hsla(220, 15%, 50%, 0.25);
+    fill: color-mix(in srgb, var(--md-sys-color-on-surface) 15%, transparent);
 }
 
 svg.alix-histo .bars rect {
-    fill: var(--color-hot-a50);
-    stroke: var(--reader-bg);
+    fill: color-mix(in srgb, var(--md-sys-color-tertiary) 60%, var(--md-sys-color-surface));
+    stroke: var(--md-sys-color-surface-container);
     stroke-width: 0.5;
 }
 
 svg.alix-histo .bars.col-docsAll rect,
 svg.alix-histo .bars.col-tokens rect,
 svg.alix-histo .bars.col-width rect {
-    fill: var(--color-accent-a50);
-    stroke:var(--reader-bg);
+    fill: color-mix(in srgb, var(--md-sys-color-secondary) 60%, var(--md-sys-color-surface));
+    stroke:var(--md-sys-color-surface-container);
 }
 
 svg.alix-histo .xaxis text {
-    fill: #2c3e50;
+    fill: var(--md-sys-color-on-surface);
 }
 
 svg.alix-histo .handles rect {
-    fill: hsla(220, 25%, 25%, 0.7);
+    fill: var(--md-sys-color-outline);
     cursor: ew-resize;
     touch-action: none;
 }
@@ -93,13 +93,13 @@ svg.alix-histo .handles rect {
     left: 0;
     pointer-events: none;
     font-size: 13px;
-    color: #2c3e50;
-    background: white;
-    border: 0.5px solid hsla(220, 25%, 25%, 0.4);
+    color: var(--md-sys-color-on-surface);
+    background: var(--md-sys-color-surface);
+    border: 0.5px solid var(--md-sys-color-outline-variant);
     border-radius: 3px;
     padding: 2px 6px;
     white-space: nowrap;
-    box-shadow: 0 1px 3px hsla(220, 25%, 25%, 0.15);
+    box-shadow: 0 1px 3px color-mix(in srgb, var(--md-sys-color-shadow) 15%, transparent);
     z-index: 1;
 }
 

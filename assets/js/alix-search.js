@@ -1008,7 +1008,7 @@
         const emphasis = document.createElement("i");
         emphasis.textContent = query;
         termsCaption.append(
-          " au voisinage de : ",
+          " dans le contexte de : ",
           emphasis
         );
       }
@@ -1023,7 +1023,7 @@
     const emphasis = document.createElement("i");
     emphasis.textContent = query;
     termsCaption.replaceChildren(
-      "Mots au voisinage de : ",
+      "Mots dans le contexte de : ",
       emphasis
     );
   }

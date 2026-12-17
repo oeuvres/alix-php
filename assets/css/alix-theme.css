@@ -1,90 +1,43 @@
 /*
- * Alix — application visual identity.
- *
- * Load after alix-layout.css and page/component styles.
- * This is the theme: edit the tokens here to change the palette, typography,
- * surfaces and control appearance without changing component selectors.
- * Other websites can substitute their own stylesheet using the same tokens.
- * Geometry and reusable component rules belong to alix-layout.css.
+ * Default Alix theme. Material Design 3 system color roles.
+ * Modern CSS light-dark() follows color-scheme (including user preference).
+ * A corpus theme loaded afterwards can replace any of these values.
  */
-
 :root {
+  color-scheme: light dark;
 
-  /* #region Accent, action and neutral colors */
-  --color-accent: hsl(203, 30%, 26%); /* #2e4756 */
-  --color-accent-lighter: hsl(203, 20%, 40%);
-  --color-accent-a50: hsla(203, 30%, 26%, 0.5);
-  --color-accent-a00: hsla(203, 30%, 26%, 0);
-  --color-on-accent: hsl(47, 24%, 90%);
-  --color-on-accent-hover: #fff;
-  --color-shadow: rgba(0, 0, 0, 0.05);
-  --color-hot: #c01622;
-  --color-hot-hsl: hsl(356, 79%, 42%);
-  --color-hot-a50: hsla(356, 79%, 42%, 0.5);
-  --color-hot-a00: hsla(356, 79%, 42%, 0);
-  --color-on-hot: #fff;
-  --color-on-hot-a12: rgba(255, 255, 255, 0.12);
-  --color-on-hot-a85: rgba(255, 255, 255, 0.85);
-  --color-muted: #777;
-  --color-link: var(--color-accent);
+  /* #region Color */
+  --md-sys-color-primary: light-dark(#2e4756, #a4cce1);
+  --md-sys-color-on-primary: light-dark(#fff, #123342);
+  --md-sys-color-secondary: light-dark(#546570, #b9c9d4);
+  --md-sys-color-tertiary: light-dark(#c01622, #ffb3af);
+  --md-sys-color-error: light-dark(#ba1a1a, #ffb4ab);
+  --md-sys-color-surface: light-dark(#fff, #15191c);
+  --md-sys-color-surface-container-low: light-dark(#f7f9fa, #1d2226);
+  --md-sys-color-surface-container: light-dark(#edf2f5, #242b30);
+  --md-sys-color-surface-container-high: light-dark(#e2e9ed, #303940);
+  --md-sys-color-on-surface: light-dark(#212529, #e1e5e8);
+  --md-sys-color-on-surface-variant: light-dark(#546570, #b9c2c9);
+  --md-sys-color-outline: light-dark(#747e85, #919ba1);
+  --md-sys-color-outline-variant: light-dark(#c8d2d8, #465159);
+  --md-sys-color-shadow: #000;
   /* #endregion */
 
-  /* #region Interface surfaces and typography */
-  --ui-font-family: system-ui, sans-serif;
-  --ui-bg: hsl(203, 78%, 98%);
-  --ui-bg-a00: hsla(34, 78%, 98%, 0%);
-  --ui-bg-highlight: #fff;
-  --ui-bg-caption: hsl(203, 20%, 80%);
-  --ui-fg: hsl(203, 30%, 16%);
-  --ui-fg-hover: #000;
-  --ui-fg-highlight: var(--ui-fg-hover);
-  --ui-bg-hover: #fff;
-  --ui-border: hsl(47, 24%, 85%);
-  --ui-border-hover: hsl(47, 24%, 65%);
-  --ui-border-alt: #ececec;
-  --ui-shadow: 0 0 5px hsla(47, 24%, 10%, 0.6);
-  /* #endregion */
-
-  /* #region Reader surfaces and typography */
-  --reader-bg: #fff;
-  --reader-bg-hover: var(--ui-bg);
-  --reader-fg: hsl(21, 50%, 10%);
-  --reader-quote-color: var(--ui-fg);
-  --reader-quote-bg: transparent;
+  /* #region Typography and shape */
+  --md-ref-typeface-plain: system-ui, sans-serif;
+  --md-ref-typeface-brand: Georgia, serif;
+  --md-sys-typescale-body-medium-size: 16px;
+  --md-sys-typescale-body-medium-weight: 400;
+  --md-sys-typescale-body-medium-line-height: 1.5;
+  --md-sys-typescale-body-large-size: 1.1rem;
+  --md-sys-shape-corner-small: .45rem;
   --reader-font-family: Georgia, serif;
-  --reader-font-size: 1.1rem;
   /* #endregion */
+}
 
-  /* #region Chrome: headers and toolbars */
-  --chrome-bg: var(--color-accent);
-  --chrome-fg: var(--color-on-accent);
-  --chrome-border: var(--color-on-accent);
-  --chrome-bg-hover: var(--chrome-bg);
-  --chrome-fg-hover: var(--color-on-accent-hover);
-  /* #endregion */
+:root.light { color-scheme: light; }
+:root.dark { color-scheme: dark; }
 
-  /* #region Button states */
-  --button-bg: var(--color-accent);
-  --button-fg: var(--color-on-accent);
-  --button-border: hsl(203, 79%, 31%);
-  --button-shadow: 0 0 2px var(--button-border);
-  --button-bg-hover: hsl(203, 79%, 38%);
-  --button-fg-hover: var(--color-on-accent-hover);
-  --button-border-hover: hsl(203, 79%, 25%);
-  --button-shadow-hover: 0 0 5px var(--button-border);
-  --button-bg-active: hsl(203, 79%, 31%);
-  --button-border-active: hsl(203, 79%, 25%);
-  --button-bg-pressed: hsl(203, 30%, 95%);
-  --button-fg-pressed: #000;
-  --button-focus: var(--color-accent-a50);
-  --button-shadow-pressed: inset 0 2px 6px rgba(0, 0, 0, .25);
-  /* #endregion */
-
-  /* #region Native control details */
-  --select-arrow-image: url('data:image/svg+xml;utf8,<svg stroke="%232e4756" xmlns="http://www.w3.org/2000/svg" viewBox="0 0 12 8" fill="none" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M1 1l5 5 5-5"/></svg>');
-  --input-placeholder-fg: #333;
-  --range-track-bg: #fff;
-  --search-reset-fg: hsla(0, 0%, 50%, 0.5);
-  --search-reset-fg-hover: hsla(0, 0%, 30%, 1);
-  /* #endregion */
+@media print {
+  :root { color-scheme: light !important; }
 }

@@ -1,6 +1,6 @@
 /* Reusable search interface. The host owns header positioning. */
 #alix-search {
-  padding-top: var(--alix-search-padding-top, 0px);
+  min-width: 0;
   display: flex;
   align-items: flex-start;
   position: relative;
@@ -21,9 +21,8 @@
   min-height: 0;
   overflow-y: auto;
   overflow-x: hidden;
-  scrollbar-gutter: stable;
   width: 18rem;
-  padding: 0.5rem 0 2rem 0rem;
+  padding: .5rem .5rem 2rem;
 }
 
 #alix-filter {
@@ -43,12 +42,6 @@
   height: 100px;
 }
 
-svg.alix-histo {
-    width: 100%;
-    height: 100%;
-    display: block;
-}
-
 #alix-main {
   padding: 0;
   margin: 0;
@@ -57,11 +50,10 @@ svg.alix-histo {
   display: flex;
   flex-direction: column;
   overflow: hidden;
-  border-left: 1px solid var(--ui-border);
 }
 
 #alix-terms {
-  padding: 1rem;
+  padding: .5rem;
   width: 100%;
   border-spacing: 0;
 }
@@ -95,52 +87,53 @@ tr.term-row {
 }
 
 tr.term-row:hover {
-  background-color: var(--ui-bg-highlight);
+  background-color: var(--md-sys-color-surface);
 }
 
 .term-form mark {
+  color: var(--md-sys-color-on-surface);
   font-weight: 700;
-  background-color: var(--ui-bg-highlight);
+  background-color: var(--md-sys-color-surface);
 }
 
 .term-all,
 .term-freq {
   text-align: right;
-  font-weight: 100;
+  font-weight: 300;
   font-size: 0.85rem;
 }
 
 .term-rank {
   text-align: left;
-  font-weight: 100;
+  font-weight: 300;
   font-size: 0.75rem;
   padding-right: 0rem;
 }
 
 
 #alix-results {
-  padding: 2rem clamp(0.5rem, 3vw, 3rem);
-  background-color: var(--reader-bg);
+  padding: 1rem clamp(0.5rem, 3vw, 3rem);
+  min-height: 50vh;
+  background-color: var(--md-sys-color-surface);
 }
 
 .result {
   margin-bottom: 0.5rem;
   padding: 0;
   border-radius: 0.5rem;
-  background: var(--ui-bg);
-  border: 1px solid var(--ui-border);
+  background: var(--md-sys-color-surface-container);
 }
 
 .result .result-title {
   border-top-left-radius: 0.5rem;
   border-top-right-radius: 0.5rem;
-  font-family: var(--ui-font-family);
+  font-family: var(--md-ref-typeface-plain);
   margin: 0;
   padding: 0;
   text-indent: 0;
   font-weight: 500;
   font-size: 1.1rem;
-  color: var(--ui-fg);
+  color: var(--md-sys-color-on-surface);
   margin-bottom: 1ex;
 }
 
@@ -159,32 +152,27 @@ tr.term-row:hover {
   -webkit-user-select: text;
   -webkit-user-drag: none;
   text-decoration: none;
-  border-bottom: 1px solid transparent;
 }
 
 .result-title a:hover {
   text-decoration: none;
-  background-color: inherit;
-  border-radius: inherit;
-  box-shadow: none;
-  background-color: var(--reader-bg);
-  color: var(--ui-fg-highlight);
-  border-color: var(--chrome-bg);
+  background-color: var(--md-sys-color-surface-container-high);
+  color: var(--md-sys-color-on-surface);
 }
 
 .result .result-title b {
   display: inline-block;
   font-weight: 800;
-  color: var(--color-hot);
+  color: var(--md-sys-color-tertiary);
 }
 
 .result-title .no {
-  font-weight: 100;
+  font-weight: 300;
   font-size: 70%;
 }
 
 .result .source {
-  font-weight: 100;
+  font-weight: 300;
   font-size: 85%;
   padding: 0 1.5rem;
 }
@@ -203,10 +191,10 @@ a.snippets-more {
 }
 
 a.snippets-more:hover {
-  border-color: var(--color-accent);
+  border-color: var(--md-sys-color-primary);
   text-decoration: none;
-  color: var(--ui-fg-highlight);
-  background-color: var(--ui-bg-highlight);
+  color: var(--md-sys-color-on-surface);
+  background-color: var(--md-sys-color-surface);
 }
 
 a.snippets-more::after {
@@ -216,7 +204,7 @@ a.snippets-more::after {
   left: 0.5rem;
   top: 50%;
   transform: translateY(-50%);
-  color: var(--color-accent);
+  color: var(--md-sys-color-primary);
 }
 
 a.snippets-more.loaded::after {
@@ -228,7 +216,7 @@ a.snippets-more.loaded .snippets-limit {
 }
 
 a.snippets-more:hover::after {
-  color: var(--color-hot);
+  color: var(--md-sys-color-tertiary);
 }
 
 ol.snippets {
@@ -237,15 +225,15 @@ ol.snippets {
 }
 
 .snippet {
-  background-color: var(--reader-bg);
+  background-color: var(--md-sys-color-surface);
   max-width: 50rem;
-  font-weight: 100;
+  font-weight: 300;
   display: flex;
   align-items: stretch;
   margin-bottom: 1rem;
   padding: 0.3rem 1rem 0.3rem 1rem;
   gap: 1rem;
-  border: 1px solid var(--reader-bg);
+  border-bottom: 1px solid transparent;
 }
 
 .result-snippet .snippet {
@@ -270,7 +258,7 @@ a.snippet-open {
   justify-content: center;
   min-width: 2rem;
   text-decoration: none;
-  color: var(--color-accent);
+  color: var(--md-sys-color-primary);
   font-weight: 900;
 }
 
@@ -279,11 +267,11 @@ a.snippet-open:hover {
 }
 
 li.snippet:hover {
-  border-bottom-color: var(--chrome-bg);
+  border-bottom-color: var(--md-sys-color-primary);
 }
 
 li.snippet:hover a.snippet-open {
-  color: var(--color-hot);
+  color: var(--md-sys-color-tertiary);
 }
 
 /** references without snippets */
@@ -294,18 +282,18 @@ li.snippet:hover a.snippet-open {
   border: none;
   text-indent: 0;
   font-size: inherit;
-  font-weight: 200;
-  background-color: var(--reader-bg);
+  font-weight: 300;
+  background-color: var(--md-sys-color-surface);
 }
 .result-row .result-title {
-  font-family: var(--ui-font-family);
+  font-family: var(--md-ref-typeface-plain);
   border-radius: 0;
   margin: 0;
   padding: 0;
   text-indent: 0;
   font-size: inherit;
-  font-weight: 200;
-  background-color: var(--reader-bg);
+  font-weight: 300;
+  background-color: var(--md-sys-color-surface);
 }
 
 .result-row .result-title a {
@@ -313,13 +301,13 @@ li.snippet:hover a.snippet-open {
   display: block;
   padding: 0 2ex;
   text-decoration: none;
-  background-color: var(--ui-bg);
+  background-color: var(--md-sys-color-surface-container);
 }
 
 .result-row .result-title a:hover {
   text-decoration: none;
-  background-color: var(--ui-bg-highlight);
-  color: var(--ui-fg-highlight);
+  background-color: var(--md-sys-color-surface);
+  color: var(--md-sys-color-on-surface);
 }
 
 .result-row .result-title b {
@@ -332,16 +320,17 @@ li.snippet:hover a.snippet-open {
 
 mark.pivot {
   font-weight: 600;
-  color: var(--color-hot);
+  color: var(--md-sys-color-tertiary);
   background-color: transparent;
 }
 
 .results-options {
   display: flex;
   justify-content: space-evenly;
+  padding: .35rem .5rem;
   flex-wrap: wrap;
   gap: 0.5rem;
-  font-weight: 100;
+  font-weight: 300;
   font-size: 85%;
 }
 
@@ -363,14 +352,14 @@ select.sort {
 
 
 .span-count {
-  font-weight: 100;
+  font-weight: 300;
   font-size: 85%;
 }
 
 /* domain  filters */
 
 .domains {
-  font-weight: 100;
+  font-weight: 300;
   border: 0;
   margin: 0;
   padding: 0.5rem 0;
@@ -380,7 +369,7 @@ select.sort {
   display: none;
   margin: 0 0 0.35rem;
   padding: 0;
-  color: var(--color-muted);
+  color: var(--md-sys-color-on-surface-variant);
   font-size: 0.95rem;
 }
 
@@ -401,7 +390,7 @@ select.sort {
 .domain span {
   display: inline-block;
   padding: 0.2em 0.55em;
-  border: 1px solid var(--ui-border);
+  border: 1px solid var(--md-sys-color-outline-variant);
   border-radius: 0.35em;
   line-height: 1.4;
   transition:
@@ -411,14 +400,14 @@ select.sort {
 }
 
 .domain:hover span {
-  border-color: var(--ui-border-hover);
-  background: var(--ui-bg-hover);
+  border-color: var(--md-sys-color-outline);
+  background: var(--md-sys-color-surface-container-high);
 }
 
 .domain input:checked + span {
-  border-color: var(--color-hot-a50);
-  background: var(--ui-bg-highlight);
-  color: var(--ui-fg-hover);
+  border-color: var(--md-sys-color-primary);
+  background: var(--md-sys-color-surface);
+  color: var(--md-sys-color-on-surface);
   font-weight: normal;
 }
 
@@ -429,7 +418,7 @@ select.sort {
 }
 
 .domain input:focus-visible + span {
-  outline: 2px solid var(--color-accent);
+  outline: 2px solid var(--md-sys-color-primary);
   outline-offset: 2px;
 }
 input[type="number"].year {
@@ -438,16 +427,15 @@ input[type="number"].year {
   padding: 0 0.5ex;
   font-size: 1rem;
   margin-bottom: 0.5rem;
-  background-color: var(--ui-bg-highlight);
+  background-color: var(--md-sys-color-surface);
   height: 20px;
   border-radius: 3px;
 }
 
-#alix-search { min-width: 0; }
-#alix-search .result-title a:focus-visible { outline: 2px solid var(--color-accent); outline-offset: -2px; }
+#alix-search .result-title a:focus-visible { outline: 2px solid var(--md-sys-color-primary); outline-offset: -2px; }
 @media (max-width: 760px) {
   #alix-search { flex-direction: column; }
   #alix-aside { position: static; height: auto; width: 100%; }
   #alix-suggest { width: 100%; max-height: 13rem; }
-  #alix-main { width: 100%; border-left: 0; }
+  #alix-main { width: 100%; }
 }
