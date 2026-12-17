@@ -840,6 +840,7 @@ svg.alix-map-svg .node {
     state.captureWidth = width;
     if (els.captureWidth) {
       els.captureWidth.value = String(width);
+      window.alixRangeProgress(els.captureWidth);
     }
     try {
       localStorage.setItem(CAPTURE_WIDTH_KEY, String(width));
@@ -952,6 +953,7 @@ svg.alix-map-svg .node {
     range.max = String(CAPTURE_MAX_WIDTH);
     range.step = String(CAPTURE_STEP);
     range.value = String(state.captureWidth);
+    window.alixRangeProgress(range);
     range.setAttribute("aria-label", t("pngWidthAria"));
     range.addEventListener("input", () => saveCaptureWidth(range.value));
 
@@ -1053,6 +1055,7 @@ svg.alix-map-svg .node {
           els.capturePanel.hidden = !els.capturePanel.hidden;
           if (!els.capturePanel.hidden) {
             els.captureWidth.value = String(state.captureWidth);
+            window.alixRangeProgress(els.captureWidth);
             updateCaptureSize();
             els.capturePanel.querySelector('input[type="radio"]')?.focus();
           }

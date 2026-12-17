@@ -314,6 +314,11 @@ input[type="range"] {
   --thumb-size: 1rem;
   --track-fill: color-mix(in srgb, var(--md-sys-color-primary) 60%, var(--md-sys-color-surface));
   appearance: none;
+  width: 8rem;
+  max-width: 100%;
+  height: var(--thumb-size);
+  padding: 0;
+  margin-inline: 0;
   background: transparent;
   cursor: pointer;
   accent-color: var(--md-sys-color-primary);

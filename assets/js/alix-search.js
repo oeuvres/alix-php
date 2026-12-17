@@ -115,13 +115,6 @@
     }
   })();
 
-  // Live update of --range-progress while dragging. The reset path
-  // (resetAll) updates it explicitly, so no form-reset listener is needed.
-  document.querySelectorAll('input[type="range"]').forEach((input) => {
-    updateRangeProgress(input);
-    input.addEventListener("input", () => updateRangeProgress(input));
-  });
-
   /**
    * Appends date-range and domain filter parameters to p. Parameters are omitted
    * when they equal the corpus-wide defaults. Always called, including when q
@@ -1089,7 +1082,7 @@
         resetControl(control);
 
         if (control.matches("input[type='range']")) {
-          updateRangeProgress(control);
+          window.alixRangeProgress(control);
           updateRangeOutput(control);
         }
       });
@@ -1348,7 +1341,7 @@
    */
   function setRangeValue(input, value) {
     input.value = value;
-    updateRangeProgress(input);
+    window.alixRangeProgress(input);
   }
 
   /**
@@ -1433,7 +1426,7 @@
     document.querySelectorAll('input[type="range"][data-for]').forEach(range => {
       const target = document.getElementById(range.dataset.for);
       if (target) target.dispatchEvent(new Event("input", { bubbles: true }));
-      updateRangeProgress(range);
+      window.alixRangeProgress(range);
     });
   }
 
@@ -1443,26 +1436,6 @@
         updateRangeOutput(control);
       }
     });
-  }
-
-  /**
-   * Updates the WebKit range-progress variable.
-   *
-   * @param {HTMLInputElement} input
-   */
-  function updateRangeProgress(input) {
-    const min = Number(input.min || 0);
-    const max = Number(input.max || 100);
-    const value = Number(input.value);
-
-    const progress = max === min
-      ? 0
-      : ((value - min) / (max - min)) * 100;
-
-    input.style.setProperty(
-      "--range-progress",
-      `${Math.max(0, Math.min(100, progress))}%`
-    );
   }
 
   /**

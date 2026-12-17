@@ -1,20 +1,25 @@
-/* Rougemont — corpus override, loaded after alix-theme.css. */
+/*
+ * Rougemont — corpus override, loaded after alix-theme.css.
+ * Light palette from the Rougemont 2.0 site:
+ * https://github.com/eRougemont/ddr_c5/blob/master/themes/rougemont/css/rougemont.css
+ * Dark palette adapted from the site's redlight and neutral charcoal.
+ */
 @import url('https://fonts.googleapis.com/css2?family=EB+Garamond:ital@0;1&family=Fira+Sans:ital,wght@0,300;0,400;0,500;1,300;1,400;1,500&display=swap');
 
 :root {
   /* #region Color */
-  --md-sys-color-primary: light-dark(#913c2a, #ffb59f);
-  --md-sys-color-on-primary: light-dark(#fff, #51210f);
-  --md-sys-color-secondary: light-dark(#626262, #bcbcbc);
+  --md-sys-color-primary: light-dark(#cf1308, #fba19d);
+  --md-sys-color-on-primary: light-dark(#fff, #510805);
+  --md-sys-color-secondary: light-dark(#212529, #bfc5cb);
   --md-sys-color-tertiary: var(--md-sys-color-primary);
-  --md-sys-color-surface: light-dark(#fff, #191513);
-  --md-sys-color-surface-container-low: light-dark(#f8f6f3, #211d1a);
-  --md-sys-color-surface-container: light-dark(#f0ede7, #292420);
-  --md-sys-color-surface-container-high: light-dark(#e6dfd7, #342e29);
-  --md-sys-color-on-surface: light-dark(#212529, #eee5de);
-  --md-sys-color-on-surface-variant: light-dark(#626262, #c8bcb3);
-  --md-sys-color-outline: light-dark(#807871, #9e9086);
-  --md-sys-color-outline-variant: light-dark(#d7d4d0, #514840);
+  --md-sys-color-surface: light-dark(#fff, #181a1b);
+  --md-sys-color-surface-container-low: light-dark(#faf9fa, #1d2022);
+  --md-sys-color-surface-container: light-dark(#f5f4f5, #212529);
+  --md-sys-color-surface-container-high: light-dark(#eee, #343a40);
+  --md-sys-color-on-surface: light-dark(#212529, #f5f4f5);
+  --md-sys-color-on-surface-variant: light-dark(#626b73, #bfc5cb);
+  --md-sys-color-outline: light-dark(#6c757d, #929aa2);
+  --md-sys-color-outline-variant: light-dark(#ccc, #495057);
   /* #endregion */
 
   /* #region Typography */

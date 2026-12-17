@@ -46,6 +46,20 @@
     form.requestSubmit();
   }
 
+  /**
+   * Synchronizes the CSS fill used by Chromium and WebKit range tracks.
+   * Firefox calculates its native progress independently.
+   * Call after programmatic changes to the range's value.
+   *
+   * @param {HTMLInputElement} range
+   */
+  function updateRangeProgress(range) {
+    const min = Number(range.min || 0);
+    const max = Number(range.max || 100);
+    const progress = max > min ? 100 * (range.valueAsNumber - min) / (max - min) : 0;
+    range.style.setProperty("--range-progress", `${Math.max(0, Math.min(100, progress))}%`);
+  }
+
   function bindPresetRanges(root = document) {
     const valuesByList = new WeakMap();
 
@@ -99,8 +113,7 @@
       const syncRange = () => {
         if (Number.isFinite(target.valueAsNumber)) {
           range.value = String(nearestIndex(target.valueAsNumber));
-          const progress = values.length > 1 ? 100 * range.valueAsNumber / (values.length - 1) : 0;
-          range.style.setProperty("--range-progress", `${progress}%`);
+          updateRangeProgress(range);
         }
       };
 
@@ -172,6 +185,7 @@
     /* Fill real controls first; preset range proxies then reflect URL values. */
     fillForms(new URLSearchParams(window.location.search));
     bindPresetRanges();
+    document.querySelectorAll('input[type="range"]').forEach(updateRangeProgress);
     syncOutputs();
     initNavigation();
 
@@ -260,6 +274,10 @@
     const control = event.target;
     const id = control && control.id;
 
+    if (control instanceof HTMLInputElement && control.type === "range") {
+      updateRangeProgress(control);
+    }
+
     if (id) {
       for (const output of document.querySelectorAll(`output[for~="${CSS.escape(id)}"]`)) {
         syncOutput(output);
@@ -280,6 +298,9 @@
     /* Native reset values are applied after the reset event. */
     queueMicrotask(() => {
       for (const control of form.elements) {
+        if (control instanceof HTMLInputElement && control.type === "range") {
+          updateRangeProgress(control);
+        }
         if (control.id) {
           control.dispatchEvent(new Event("input", { bubbles: true }));
         }
@@ -364,6 +385,8 @@
       syncOutput(output);
     }
   }
+
+  window.alixRangeProgress = updateRangeProgress;
 
   if (document.readyState === "loading") {
     document.addEventListener("DOMContentLoaded", init, { once: true });
