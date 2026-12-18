@@ -6,7 +6,7 @@
 /* #region Foundations */
 :root {
   --button-height: 2.4rem;
-  --header-height: 6rem; /* fallback until alix-form.js measures the header */
+  --header-height: 5.25rem; /* fallback until alix-form.js measures the header */
 }
 
 html {
@@ -79,10 +79,12 @@ a.selectable { user-select: text; }
   display: flex;
   align-items: stretch;
   gap: .75rem;
-  min-height: 2.75rem;
-  padding: .25rem .75rem 0;
+  min-height: 2rem;
+  padding: .125rem .75rem 0;
+  /*
   background: light-dark(var(--md-sys-color-primary), var(--md-sys-color-surface-container-high));
   color: light-dark(var(--md-sys-color-on-primary), var(--md-sys-color-on-surface));
+  */
 }
 
 .app-nav a { color: inherit; }
@@ -97,8 +99,8 @@ a.selectable { user-select: text; }
   align-self: center;
   min-width: 0;
   max-width: 45%;
-  padding: .25rem .5rem;
-  margin-block-end: .25rem;
+  padding: .1rem .5rem;
+  margin-block-end: .125rem;
   font: inherit;
   font-weight: 500;
   color: inherit;
@@ -123,7 +125,7 @@ a.selectable { user-select: text; }
 .app-tools a {
   display: flex;
   align-items: center;
-  padding: .25rem .85rem;
+  padding: .1rem .85rem;
   font-size: .9rem;
   border-radius: var(--md-sys-shape-corner-small) var(--md-sys-shape-corner-small) 0 0;
 }
@@ -134,7 +136,7 @@ a.selectable { user-select: text; }
 }
 
 .app-tools a[aria-current="page"] {
-  background: var(--md-sys-color-surface-container);
+  background: var(--md-sys-color-surface);
   color: var(--md-sys-color-primary);
   font-weight: 600;
 }
@@ -146,7 +148,7 @@ a.selectable { user-select: text; }
 .app-query {
   display: flex;
   align-items: stretch;
-  padding: .4rem .75rem;
+  padding: 0 .75rem;
   gap: 0;
 }
 
@@ -156,6 +158,34 @@ a.selectable { user-select: text; }
   align-self: stretch;
   border-start-start-radius: 0;
   border-end-start-radius: 0;
+}
+
+/* Theme switch is separate from the query form. */
+#alix-theme-toggle {
+  align-self: stretch;
+  margin-inline-start: .35rem;
+  padding: 0;
+  background: transparent;
+  color: var(--md-sys-color-primary);
+}
+
+#alix-theme-toggle:hover {
+  background: var(--md-sys-color-surface-container-high);
+}
+
+.app-nav #alix-theme-toggle {
+  margin-inline-start: auto;
+  min-height: 0;
+  color: inherit;
+}
+
+.app-nav #alix-theme-toggle:hover {
+  background: color-mix(in srgb, currentColor 12%, transparent);
+}
+
+#alix-theme-toggle[aria-pressed="false"] .icon-sun,
+#alix-theme-toggle[aria-pressed="true"] .icon-moon {
+  display: none;
 }
 
 .app-page {

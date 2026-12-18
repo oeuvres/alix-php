@@ -40,11 +40,16 @@ Every color role can contain a light and a dark value:
 }
 ```
 
-The shared theme sets `color-scheme: light dark`. The browser follows the
-system preference. To force a scheme, use `<html class="light">` or
-`<html class="dark">`. Printing uses the light scheme. No JavaScript or
-second stylesheet is needed for dark mode. This requires a modern browser
-supporting CSS `light-dark()` and `color-mix()`.
+The shared theme sets `color-scheme: light dark`. By default, the browser
+follows the system preference. The header's sun/moon button explicitly
+sets the light or dark class on the root element. Its choice is stored
+under `alix-theme` in localStorage and restored before styles load, across
+Alix pages and corpora on the same origin. Removing this storage entry
+restores the system preference. Printing always uses the light scheme.
+
+No additional palette stylesheet is needed, and automatic dark mode still
+works without JavaScript. This requires a modern browser supporting CSS
+`light-dark()` and `color-mix()`.
 
 `--md-ref-typeface-plain` and `--md-ref-typeface-brand` control interface
 and heading fonts. `--reader-font-family` is an Alix-specific typography

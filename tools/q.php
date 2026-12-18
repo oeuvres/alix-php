@@ -1,6 +1,6 @@
 <?php declare(strict_types=1);
 /**
- * @label Recherche
+ * @label Passages
  */
 $styles[] = 'alix-search.css';
 $styles[] = 'alix-histo.css';
