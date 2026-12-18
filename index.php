@@ -10,8 +10,7 @@ use function Oeuvres\Alix\docPrefixes;
 use function Oeuvres\Alix\matchesDocPrefix;
 use function Oeuvres\Alix\render;
 use function Oeuvres\Alix\requestPath;
-use function Oeuvres\Alix\toolAvailable;
-use function Oeuvres\Alix\tools;
+use function Oeuvres\Alix\templateAvailable;
 
 // PHP's development server must serve static assets itself.
 if (PHP_SAPI === 'cli-server') {
@@ -42,18 +41,15 @@ try {
     return;
 }
 
-$tools = tools();
-$router = simpleDispatcher(static function (RouteCollector $routes) use ($mode, $tools): void {
+$toolbar = $config['toolbar'] ?? ['q' => 'Passages', 'map' => 'Carte'];
+$router = simpleDispatcher(static function (RouteCollector $routes) use ($mode): void {
     $prefix = $mode === 'multi' ? '/{base}' : '';
     $routes->get('/', $mode === 'multi' ? 'bases' : 'base');
-    foreach ($tools as $name => $tool) {
-        $routes->get($prefix . '/' . $name, 'tool:' . $name);
-    }
     $routes->get($prefix . '/doc/{doc}', 'doc');
     if ($mode === 'multi') {
         $routes->get('/{base}', 'base');
     }
-    $routes->get($prefix . '/{doc}', 'shortdoc');
+    $routes->get($prefix . '/{doc}', 'segment');
 });
 
 $uri = requestPath();
@@ -77,7 +73,7 @@ $vars = $route[2];
 $baseKey = $vars['base'] ?? $config['default'];
 
 if ($page === 'bases') {
-    render('bases', ['title' => 'Corpora', 'mode' => $mode, 'bases' => $bases, 'tools' => $tools]);
+    render('bases', ['title' => 'Corpora', 'mode' => $mode, 'bases' => $bases, 'toolbar' => $toolbar]);
     return;
 }
 
@@ -94,7 +90,7 @@ $data = [
     'baseKey' => $baseKey,
     'base' => $base,
     'bases' => $bases,
-    'tools' => $tools,
+    'toolbar' => $toolbar,
     'page' => $page,
     'apiBase' => rtrim($config['api'], '/') . '/' . rawurlencode($baseKey) . '/',
     'docPrefixes' => docPrefixes($base),
@@ -102,17 +98,11 @@ $data = [
     'citationBase' => $config['citationBase'][$baseKey] ?? null,
 ];
 
-if (strpos($page, 'tool:') === 0) {
-    $name = substr($page, 5);
-    $tool = $tools[$name];
-    if (!toolAvailable($tool, $base)) {
-        http_response_code(404);
-        render('error', $data + ['message' => 'Cet outil est indisponible pour ce corpus.']);
-        return;
-    }
+if ($page === 'segment' && templateAvailable($vars['doc'])) {
+    $name = $vars['doc'];
     $data['page'] = $name;
-    $data['activeTool'] = $name;
-    render($name, $data, $tool['file']);
+    $data['activePage'] = $name;
+    render($name, $data);
     return;
 }
 
@@ -121,7 +111,7 @@ if ($page === 'base') {
     return;
 }
 
-if ($page === 'shortdoc' && !matchesDocPrefix($vars['doc'], $base)) {
+if ($page === 'segment' && !matchesDocPrefix($vars['doc'], $base)) {
     http_response_code(404);
     render('error', ['title' => 'Not found', 'message' => 'Unknown document.']);
     return;

@@ -1,6 +1,6 @@
 <?php
 use function Oeuvres\Alix\appPath;
-use function Oeuvres\Alix\toolAvailable;
+use function Oeuvres\Alix\templateAvailable;
 use const Oeuvres\Alix\SHARED_PARAMS;
 
 $assets = appPath() . '/assets/';
@@ -8,9 +8,9 @@ $themeCss = ($baseKey ?? 'alix') . '-theme.css';
 if (!file_exists(dirname(__DIR__) . '/assets/css/' . $themeCss)) $themeCss = 'alix-theme.css';
 $corpus = isset($baseKey, $base);
 $multi = ($mode ?? '') === 'multi';
-$tools = $tools ?? [];
-$activeTool = $activeTool ?? null;
-$formAction = $formAction ?? ($corpus ? $link($mode, $baseKey, '/' . ($activeTool ?? 'q')) : '');
+$toolbar = $toolbar ?? [];
+$activePage = $activePage ?? null;
+$formAction = $formAction ?? ($corpus ? $link($mode, $baseKey, '/' . ($activePage ?? 'q')) : '');
 $formAutosubmit = $formAutosubmit ?? false;
 $formUrl = $formUrl ?? $formAutosubmit;
 $scripts = array_unique(array_merge(['alix-form.js'], $scripts));
@@ -57,10 +57,7 @@ $json = static fn ($value): string => json_encode($value, JSON_HEX_TAG | JSON_HE
         <option value="<?= $e(appPath() . '/') ?>"<?= !$corpus ? ' selected' : '' ?>>Alix — Accueil</option>
         <?php foreach ($bases as $key => $info): ?>
         <?php
-        $destination = $activeTool;
-        if ($destination !== null && (!isset($tools[$destination]) || !toolAvailable($tools[$destination], $info))) {
-            $destination = isset($tools['q']) && toolAvailable($tools['q'], $info) ? 'q' : null;
-        }
+        $destination = $activePage;
         ?>
         <option value="<?= $e($link($mode, $key, $destination === null ? '' : '/' . $destination)) ?>"<?= ($baseKey ?? null) === $key ? ' selected' : '' ?>><?= $e((string) ($info['label'] ?? $key)) ?></option>
         <?php endforeach; ?>
@@ -72,15 +69,19 @@ $json = static fn ($value): string => json_encode($value, JSON_HEX_TAG | JSON_HE
       <?php endif; ?>
       <?php if ($corpus): ?>
       <nav class="app-tools" aria-label="Outils">
-        <?php foreach ($tools as $name => $tool): ?>
-        <?php if (!toolAvailable($tool, $base)) continue; ?>
-        <a data-alix-nav href="<?= $e($link($mode, $baseKey, '/' . $name) . $sharedQuery) ?>"<?= $activeTool === $name ? ' aria-current="page"' : '' ?>><?= $e($tool['label']) ?></a>
+        <?php foreach ($toolbar as $name => $item): ?>
+        <?php
+        if (!is_string($name) || !templateAvailable($name)) continue;
+        $label = is_array($item) ? ($item['label'] ?? $name) : $item;
+        $tooltip = is_array($item) ? ($item['title'] ?? null) : null;
+        ?>
+        <a data-alix-nav href="<?= $e($link($mode, $baseKey, '/' . $name) . $sharedQuery) ?>"<?= $activePage === $name ? ' aria-current="page"' : '' ?><?= is_string($tooltip) ? ' title="' . $e($tooltip) . '"' : '' ?>><?= $e((string) $label) ?></a>
         <?php endforeach; ?>
       </nav>
       <?php endif; ?>
-    <?php if ($corpus): ?>
     </div>
     <div class="app-query">
+    <?php if ($corpus): ?>
       <form id="alix-form" class="searchfield" name="alix" method="get" action="<?= $e($formAction) ?>"<?= $formUrl ? ' data-url' : '' ?><?= $formAutosubmit ? ' data-autosubmit' : '' ?>>
         <input name="q" type="search" id="alix-q" aria-label="Recherche" placeholder="<?= $e($placeholder ?? 'Rechercher…') ?>" value="<?= $e(is_string($_GET['q'] ?? null) ? $_GET['q'] : '') ?>" autocomplete="off" autocapitalize="none" spellcheck="true" />
         <button id="alix-reset" class="reset" type="reset" title="Effacer la recherche" aria-label="Effacer la recherche">
@@ -107,7 +108,7 @@ $json = static fn ($value): string => json_encode($value, JSON_HEX_TAG | JSON_HE
       </button>
     </div>
   </header>
-  <main id="app-main" class="app-page <?= $e($template) ?><?= $activeTool !== null ? ' tool-page' : '' ?>">
+  <main id="app-main" class="app-page <?= $e($template) ?><?= $activePage !== null ? ' tool-page' : '' ?>">
     <?= $content ?>
   </main>
 </body>

@@ -60,7 +60,7 @@ function matchesDocPrefix(string $doc, array $base): bool
 
 function documentUrl(string $mode, string $baseKey, array $base, string $doc): string
 {
-    $path = (matchesDocPrefix($doc, $base) ? '/' : '/doc/') . rawurlencode($doc);
+    $path = (matchesDocPrefix($doc, $base) && !templateAvailable($doc) ? '/' : '/doc/') . rawurlencode($doc);
     return pageUrl($mode, $baseKey, $path);
 }
 
@@ -103,40 +103,20 @@ function sharedQuery(): string
     return $params ? '?' . http_build_query($params, '', '&', PHP_QUERY_RFC3986) : '';
 }
 
-/** Discover analytical tools without executing their PHP files. */
-function tools(): array
+/** Whether a public page template exists (excluding structural templates). */
+function templateAvailable(string $name): bool
 {
-    $tools = [];
-    $reserved = ['assets', 'base', 'bases', 'config', 'doc', 'error', 'index',
-        'layout', 'shortdoc', 'src', 'templates', 'tools', 'var', 'vendor'];
-    foreach (glob(__DIR__ . '/../tools/*.php') ?: [] as $file) {
-        $name = basename($file, '.php');
-        if (!preg_match('/^[a-z][a-z0-9-]*$/D', $name) || in_array($name, $reserved, true)
-            || !is_file($file) || !is_readable($file) || is_link($file)) {
-            continue;
-        }
-        $header = file_get_contents($file, false, null, 0, 2048);
-        $label = preg_match('/^\s*\*\s*@label[ \t]+([^\r\n]+)$/m', $header ?: '', $match)
-            ? trim($match[1]) : $name;
-        $requires = preg_match('/^\s*\*\s*@requires[ \t]+([a-zA-Z0-9_-]+)[ \t]*$/m', $header ?: '', $match)
-            ? $match[1] : null;
-        $tools[$name] = ['file' => $file, 'label' => $label, 'requires' => $requires];
+    if (!preg_match('/^[a-z][a-z0-9-]*$/D', $name)
+        || in_array($name, ['assets', 'base', 'bases', 'config', 'doc', 'error',
+            'index', 'layout', 'shortdoc', 'src', 'templates', 'tools', 'var', 'vendor'], true)) {
+        return false;
     }
-    // Search is the primary entry point. Other tools follow alphabetically.
-    if (isset($tools['q'])) {
-        $tools = ['q' => $tools['q']] + $tools;
-    }
-    return $tools;
+    $file = __DIR__ . '/../templates/' . $name . '.php';
+    return is_file($file) && is_readable($file) && !is_link($file);
 }
 
-/** Whether the corpus has the metadata required by an installed tool. */
-function toolAvailable(array $tool, array $base): bool
-{
-    return $tool['requires'] === null || !empty($base[$tool['requires']]);
-}
-
-/** Render a common page or a trusted path obtained from tool discovery. */
-function render(string $template, array $data, ?string $toolFile = null): void
+/** Render a trusted template inside the common layout. */
+function render(string $template, array $data): void
 {
     $e = static fn (string $value): string => htmlspecialchars(
         $value,
@@ -152,7 +132,7 @@ function render(string $template, array $data, ?string $toolFile = null): void
     $sharedQuery = sharedQuery();
 
     ob_start();
-    require $toolFile ?? (__DIR__ . '/../templates/' . $template . '.php');
+    require __DIR__ . '/../templates/' . $template . '.php';
     $content = ob_get_clean();
 
     require __DIR__ . '/../templates/layout.php';
