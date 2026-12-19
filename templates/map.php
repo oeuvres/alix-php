@@ -1,9 +1,4 @@
 <?php declare(strict_types=1);
-
-/**
- * @label Carte
- * @requires models
- */
 $models = $base['models'] ?? [];
 if (!is_array($models) || !$models) {
     echo '<p>Aucun modèle vectoriel disponible pour ce corpus.</p>';

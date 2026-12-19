@@ -79,9 +79,18 @@ $json = static fn ($value): string => json_encode($value, JSON_HEX_TAG | JSON_HE
         <?php endforeach; ?>
       </nav>
       <?php endif; ?>
+      <button id="alix-theme-toggle" type="button" aria-label="Mode sombre" aria-pressed="false" title="Passer au thème sombre" hidden>
+        <svg class="icon icon-moon" aria-hidden="true" viewBox="0 0 24 24">
+          <path d="M20.9 13.35A9 9 0 0 1 10.65 3.1a9 9 0 1 0 10.25 10.25Z" />
+        </svg>
+        <svg class="icon icon-sun" aria-hidden="true" viewBox="0 0 24 24">
+          <circle cx="12" cy="12" r="4" />
+          <path d="M12 2v2m0 16v2M4.93 4.93l1.42 1.42m11.3 11.3 1.42 1.42M2 12h2m16 0h2M4.93 19.07l1.42-1.42m11.3-11.3 1.42-1.42" />
+        </svg>
+      </button>
     </div>
-    <div class="app-query">
     <?php if ($corpus): ?>
+    <div class="app-query">
       <form id="alix-form" class="searchfield" name="alix" method="get" action="<?= $e($formAction) ?>"<?= $formUrl ? ' data-url' : '' ?><?= $formAutosubmit ? ' data-autosubmit' : '' ?>>
         <input name="q" type="search" id="alix-q" aria-label="Recherche" placeholder="<?= $e($placeholder ?? 'Rechercher…') ?>" value="<?= $e(is_string($_GET['q'] ?? null) ? $_GET['q'] : '') ?>" autocomplete="off" autocapitalize="none" spellcheck="true" />
         <button id="alix-reset" class="reset" type="reset" title="Effacer la recherche" aria-label="Effacer la recherche">
@@ -96,17 +105,8 @@ $json = static fn ($value): string => json_encode($value, JSON_HEX_TAG | JSON_HE
           <line x1="21" y1="21" x2="16.65" y2="16.65" />
         </svg>
       </button>
-    <?php endif; ?>
-      <button id="alix-theme-toggle" type="button" aria-label="Mode sombre" aria-pressed="false" title="Passer au thème sombre" hidden>
-        <svg class="icon icon-moon" aria-hidden="true" viewBox="0 0 24 24">
-          <path d="M20.9 13.35A9 9 0 0 1 10.65 3.1a9 9 0 1 0 10.25 10.25Z" />
-        </svg>
-        <svg class="icon icon-sun" aria-hidden="true" viewBox="0 0 24 24">
-          <circle cx="12" cy="12" r="4" />
-          <path d="M12 2v2m0 16v2M4.93 4.93l1.42 1.42m11.3 11.3 1.42 1.42M2 12h2m16 0h2M4.93 19.07l1.42-1.42m11.3-11.3 1.42-1.42" />
-        </svg>
-      </button>
     </div>
+    <?php endif; ?>
   </header>
   <main id="app-main" class="app-page <?= $e($template) ?><?= $activePage !== null ? ' tool-page' : '' ?>">
     <?= $content ?>

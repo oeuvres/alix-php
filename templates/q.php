@@ -1,7 +1,4 @@
 <?php declare(strict_types=1);
-/**
- * @label Passages
- */
 $styles[] = 'alix-search.css';
 $styles[] = 'alix-histo.css';
 $scripts[] = 'alix-search.js';
