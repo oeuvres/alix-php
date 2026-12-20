@@ -7,6 +7,7 @@
   if (!root || !chrono) return;
 
   const ROWS = 20;
+  const DATED_ROWS = 2000;
   const MESSAGES = {
     fr: {all:'Tout le corpus', year:'Année', byline:'Auteur', title:'Texte',
       words:'Mots', texts:'textes', total:'Total des occurrences', loading:'Chargement…',
@@ -75,7 +76,7 @@
       u.searchParams.set('start', year);
       u.searchParams.set('end', year);
     }
-    u.searchParams.set('rows', ROWS);
+    u.searchParams.set('rows', year === null ? ROWS : DATED_ROWS);
     u.searchParams.set('from', offset);
     return u;
   }
@@ -113,11 +114,17 @@
     yearSelect.value = state.year === null ? '' : String(state.year);
     yearSelect.setAttribute('aria-label',msg.year);
 
+    root.setAttribute('aria-busy',String(loading));
+    if (loading) {
+      status.textContent=msg.loading;
+      wrap.inert=true; pager.inert=true;
+      return;
+    }
+    wrap.inert=false; pager.inert=false;
     wrap.replaceChildren();
     pager.replaceChildren();
-    root.setAttribute('aria-busy',String(loading));
-    if (loading || error || !data) {
-      status.textContent = loading ? msg.loading : error ? msg.error : '';
+    if (error || !data) {
+      status.textContent = error ? msg.error : '';
       return;
     }
     status.textContent = `${int.format(data.totalRows)} ${msg.texts}`;
@@ -185,7 +192,7 @@
     const prev=element(pager,'button','','‹');
     prev.type='button'; prev.title=msg.prev; prev.setAttribute('aria-label',msg.prev);
     prev.disabled=data.from===0;
-    prev.addEventListener('click',()=>load(Math.max(0,data.from-ROWS)));
+    prev.addEventListener('click',()=>load(Math.max(0,data.from-(state.year===null?ROWS:DATED_ROWS))));
     element(pager,'span','',`${int.format(data.from+1)}–${int.format(data.from+data.rows.length)} / ${int.format(data.totalRows)}`);
     const next=element(pager,'button','','›');
     next.type='button'; next.title=msg.next; next.setAttribute('aria-label',msg.next);
@@ -197,7 +204,7 @@
     request?.abort();
     const controller=new AbortController();
     request=controller;
-    loading=true; error=false; data=null; render();
+    loading=true; error=false; render();
     try {
       const response=await fetch(url(state.year,offset),{credentials:'same-origin',signal:controller.signal});
       if (!response.ok) throw new Error(String(response.status));

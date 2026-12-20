@@ -196,7 +196,6 @@
     const figure = document.createElement('div'); figure.className = 'chrono-figure';
     const controls = document.createElement('div');
     controls.className = 'chrono-controls';
-    root.append(controls);
     const params = new URLSearchParams(location.hash.slice(1));
     const requestedYear = params.has('year') ? Number(params.get('year')) : null;
     let selectedYear = data.values.includes(requestedYear) ? requestedYear : null;
@@ -210,6 +209,7 @@
       action: stored(CAPTURE.action) === 'download' ? 'download' : 'copy',
       width: Math.min(3840, Math.max(480, Math.round((Number(stored(CAPTURE.width)) || 2000) / 40) * 40))};
     let svg;
+    let updateSelection = () => {};
     let figureTitle = msg.figure;
     function select(parent, label, options, value, hint = '') {
       const wrapper = document.createElement('label');
@@ -228,11 +228,8 @@
     if (!withBiblio) measures.push(['scores',msg.scores]);
     const measure = select(controls, '', measures, params.get('measure') || DEFAULTS.measure);
     measure.setAttribute('aria-label', msg.measure);
-    const measureLabel = document.createElement('small');
-    measureLabel.className = 'chrono-measure-label';
-    controls.append(measureLabel);
     const graph = document.createElement('div'); graph.className = 'chrono-graph';
-    graph.append(figure); root.append(graph);
+    graph.append(controls,figure); root.append(graph);
     function button(glyph, label) {
       const el = document.createElement('button'); el.type = 'button'; el.textContent = glyph;
       el.title = label; el.setAttribute('aria-label',label); return el;
@@ -294,7 +291,6 @@
       const radius = (windowSize-1)/2;
       const limit = threshold;
       const kind=measure.value;
-      measureLabel.textContent = msg[kind];
       const neutral=kind==='scores'?(meta.scoreNeutral??0):0;
       const rows=series.map(s=>analyze(data.values.map((_,i)=>{
         if (!data.docs[i] || !data.tokens[i]) return null;
@@ -329,7 +325,8 @@
         role:'img','font-family':'Arial, Helvetica, sans-serif','font-size':12,fill:'#242424'});
       svg.style.cssText='display:block;width:100%;height:auto';
       svgNode(svg,'title',{},figureTitle);
-      svgNode(svg,'metadata',{},JSON.stringify({meta,data,source:pageUrl(),visualization:{measure:kind,window:windowSize,trend:'gaussian',peakMethod:'relative excess over local median',threshold:limit,relativePopulation:'exact annual token population',missingTrend:'locally bracketed missing years only'}}));
+      const metadata = {meta,data,source:pageUrl(),visualization:{measure:kind,window:windowSize,trend:'gaussian',peakMethod:'relative excess over local median',threshold:limit,relativePopulation:'exact annual token population',missingTrend:'locally bracketed missing years only'}};
+      const metadataNode=svgNode(svg,'metadata',{},JSON.stringify(metadata));
       svgNode(svg,'rect',{width:W,height:H,fill:'#fff'});
       if(corpus)svgNode(svg,'text',{x:left,y:24,'font-size':15,'font-weight':600},corpus);
       legend.forEach(item=>{
@@ -344,11 +341,18 @@
         const bar=svgNode(population,'rect',{x:x(year)-yearWidth/2,y:py,width:yearWidth,height:bottom-py,fill:'#f0f0f0','shape-rendering':'crispEdges',class:'corpus-bar'});
         svgNode(bar,'title',{},`${year}. ${msg.corpus} (${integer.format(data.tokens[i])})`);
       });
-      if (selectedYear !== null) {
-        const sx=x(selectedYear)-yearWidth/2;
-        svgNode(svg,'rect',{x:sx,y:top,width:yearWidth,height:plotH,fill:'#728a9b','fill-opacity':.22,'pointer-events':'none'});
-        svgNode(svg,'line',{x1:x(selectedYear),x2:x(selectedYear),y1:top,y2:bottom,stroke:'#728a9b','stroke-dasharray':'3 3','pointer-events':'none'});
-      }
+      const selection=svgNode(svg,'g',{'pointer-events':'none',class:'chrono-selection'});
+      updateSelection=()=>{
+        selection.replaceChildren();
+        if (selectedYear !== null) {
+          const sx=x(selectedYear)-yearWidth/2;
+          svgNode(selection,'rect',{x:sx,y:top,width:yearWidth,height:plotH,fill:'#728a9b','fill-opacity':.22});
+          svgNode(selection,'line',{x1:x(selectedYear),x2:x(selectedYear),y1:top,y2:bottom,stroke:'#728a9b','stroke-dasharray':'3 3'});
+        }
+        metadata.source=pageUrl();
+        metadataNode.textContent=JSON.stringify(metadata);
+      };
+      updateSelection();
       const axis=svgNode(svg,'g');
       svgNode(axis,'text',{transform:`translate(15 ${top+plotH/2}) rotate(-90)`,'text-anchor':'middle','font-size':13},msg[kind]);
       svgNode(axis,'text',{transform:`translate(${W-12} ${top+plotH/2}) rotate(90)`,'text-anchor':'middle','font-size':13,fill:'#666'},msg.corpus);
@@ -413,13 +417,16 @@
         bubbles:true,detail:{year:selectedYear,years:data.values,measure:measure.value,locale,colors:data.series.map((_,i)=>color(i))}
       }));
     }
+    function updateUrl(){
+      const url=new URL(location.href);url.hash=viewHash();history.replaceState(null,'',url);
+    }
     function redraw(){
-      const url=new URL(location.href);url.hash=viewHash();history.replaceState(null,'',url);draw();publish();
+      updateUrl();draw();publish();
     }
     function setYear(year) {
       if (year !== null && !data.values.includes(year)) return;
       if (year === selectedYear) return;
-      selectedYear=year; redraw();
+      selectedYear=year; updateUrl(); updateSelection(); publish();
     }
     root.addEventListener('alix:year',event=>setYear(event.detail.year),{signal:lifetime.signal});
     measure.addEventListener('change',redraw);

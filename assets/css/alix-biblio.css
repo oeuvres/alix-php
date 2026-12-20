@@ -1,28 +1,33 @@
 /* Chronology controls and compact bibliography. */
-.chrono-controls {
-  display: flex;
-  flex-direction: column;
-  align-items: flex-start;
-  padding: .3rem .6rem 0;
-}
-.chrono-controls select, .biblio-year {
-  border: 1px solid var(--md-sys-color-outline-variant);
-}
-.chrono-measure-label {
-  color: var(--md-sys-color-on-surface-variant);
-  font-size: .75rem;
-}
 .chrono-graph {
-  display: flex;
-  align-items: flex-end;
-  gap: .3rem;
+  position: relative;
+  background: #fff;
+  container-type: inline-size;
 }
-.chrono-figure { flex: 1 1 auto; min-width: 0; }
+.chrono-controls {
+  position: absolute;
+  top: .35rem;
+  left: .4rem;
+  z-index: 1;
+}
+.chrono-controls select {
+  color: #242424;
+  background: #fff;
+  border: 1px solid #ccc;
+}
+.biblio-year { border: 1px solid var(--md-sys-color-outline-variant); }
+.chrono-figure { min-width: 0; }
 .chrono-export {
+  position: absolute;
+  right: .4rem;
+  bottom: .3rem;
   display: flex;
   flex-direction: column;
   gap: .25rem;
-  padding: 0 .4rem .3rem 0;
+}
+@container (max-width: 760px) {
+  .chrono-controls { position: static; padding: .3rem .4rem 0; }
+  .chrono-export { position: static; align-items: flex-end; padding: 0 .4rem .3rem; }
 }
 .chrono-export button {
   min-width: 2rem;
@@ -92,3 +97,9 @@
 .biblio-empty { padding: .5rem; }
 
 .biblio-reference .smallcaps { font-variant: small-caps; }
+
+#biblio[aria-busy="true"] .biblio-scroll,
+#biblio[aria-busy="true"] .biblio-pager {
+  opacity: .5;
+  pointer-events: none;
+}
