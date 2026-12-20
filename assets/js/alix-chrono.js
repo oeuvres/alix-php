@@ -6,22 +6,19 @@
   const COLORS = ['#2869a8', '#b86b24', '#27805f', '#89559e', '#b64a58', '#777333'];
   const DEFAULTS = {measure: 'tokens', window: '5', peak: '20'};
   // Shared with alix-map.js: the same export preferences in both figures.
+  const mounts = new WeakMap();
   const CAPTURE = {format: 'alix-map.capture-format', action: 'alix-map.capture-action',
     width: 'alix-map.capture-width', lang: 'alix-map.lang'};
   const MESSAGES = {
-    en: {tokens: 'Occurrences', relative: 'Occurrences per million words', scores: 'Score',
-      corpus: 'Corpus tokens', window: 'Window', years: 'years', peak: 'Peaks',
-      peakHint: 'Minimum excess over the local median, as a percentage of the series range',
-      windowHint: 'Centered temporal window for the trend and peak detection',
+    en: {occ: 'occ.', ppm: 'ppm', measure: 'Measure', tokens: 'Occurrences', relative: 'Occurrences per million words', scores: 'Score',
+      corpus: 'Corpus tokens',
       image: 'Image', capture: 'Export the image', settings: 'Image settings', format: 'Format',
       action: 'Action', copy: 'Copy', download: 'Download', language: 'Language', pngWidth: 'PNG width',
       close: 'Close', error: 'Unable to load chronology', noData: 'No data', unresolved: 'Unresolved',
       endpoint: 'Chronoterms endpoint not configured', figure: 'Lexical chronology',
       clipboard: 'Image clipboard unavailable. Choose Download.', exportError: 'Export failed.'},
-    fr: {tokens: 'Occurrences', relative: 'Occurrences par million de mots', scores: 'Score',
-      corpus: 'Mots du corpus', window: 'Fenêtre', years: 'ans', peak: 'Pics',
-      peakHint: 'Excès minimal sur la médiane locale, en pourcentage de l’étendue de la série',
-      windowHint: 'Fenêtre temporelle centrée pour la tendance et la détection des pics',
+    fr: {occ: 'occ.', ppm: 'ppm', measure: 'Mesure', tokens: 'Occurrences', relative: 'Occurrences par million de mots', scores: 'Score',
+      corpus: 'Mots du corpus',
       image: 'Image', capture: 'Exporter l’image', settings: 'Paramètres de l’image', format: 'Format',
       action: 'Action', copy: 'Copier', download: 'Télécharger', language: 'Langue', pngWidth: 'Largeur PNG',
       close: 'Fermer', error: 'Chronologie indisponible', noData: 'Aucune donnée', unresolved: 'Non résolu',
@@ -190,15 +187,25 @@
     const integer = new Intl.NumberFormat(locale, {maximumFractionDigits: 0});
     const {meta = {}, data} = response;
     if (!data?.values?.length) { root.textContent = msg.noData; return; }
+    mounts.get(root)?.abort();
+    const lifetime = new AbortController();
+    mounts.set(root, lifetime);
     root.replaceChildren();
     const unresolved = data.series.filter(s => !s.terms.length);
-    const series = data.series.filter(s => s.terms.length);
-    const figure = document.createElement('div'); root.append(figure);
+    const series = data.series.map((s, index) => ({...s, index})).filter(s => s.terms.length);
+    const figure = document.createElement('div'); figure.className = 'chrono-figure';
     const controls = document.createElement('div');
     controls.className = 'chrono-controls';
-    controls.style.cssText = 'display:flex;flex-wrap:wrap;align-items:center;gap:.45em .8em;margin:.4em 0;font:inherit';
     root.append(controls);
     const params = new URLSearchParams(location.hash.slice(1));
+    const requestedYear = params.has('year') ? Number(params.get('year')) : null;
+    let selectedYear = data.values.includes(requestedYear) ? requestedYear : null;
+    // Keep old permalink settings readable; no window/peak controls on the page.
+    const windowSize = [3,5,7,9,11,15].includes(Number(params.get('window')))
+      ? Number(params.get('window')) : Number(DEFAULTS.window);
+    const p = params.get('peak');
+    const threshold = p !== null && p !== '' && Number.isInteger(Number(p)) && Number(p) >= 0 && Number(p) <= 100
+      ? Number(p) : Number(DEFAULTS.peak);
     const settings = {format: stored(CAPTURE.format) === 'png' ? 'png' : 'svg',
       action: stored(CAPTURE.action) === 'download' ? 'download' : 'copy',
       width: Math.min(3840, Math.max(480, Math.round((Number(stored(CAPTURE.width)) || 2000) / 40) * 40))};
@@ -215,27 +222,26 @@
       el.value = options.some(([k]) => k === value) ? value : options[0][0];
       wrapper.append(el); parent.append(wrapper); return el;
     }
-    const measure = select(controls, '', ['tokens','relative','scores'].map(k => [k,msg[k]]), params.get('measure') || DEFAULTS.measure);
-    const windows = [3,5,7,9,11,15].map(n => [String(n),`${n} ${msg.years}`]);
-    const windowSize = select(controls, msg.window, windows, windows.some(([k]) => k === params.get('window')) ? params.get('window') : DEFAULTS.window, msg.windowHint);
-    const thresholdLabel = document.createElement('label');
-    thresholdLabel.style.cssText = 'display:inline-flex;align-items:center;gap:.3em';
-    thresholdLabel.title = msg.peakHint; thresholdLabel.append(msg.peak, ' ');
-    const threshold = document.createElement('input'); threshold.type = 'range';
-    threshold.min = '0'; threshold.max = '100'; threshold.step = '1'; threshold.style.width = '7em';
-    const p = params.get('peak');
-    threshold.value = p !== null && Number.isFinite(Number(p)) && Number(p) >= 0 && Number(p) <= 100 && Number.isInteger(Number(p)) ? p : DEFAULTS.peak;
-    const peakValue = document.createElement('output');
-    peakValue.style.cssText = 'min-width:3em;text-align:right;font-variant-numeric:tabular-nums';
-    thresholdLabel.append(threshold, peakValue); controls.append(thresholdLabel);
+    const withBiblio = !root.hasAttribute('data-static') && !!document.getElementById('biblio');
+    const measures = [['tokens',msg.occ],['relative',msg.ppm]];
+    // Standalone chronology embeds may still use the score measure.
+    if (!withBiblio) measures.push(['scores',msg.scores]);
+    const measure = select(controls, '', measures, params.get('measure') || DEFAULTS.measure);
+    measure.setAttribute('aria-label', msg.measure);
+    const measureLabel = document.createElement('small');
+    measureLabel.className = 'chrono-measure-label';
+    controls.append(measureLabel);
+    const graph = document.createElement('div'); graph.className = 'chrono-graph';
+    graph.append(figure); root.append(graph);
     function button(glyph, label) {
       const el = document.createElement('button'); el.type = 'button'; el.textContent = glyph;
       el.title = label; el.setAttribute('aria-label',label); return el;
     }
     const gear = button('⚙', msg.settings), camera = button('📷', msg.capture);
-    controls.append(gear,camera);
+    const tools = document.createElement('div'); tools.className = 'chrono-export';
+    tools.append(camera,gear); graph.append(tools);
     const panel = document.createElement('div'); panel.hidden = true;
-    panel.style.cssText = 'border:1px solid #ccc;padding:.65em;margin:.4em 0;';
+    panel.className = 'chrono-settings';
     const panelRow = document.createElement('div'); panelRow.style.cssText = 'display:flex;flex-wrap:wrap;align-items:center;gap:.6em 1em';
     panel.append(panelRow); root.append(panel);
     const format = select(panelRow,msg.format,[['svg','SVG'],['png','PNG']],settings.format);
@@ -259,12 +265,17 @@
     action.addEventListener('change',()=>{settings.action=action.value;store(CAPTURE.action,action.value);updateCapture();});
     width.addEventListener('input',()=>{settings.width=Number(width.value);store(CAPTURE.width,width.value);updateCapture();});
     lang.addEventListener('change',()=>{store(CAPTURE.lang,lang.value);mount(root,response);});
-    gear.addEventListener('click',()=>{panel.hidden=!panel.hidden;});
-    close.addEventListener('click',()=>{panel.hidden=true;});
+    gear.setAttribute('aria-expanded','false');
+    function showSettings(show) {
+      panel.hidden = !show; gear.setAttribute('aria-expanded', String(show));
+    }
+    gear.addEventListener('click',()=>showSettings(panel.hidden));
+    close.addEventListener('click',()=>showSettings(false));
     function viewHash() {
       const hash = new URLSearchParams();
-      for (const [key,value] of Object.entries({measure:measure.value,window:windowSize.value,peak:threshold.value}))
+      for (const [key,value] of Object.entries({measure:measure.value,window:String(windowSize),peak:String(threshold)}))
         if (value !== DEFAULTS[key]) hash.set(key,value);
+      if (selectedYear !== null) hash.set('year', selectedYear);
       return hash.toString();
     }
     function pageUrl() {
@@ -280,11 +291,10 @@
     }
     function draw() {
       figure.replaceChildren(); svg=null;
-      const radius = (Number(windowSize.value)-1)/2;
-      const limit = threshold.valueAsNumber;
-      peakValue.textContent = `${limit}%`;
-      if (!Number.isFinite(limit) || limit < 0) return;
+      const radius = (windowSize-1)/2;
+      const limit = threshold;
       const kind=measure.value;
+      measureLabel.textContent = msg[kind];
       const neutral=kind==='scores'?(meta.scoreNeutral??0):0;
       const rows=series.map(s=>analyze(data.values.map((_,i)=>{
         if (!data.docs[i] || !data.tokens[i]) return null;
@@ -298,7 +308,7 @@
       const W=960,left=79,right=94,plotH=310,plotW=W-left-right;
       const first=data.values[0],last=data.values.at(-1),yearWidth=plotW/Math.max(1,last-first+1);
       const x=t=>left+(t-first+.5)*yearWidth;
-      const paint=j=>COLORS[j%COLORS.length];
+      const paint=j=>color(series[j].index);
       const corpus=meta.corpus||'';
       figureTitle=[corpus,...series.map(s=>s.label)].filter(Boolean).join(' · ')||msg.figure;
       // Header is part of the export; wrap complete legend entries as needed.
@@ -319,7 +329,7 @@
         role:'img','font-family':'Arial, Helvetica, sans-serif','font-size':12,fill:'#242424'});
       svg.style.cssText='display:block;width:100%;height:auto';
       svgNode(svg,'title',{},figureTitle);
-      svgNode(svg,'metadata',{},JSON.stringify({meta,data,source:pageUrl(),visualization:{measure:kind,window:Number(windowSize.value),trend:'gaussian',peakMethod:'relative excess over local median',threshold:limit,relativePopulation:'exact annual token population',missingTrend:'locally bracketed missing years only'}}));
+      svgNode(svg,'metadata',{},JSON.stringify({meta,data,source:pageUrl(),visualization:{measure:kind,window:windowSize,trend:'gaussian',peakMethod:'relative excess over local median',threshold:limit,relativePopulation:'exact annual token population',missingTrend:'locally bracketed missing years only'}}));
       svgNode(svg,'rect',{width:W,height:H,fill:'#fff'});
       if(corpus)svgNode(svg,'text',{x:left,y:24,'font-size':15,'font-weight':600},corpus);
       legend.forEach(item=>{
@@ -334,6 +344,11 @@
         const bar=svgNode(population,'rect',{x:x(year)-yearWidth/2,y:py,width:yearWidth,height:bottom-py,fill:'#f0f0f0','shape-rendering':'crispEdges',class:'corpus-bar'});
         svgNode(bar,'title',{},`${year}. ${msg.corpus} (${integer.format(data.tokens[i])})`);
       });
+      if (selectedYear !== null) {
+        const sx=x(selectedYear)-yearWidth/2;
+        svgNode(svg,'rect',{x:sx,y:top,width:yearWidth,height:plotH,fill:'#728a9b','fill-opacity':.22,'pointer-events':'none'});
+        svgNode(svg,'line',{x1:x(selectedYear),x2:x(selectedYear),y1:top,y2:bottom,stroke:'#728a9b','stroke-dasharray':'3 3','pointer-events':'none'});
+      }
       const axis=svgNode(svg,'g');
       svgNode(axis,'text',{transform:`translate(15 ${top+plotH/2}) rotate(-90)`,'text-anchor':'middle','font-size':13},msg[kind]);
       svgNode(axis,'text',{transform:`translate(${W-12} ${top+plotH/2}) rotate(90)`,'text-anchor':'middle','font-size':13,fill:'#666'},msg.corpus);
@@ -375,14 +390,39 @@
           svgNode(circle,'title',{},`${data.values[i]}. ${series[j].label} (${series[j].tokens[i]})`);
         });
       }
+      // Use SVG coordinates, so the whole year strip works at every responsive size.
+      function yearAt(event) {
+        const matrix = svg.getScreenCTM();
+        if (!matrix) return null;
+        const p = new DOMPoint(event.clientX,event.clientY).matrixTransform(matrix.inverse());
+        if (p.x < left || p.x >= W-right || p.y < top || p.y > bottom+24) return null;
+        const year = first+Math.floor((p.x-left)/yearWidth);
+        return data.values.includes(year) ? year : null;
+      }
+      if (withBiblio) {
+        svg.addEventListener('pointermove',event=>{svg.style.cursor=yearAt(event)===null?'':'pointer';});
+        svg.addEventListener('click',event=>{
+          const year=yearAt(event);
+          if(year!==null) setYear(selectedYear===year?null:year);
+        });
+      }
       updateCapture();
     }
-    function redraw(){
-      if(!threshold.validity.valid||threshold.value==='')return;
-      const url=new URL(location.href);url.hash=viewHash();history.replaceState(null,'',url);draw();
+    function publish() {
+      root.dispatchEvent(new CustomEvent('alix:chrono',{
+        bubbles:true,detail:{year:selectedYear,years:data.values,measure:measure.value,locale,colors:data.series.map((_,i)=>color(i))}
+      }));
     }
-    [measure,windowSize].forEach(el=>el.addEventListener('change',redraw));
-    threshold.addEventListener('input',redraw);
+    function redraw(){
+      const url=new URL(location.href);url.hash=viewHash();history.replaceState(null,'',url);draw();publish();
+    }
+    function setYear(year) {
+      if (year !== null && !data.values.includes(year)) return;
+      if (year === selectedYear) return;
+      selectedYear=year; redraw();
+    }
+    root.addEventListener('alix:year',event=>setYear(event.detail.year),{signal:lifetime.signal});
+    measure.addEventListener('change',redraw);
     camera.addEventListener('click',async()=>{
       if(!svg)return;
       camera.disabled=true;camera.textContent='…';status.textContent='';
@@ -397,11 +437,12 @@
           await navigator.clipboard.write([new ClipboardItem({[type]:blobPromise})]);
         }
         camera.textContent='✓';
-      }catch(error){console.error(error);status.textContent=error.message||msg.exportError;panel.hidden=false;camera.textContent='!';}
+      }catch(error){console.error(error);status.textContent=error.message||msg.exportError;showSettings(true);camera.textContent='!';}
       finally{camera.disabled=false;setTimeout(()=>{camera.textContent='📷';},900);}
     });
-    draw();
+    draw(); publish();
   }
+  function color(index) { return COLORS[index % COLORS.length]; }
   async function load(root,endpoint){
     const msg=MESSAGES[language(root)];
     if(!endpoint){root.textContent=msg.endpoint;return;}

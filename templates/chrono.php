@@ -1,5 +1,7 @@
 <?php declare(strict_types=1);
 
+$styles[] = 'alix-biblio.css';
+$scripts[] = 'alix-biblio.js';
 $scripts[] = 'alix-chrono.js';
 $scripts[] = 'alix-form.js';
 
@@ -10,5 +12,6 @@ $scripts[] = 'alix-form.js';
     </div>
     <div class="wrap">
       <div id="chronoterms"></div>
+      <section id="biblio"></section>
     </div>
 </div>

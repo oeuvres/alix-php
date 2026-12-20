@@ -1,0 +1,94 @@
+/* Chronology controls and compact bibliography. */
+.chrono-controls {
+  display: flex;
+  flex-direction: column;
+  align-items: flex-start;
+  padding: .3rem .6rem 0;
+}
+.chrono-controls select, .biblio-year {
+  border: 1px solid var(--md-sys-color-outline-variant);
+}
+.chrono-measure-label {
+  color: var(--md-sys-color-on-surface-variant);
+  font-size: .75rem;
+}
+.chrono-graph {
+  display: flex;
+  align-items: flex-end;
+  gap: .3rem;
+}
+.chrono-figure { flex: 1 1 auto; min-width: 0; }
+.chrono-export {
+  display: flex;
+  flex-direction: column;
+  gap: .25rem;
+  padding: 0 .4rem .3rem 0;
+}
+.chrono-export button {
+  min-width: 2rem;
+  min-height: 2rem;
+  padding: .2em;
+}
+.chrono-settings {
+  border: 1px solid var(--md-sys-color-outline-variant);
+  padding: .65em;
+  margin: .4em 0;
+}
+#biblio {
+  margin: .6rem 0;
+  color: var(--md-sys-color-on-surface);
+  font-size: .86rem;
+}
+.biblio-heading, .biblio-pager {
+  display: flex;
+  align-items: center;
+  gap: .6rem;
+  padding: .25rem .6rem;
+}
+.biblio-status {
+  color: var(--md-sys-color-on-surface-variant);
+  font-variant-numeric: tabular-nums;
+}
+.biblio-scroll { overflow-x: auto; }
+.biblio-table {
+  width: 100%;
+  border-collapse: collapse;
+  text-align: left;
+}
+.biblio-table th, .biblio-table td {
+  padding: .23em .5em;
+  border-bottom: 1px solid var(--md-sys-color-outline-variant);
+  vertical-align: top;
+}
+.biblio-table th { font-weight: 500; }
+.biblio-table thead th { border-bottom-width: 2px; }
+.biblio-table .biblio-date, .biblio-table .biblio-num {
+  width: 1%;
+  white-space: nowrap;
+  text-align: right;
+  font-variant-numeric: tabular-nums;
+}
+.biblio-table .biblio-author { width: 12%; }
+.biblio-table .biblio-title { min-width: 12em; }
+.biblio-table .biblio-heat {
+  background: color-mix(in srgb, var(--focus-color) var(--focus-strength), var(--md-sys-color-surface));
+}
+.biblio-reference { color: inherit; text-decoration: none; }
+.biblio-reference:hover { text-decoration: underline; }
+.biblio-reference em em, .biblio-reference em i { font-style: normal; }
+.biblio-table .biblio-sort {
+  background: transparent;
+  color: inherit;
+  font: inherit;
+  min-width: 0;
+  min-height: 0;
+  padding: 0;
+}
+.biblio-sort:hover { text-decoration: underline; }
+.biblio-table [aria-sort="ascending"] .biblio-sort::after { content: " ↑"; }
+.biblio-table [aria-sort="descending"] .biblio-sort::after { content: " ↓"; }
+.biblio-pager { justify-content: flex-end; font-variant-numeric: tabular-nums; }
+.biblio-pager button { min-width: 1.8rem; min-height: 1.8rem; }
+.biblio-empty { padding: .5rem; }
+
+.biblio-reference .smallcaps { font-variant: small-caps; }
