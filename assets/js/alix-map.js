@@ -3052,7 +3052,7 @@ svg.alix-map-svg .node {
       if (selection && !selection.isCollapsed && selection.containsNode(event.target.closest("a.node"), true)) {
         return;
       }
-      toggleSelected(anchors.get(id), id);
+      // toggleSelected(anchors.get(id), id);
       const node = points.find(point => point.id === id);
       if (node && window.AlixInspect) {
         const colour = state.colourEnabled && !state.data.clusterMode && hasFocusColours(state.data)
