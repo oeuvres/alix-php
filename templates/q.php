@@ -1,4 +1,7 @@
 <?php declare(strict_types=1);
+$styles[] = 'alix-suggestions.css';
+$scripts[] = 'alix-query.js';
+$scripts[] = 'alix-suggestions.js';
 $styles[] = 'alix-search.css';
 $styles[] = 'alix-histo.css';
 $scripts[] = 'alix-search.js';
@@ -39,10 +42,7 @@ $scripts[] = 'alix-snipcite.js';
             </datalist>
           </label>
         </div>
-        <table id="alix-terms">
-          <caption id="alix-terms-caption"></caption>
-          <tbody id="alix-terms-body"></tbody>
-        </table>
+        <?php require __DIR__ . '/suggestions-table.php'; ?>
       </section>
 
     </aside>

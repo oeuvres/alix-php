@@ -1,0 +1,69 @@
+#alix-aside {
+  position: sticky;
+  top: var(--alix-header-offset, var(--header-height));
+  height: calc(100vh - var(--alix-header-offset, var(--header-height)));
+  overflow-y: auto;
+  display: flex;
+  flex-direction: column;
+}
+
+#alix-suggest {
+  flex: 1;
+  min-height: 0;
+  overflow-y: auto;
+  overflow-x: hidden;
+  width: 18rem;
+  padding: .5rem .5rem 2rem;
+}
+
+#alix-terms {
+  padding: .5rem;
+  width: 100%;
+  border-spacing: 0;
+}
+
+#alix-terms-caption {
+  padding-top: 1rem;
+}
+
+table caption b {
+  font-weight: 900;
+}
+
+tr.term-row {
+  cursor: pointer;
+}
+
+tr.term-row:hover {
+  background-color: var(--md-sys-color-surface);
+}
+
+.term-form mark {
+  color: var(--md-sys-color-on-surface);
+  font-weight: 700;
+  background-color: var(--md-sys-color-surface);
+}
+
+.term-all,
+.term-freq {
+  text-align: right;
+  font-weight: 300;
+  font-size: 0.85rem;
+}
+
+.term-rank {
+  text-align: left;
+  font-weight: 300;
+  font-size: 0.75rem;
+  padding-right: 0rem;
+}
+.term-row { background: color-mix(in srgb, var(--md-sys-color-primary) calc(var(--term-density, 0%) * .25), var(--md-sys-color-surface)); }
+.term-pivot { font-weight: 700; }
+.alix-with-suggestions { display: flex; align-items: flex-start; min-width: 0; }
+.alix-with-suggestions > :last-child { flex: 1; min-width: 0; }
+@media (max-width: 800px) {
+  .alix-with-suggestions { flex-direction: column; }
+  .alix-with-suggestions > #alix-aside { position: static; height: auto; width: 100%; }
+  .alix-with-suggestions > :last-child { width: 100%; }
+  #alix-suggest { width: auto; }
+}

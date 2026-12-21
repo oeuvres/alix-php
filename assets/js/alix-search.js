@@ -57,7 +57,15 @@
   let chronoCtrl = null;
   let chronoTimer = 0;
   let resultsCtrl = null;
-  let termsCtrl = null;
+  const {normalizeQuery, queryUnitAt, isWordBoundary} = window.AlixQuery;
+  let completing = false;
+  const termRequest = window.AlixSuggestions.requester(termsTbody, word => {
+    window.AlixQuery.insertTerm(q, word, !completing);
+    writeLocationFromControls(true);
+    scheduleTermsFetch(false);
+    scheduleChronoFetch();
+    loadResults();
+  });
   let termsTimer = 0;
   let updatingControls = false;
   let yearTimer = 0;
@@ -197,36 +205,6 @@
   }
 
   /**
-   * Returns the editable query unit under the caret and the query without
-   * that unit. Inside an open double quote, the complete quoted expression
-   * is the editable unit rather than only the last whitespace-delimited word.
-   *
-   * @returns {{
-   *   currentTerm: string,
-   *   qWithoutCurrentTerm: string,
-   *   quoted: boolean
-   * }}
-   */
-  function cursorContext() {
-    const value = q.value;
-    const pos = q.selectionStart ?? value.length;
-    const context = queryUnitAt(value, pos);
-    const currentTerm = value
-      .slice(context.contentStart, context.contentEnd)
-      .trim();
-    const qWithoutCurrentTerm = normalizeQuery(
-      value.slice(0, context.replaceStart)
-      + " "
-      + value.slice(context.replaceEnd)
-    );
-    return {
-      currentTerm,
-      qWithoutCurrentTerm,
-      quoted: context.quoted,
-    };
-  }
-
-  /**
    * Fetches chronosnips.json for the current query and the current slop. Year
    * bounds are NOT sent: the histogram shows the corpus-wide distribution,
    * not the filtered one. Aborts any in-flight chrono request.
@@ -272,7 +250,7 @@
    * @param {boolean} suggest
    */
   function fetchTerms(suggest) {
-    const ctx = cursorContext();
+    const ctx = window.AlixQuery.cursorContext(q);
     const p = new URLSearchParams();
     let endpoint;
 
@@ -298,23 +276,9 @@
     if (endpoint === "terms.json") appendTermListOptions(p);
     if (p.has("q")) appendTermOptions(p);
 
-    if (termsCtrl) termsCtrl.abort();
-    termsCtrl = new AbortController();
+    completing = endpoint === "suggest.json";
+    termRequest.load(endpoint, p);
 
-    fetch(
-      ALIX_BASE + endpoint + paramsSuffix(p),
-      { signal: termsCtrl.signal }
-    )
-      .then(r => {
-        if (!r.ok) throw new Error("HTTP " + r.status);
-        return r.json();
-      })
-      .then(json => renderTerms(json))
-      .catch(err => {
-        if (err.name !== "AbortError") {
-          console.error("[alix-search] terms failed:", err);
-        }
-      });
   }
 
   /** Adapt relative document links in servlet HTML to the host application. */
@@ -576,45 +540,6 @@
   }
 
   /**
-   * Replaces the query unit under the caret with a suggested term. A term
-   * selected while editing a quoted expression, or any suggestion containing
-   * spaces, is inserted as a closed quoted expression so SpanQueryParser
-   * resolves it as one MWE term.
-   *
-   * @param {string} word
-   */
-  function insertTerm(word) {
-    const value = q.value;
-    const pos = q.selectionStart ?? value.length;
-    const context = queryUnitAt(value, pos);
-    const normalizedWord = word.replaceAll("_", " ");
-    const term = context.quoted || normalizedWord.includes(" ")
-      ? '"' + normalizedWord + '"'
-      : normalizedWord;
-    const suffix = value.slice(context.replaceEnd);
-    const separator = suffix === "" || !isWordBoundary(suffix[0])
-      ? " "
-      : "";
-
-    q.value = value.slice(0, context.replaceStart)
-      + term
-      + separator
-      + suffix;
-
-    const newPos = context.replaceStart
-      + term.length
-      + separator.length;
-
-    q.setSelectionRange(newPos, newPos);
-    q.focus();
-
-    writeLocationFromControls(true);
-    scheduleTermsFetch(false);
-    scheduleChronoFetch();
-    loadResults();
-  }
-
-  /**
    * Tests whether the current text selection intersects an element.
    *
    * @param {Node} element
@@ -630,16 +555,6 @@
       return false;
     }
     return selection.getRangeAt(0).intersectsNode(element);
-  }
-
-  /**
-   * Returns true if c delimits an unquoted query word.
-   *
-   * @param {string} c
-   * @returns {boolean}
-   */
-  function isWordBoundary(c) {
-    return /[\s,;()"]/.test(c);
   }
 
   /**
@@ -677,16 +592,6 @@
         if (submit) submit.disabled = false;
       }
     }
-  }
-
-  /**
-   * Collapses runs of inline separators into a single space and trims.
-   *
-   * @param {string} s
-   * @returns {string}
-   */
-  function normalizeQuery(s) {
-    return s.replace(/[ \t,;]+/g, " ").trim();
   }
 
   /**
@@ -1022,44 +927,6 @@
   }
 
   /**
-   * Renders terms and suggestions: the pivots of the query first, without
-   * rank or meter, then the ranked terms. The data is
-   * { poles?, pivots?, terms }. Co-occurrence lists carry their counts per
-   * pole (term.poles[i], aligned with data.poles); the other lists carry
-   * them on the term itself.
-   *
-   * @param {{
-   *   data?: {
-   *     poles?: Array<{ label: string }>,
-   *     pivots?: Array<Object>,
-   *     terms?: Array<Object>
-   *   }
-   * }} json
-   */
-  function renderTerms(json) {
-    const data = json?.data;
-    const poles = Array.isArray(data?.poles) ? data.poles : [];
-    const pivots = Array.isArray(data?.pivots) ? data.pivots : [];
-    const terms = Array.isArray(data?.terms) ? data.terms : [];
-
-    if (pivots.length === 0 && terms.length === 0) {
-      termsTbody.replaceChildren();
-      return;
-    }
-
-    let max = -1;
-    terms.forEach(item => {
-      const { freq } = termCounts(item, false);
-      if (max < freq) max = freq;
-    });
-
-    const frag = document.createDocumentFragment();
-    pivots.forEach(item => frag.appendChild(termRow(item, poles, max, true)));
-    terms.forEach(item => frag.appendChild(termRow(item, poles, max, false)));
-    termsTbody.replaceChildren(frag);
-  }
-
-  /**
    * Resets the complete search form.
    */
   function resetAll() {
@@ -1130,31 +997,6 @@
   }
 
   /**
-   * Returns the counts of a term or a pivot: from the term itself in flat
-   * lists, summed over the poles in co-occurrence lists, from its own pole
-   * for a pivot.
-   *
-   * @param {Object} item term or pivot entry
-   * @param {boolean} pivot true for a pivot
-   * @returns {{ freq: number, docs: number, contexts: number }}
-   */
-  function termCounts(item, pivot) {
-    if (!Array.isArray(item.poles)) {
-      return {
-        freq: Number(item.freq) || 0,
-        docs: Number(item.docs) || 0,
-        contexts: Number(item.contexts) || 0,
-      };
-    }
-    const stats = pivot ? [item.poles[item.pole] || {}] : item.poles;
-    return stats.reduce((sum, entry) => ({
-      freq: sum.freq + (Number(entry.freq) || 0),
-      docs: sum.docs + (Number(entry.docs) || 0),
-      contexts: sum.contexts + (Number(entry.contexts) || 0),
-    }), { freq: 0, docs: 0, contexts: 0 });
-  }
-
-  /**
    * Returns terms.json-only option controls.
    *
    * @returns {NodeListOf<Element>}
@@ -1163,84 +1005,6 @@
     return document.querySelectorAll(
       TERM_LIST_OPTION_SELECTOR
     );
-  }
-
-  /**
-   * Builds one row of the terms table. With several poles, the title gives
-   * the counts and rank in each pole, and data-poles lists the indices of
-   * the poles the term is affiliated to (score above independence); a
-   * pivot carries data-pole, the index of its own pole.
-   *
-   * @param {Object} item term or pivot entry
-   * @param {Array<{ label: string }>} poles poles of the query, maybe empty
-   * @param {number} max largest term frequency, for the meter
-   * @param {boolean} pivot true for a pivot: no rank, no meter
-   * @returns {HTMLTableRowElement}
-   */
-  function termRow(item, poles, max, pivot) {
-    const { rank, form, html } = item;
-    const counts = termCounts(item, pivot);
-
-    const tr = document.createElement("tr");
-    tr.className = "term-row";
-    if (poles.length > 1 && Array.isArray(item.poles)) {
-      tr.title = item.poles.map((stats, i) =>
-        (poles[i]?.label ?? "") + " : "
-        + formatInt.format(Number(stats.freq) || 0) + " occurrences, "
-        + formatInt.format(Number(stats.contexts) || 0) + " extraits, "
-        + formatInt.format(Number(stats.docs) || 0) + " textes"
-        + (stats.rank ? ", rang " + formatInt.format(stats.rank) : "")
-        + "."
-      ).join("\n");
-      tr.dataset.poles = item.poles
-        .flatMap((stats, i) => stats.affiliated ? [i] : [])
-        .join(" ");
-    }
-    else {
-      tr.title = formatInt.format(counts.freq) + " occurrences, ";
-      if (counts.contexts) {
-        tr.title += formatInt.format(counts.contexts) + " extraits, ";
-      }
-      tr.title += formatInt.format(counts.docs) + " textes.";
-    }
-    if (pivot) {
-      tr.classList.add("term-pivot");
-      if (item.pole != null) tr.dataset.pole = String(item.pole);
-    }
-
-    const tdForm = document.createElement("td");
-    tdForm.className = "term-form";
-
-    if (html) {
-      tdForm.innerHTML = html;
-    }
-    else {
-      tdForm.textContent = form;
-    }
-
-    const tdRank = document.createElement("td");
-    tdRank.className = "term-rank";
-    if (rank && !pivot) tdRank.textContent = formatInt.format(rank) + ")";
-
-    const tdFreq = document.createElement("td");
-    tdFreq.className = "term-freq";
-    tdFreq.textContent = formatInt.format(counts.freq);
-
-    const tdMeter = document.createElement("td");
-
-    tr.append(tdRank, tdForm, tdFreq, tdMeter);
-    tr.addEventListener("click", () => insertTerm(form));
-
-    if (!pivot && max > 0) {
-      const meter = document.createElement("meter");
-      meter.className = "freq-meter";
-      meter.min = 0;
-      meter.max = max;
-      meter.value = counts.freq;
-      meter.textContent = Math.round(counts.freq / max) + "%";
-      tdMeter.append(meter);
-    }
-    return tr;
   }
 
   /**
@@ -1326,6 +1090,8 @@
    * @param {boolean} [suggest=false]
    */
   function scheduleTermsFetch(suggest = false) {
+    termRequest.cancel();
+    termsTbody.replaceChildren();
     clearTimeout(termsTimer);
     termsTimer = setTimeout(
       () => fetchTerms(suggest),
@@ -1436,86 +1202,6 @@
         updateRangeOutput(control);
       }
     });
-  }
-
-  /**
-   * Returns the query unit edited at pos. If pos is inside a quoted
-   * expression, replacement bounds include its quote marks while content
-   * bounds exclude them. An unmatched opening quote extends to end of input.
-   *
-   * @param {string} value
-   * @param {number} pos
-   * @returns {{
-   *   contentStart: number,
-   *   contentEnd: number,
-   *   replaceStart: number,
-   *   replaceEnd: number,
-   *   quoted: boolean
-   * }}
-   */
-  function queryUnitAt(value, pos) {
-    let openQuote = -1;
-
-    for (let i = 0; i < pos; i++) {
-      if (value[i] !== '"') continue;
-      openQuote = openQuote < 0 ? i : -1;
-    }
-
-    if (openQuote >= 0) {
-      const closeQuote = value.indexOf('"', pos);
-      const contentEnd = closeQuote < 0
-        ? value.length
-        : closeQuote;
-
-      return {
-        contentStart: openQuote + 1,
-        contentEnd,
-        replaceStart: openQuote,
-        replaceEnd: closeQuote < 0
-          ? value.length
-          : closeQuote + 1,
-        quoted: true,
-      };
-    }
-
-    const [start, end] = wordBoundsAt(value, pos);
-
-    return {
-      contentStart: start,
-      contentEnd: end,
-      replaceStart: start,
-      replaceEnd: end,
-      quoted: false,
-    };
-  }
-
-  /**
-   * Returns offsets bounding the word containing pos.
-   *
-   * @param {string} value
-   * @param {number} pos
-   * @returns {[number, number]}
-   */
-  function wordBoundsAt(value, pos) {
-    let start = pos;
-
-    while (
-      start > 0
-      && !isWordBoundary(value[start - 1])
-    ) {
-      start--;
-    }
-
-    let end = pos;
-
-    while (
-      end < value.length
-      && !isWordBoundary(value[end])
-    ) {
-      end++;
-    }
-
-    return [start, end];
   }
 
   /**

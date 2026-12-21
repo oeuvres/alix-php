@@ -1773,6 +1773,10 @@ svg.alix-map-svg .node {
       }
       state.meta = normalized.meta;
       state.data = normalized.data;
+      if (window.AlixInspect) {
+        const pivot = normalized.data.nodes?.find(node => node.type === "pivot");
+        window.AlixInspect.inspect(pivot ? window.AlixInspect.focus([pivot.form]) : "");
+      }
       state.zoom = 1;
       state.panX = 0;
       state.panY = 0;
@@ -3038,6 +3042,8 @@ svg.alix-map-svg .node {
         return;
       }
       toggleSelected(anchors.get(id), id);
+      const node = points.find(point => point.id === id);
+      if (node && window.AlixInspect) window.AlixInspect.inspect(window.AlixInspect.focus([node.form]));
     });
     svg.addEventListener("pointerover", event => setHot(idAt(event)));
     svg.addEventListener("pointerout", event => {

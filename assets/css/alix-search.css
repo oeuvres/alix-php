@@ -7,23 +7,9 @@
 
 }
 
-#alix-aside {
-  position: sticky;
-  top: var(--alix-header-offset, var(--header-height));
-  height: calc(100vh - var(--alix-header-offset, var(--header-height)));
-  overflow-y: auto;
-  display: flex;
-  flex-direction: column;
-}
 
-#alix-suggest {
-  flex: 1;
-  min-height: 0;
-  overflow-y: auto;
-  overflow-x: hidden;
-  width: 18rem;
-  padding: .5rem .5rem 2rem;
-}
+
+
 
 #alix-filter {
   padding: 0.5rem;
@@ -52,19 +38,11 @@
   overflow: hidden;
 }
 
-#alix-terms {
-  padding: .5rem;
-  width: 100%;
-  border-spacing: 0;
-}
 
-#alix-terms-caption {
-  padding-top: 1rem;
-}
 
-table caption b {
-  font-weight: 900;
-}
+
+
+
 
 #alix-help {
   width: 100%;
@@ -82,33 +60,15 @@ table caption b {
   width: 100%;
 }
 
-tr.term-row {
-  cursor: pointer;
-}
 
-tr.term-row:hover {
-  background-color: var(--md-sys-color-surface);
-}
 
-.term-form mark {
-  color: var(--md-sys-color-on-surface);
-  font-weight: 700;
-  background-color: var(--md-sys-color-surface);
-}
 
-.term-all,
-.term-freq {
-  text-align: right;
-  font-weight: 300;
-  font-size: 0.85rem;
-}
 
-.term-rank {
-  text-align: left;
-  font-weight: 300;
-  font-size: 0.75rem;
-  padding-right: 0rem;
-}
+
+
+
+
+
 
 
 #alix-results {

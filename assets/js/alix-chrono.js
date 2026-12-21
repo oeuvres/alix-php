@@ -331,7 +331,10 @@
       if(corpus)svgNode(svg,'text',{x:left,y:24,'font-size':15,'font-weight':600},corpus);
       legend.forEach(item=>{
         svgNode(svg,'circle',{cx:item.x+5,cy:item.y-5,r:4.5,fill:paint(item.j)});
-        svgNode(svg,'text',{x:item.x+16,y:item.y,'font-size':15},item.label);
+        const label=svgNode(svg,'text',{x:item.x+16,y:item.y,'font-size':15,tabindex:0,role:'button',style:'cursor:pointer'},item.label);
+        const inspect=()=>window.AlixInspect?.inspect(window.AlixInspect.focus(series[item.j].terms));
+        label.addEventListener('click',inspect);
+        label.addEventListener('keydown',e=>{if(e.key==='Enter'||e.key===' '){e.preventDefault();inspect();}});
       });
       // Light, contiguous corpus bars remain behind the lexical series.
       const population=svgNode(svg,'g',{class:'corpus-population'});
@@ -448,6 +451,7 @@
       finally{camera.disabled=false;setTimeout(()=>{camera.textContent='📷';},900);}
     });
     draw(); publish();
+    if (series.length && window.AlixInspect) window.AlixInspect.inspect(window.AlixInspect.focus(series[0].terms));
   }
   function color(index) { return COLORS[index % COLORS.length]; }
   async function load(root,endpoint){

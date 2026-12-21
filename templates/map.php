@@ -4,12 +4,20 @@ if (!is_array($models) || !$models) {
     echo '<p>Aucun modèle vectoriel disponible pour ce corpus.</p>';
     return;
 }
+$styles[] = 'alix-suggestions.css';
+$scripts[] = 'alix-query.js';
+$scripts[] = 'alix-suggestions.js';
+$scripts[] = 'alix-inspect.js';
 $styles[] = 'alix-search.css';
 $styles[] = 'alix-map.css';
 $scripts[] = 'alix-map.js';
 $scripts[] = 'alix-form.js';
 $formAutosubmit = true;
 ?>
+<div class="alix-with-suggestions" data-neighbors="neighbors.json">
+  <aside id="alix-aside"><section id="alix-suggest" aria-live="polite">
+    <?php require __DIR__ . "/suggestions-table.php"; ?>
+  </section></aside>
 <div id="alix-compass">
   <div class="results-options">
     <label title="Nombre de mots affichés.">
@@ -72,4 +80,6 @@ $formAutosubmit = true;
     </div>
     <div id="map-info"></div>
   </div>
+</div>
+
 </div>
