@@ -19,9 +19,10 @@
  *       debounce. A following "change" cancels the pending timer and submits
  *       immediately. This is intended for sliders and similar live controls.
  *
- *   <input type="range" data-for="number-id" list="preset-list">
- *       The range becomes an equidistant selector for the numeric values in the
- *       datalist. The referenced number input owns the real value and URL name.
+ *   <input type="range" data-for="number-id">
+ *       A proxy for the referenced number input, which owns the value and URL
+ *       name. With an optional list="preset-list", slider positions instead
+ *       select the numeric values in the datalist at equidistant intervals.
  *
  *   <output for="id">
  *       Mirrors the value of the referenced control, live on "input".
@@ -37,6 +38,8 @@
 
   function autosubmit(event) {
     const control = event.target;
+    // A proxy already dispatches a change on its number input.
+    if (control?.matches?.('input[type="range"][data-for]')) return;
     const form = control && control.form;
     if (!(form instanceof HTMLFormElement) || !form.hasAttribute("data-autosubmit")) {
       return;
@@ -60,61 +63,56 @@
     range.style.setProperty("--range-progress", `${Math.max(0, Math.min(100, progress))}%`);
   }
 
-  function bindPresetRanges(root = document) {
+  function bindRanges(root = document) {
     const valuesByList = new WeakMap();
 
-    for (const range of root.querySelectorAll('input[type="range"][data-for][list]')) {
+    for (const range of root.querySelectorAll('input[type="range"][data-for]')) {
       const target = document.getElementById(range.dataset.for);
-      const list = document.getElementById(range.getAttribute("list"));
+      if (!(target instanceof HTMLInputElement) || target.type !== "number") continue;
 
-      if (
-        !(target instanceof HTMLInputElement) ||
-        target.type !== "number" ||
-        !(list instanceof HTMLDataListElement)
-      ) {
-        continue;
-      }
-
-      let values = valuesByList.get(list);
-      if (!values) {
-        values = [...list.options]
-          .map(option => Number(option.value))
-          .filter(Number.isFinite);
-
-        if (values.length === 0) {
-          continue;
+      const list = document.getElementById(range.getAttribute("list") || "");
+      let values = null;
+      if (list instanceof HTMLDataListElement) {
+        values = valuesByList.get(list);
+        if (!values) {
+          values = [...list.options]
+            .map(option => Number(option.value))
+            .filter(Number.isFinite);
+          valuesByList.set(list, values);
+          if (values.length) {
+            /* The visible range uses indices; datalist labels show real values. */
+            list.replaceChildren(...values.map((value, index) => {
+              const option = document.createElement("option");
+              option.value = String(index);
+              option.label = String(value);
+              return option;
+            }));
+          }
         }
-
-        valuesByList.set(list, values);
-
-        /* The visible range uses indices; datalist labels show real values. */
-        list.replaceChildren(
-          ...values.map((value, index) => {
-            const option = document.createElement("option");
-            option.value = String(index);
-            option.label = String(value);
-            return option;
-          })
-        );
+        if (!values.length) values = null;
       }
 
-      range.min = "0";
-      range.max = String(values.length - 1);
-      range.step = "1";
-
-      const nearestIndex = value => values.reduce(
-        (best, candidate, index) =>
-          Math.abs(candidate - value) < Math.abs(values[best] - value)
-            ? index
-            : best,
-        0
-      );
+      if (values) {
+        range.min = "0";
+        range.max = String(values.length - 1);
+        range.step = "1";
+      }
+      else {
+        for (const attr of ["min", "max", "step"]) {
+          if (!range.hasAttribute(attr) && target.hasAttribute(attr)) {
+            range.setAttribute(attr, target.getAttribute(attr));
+          }
+        }
+      }
 
       const syncRange = () => {
-        if (Number.isFinite(target.valueAsNumber)) {
-          range.value = String(nearestIndex(target.valueAsNumber));
-          updateRangeProgress(range);
-        }
+        if (!Number.isFinite(target.valueAsNumber)) return;
+        range.value = values ? String(values.reduce(
+          (best, candidate, index) =>
+            Math.abs(candidate - target.valueAsNumber) < Math.abs(values[best] - target.valueAsNumber)
+              ? index : best, 0
+        )) : target.value;
+        updateRangeProgress(range);
       };
 
       syncRange();
@@ -122,10 +120,8 @@
       target.addEventListener("change", syncRange);
 
       range.addEventListener("input", () => {
-        const value = values[range.valueAsNumber];
-        if (value === undefined) {
-          return;
-        }
+        const value = values ? values[range.valueAsNumber] : range.valueAsNumber;
+        if (!Number.isFinite(value)) return;
         target.value = String(value);
         target.dispatchEvent(new Event("input", { bubbles: true }));
       });
@@ -184,7 +180,7 @@
   function init() {
     /* Fill real controls first; preset range proxies then reflect URL values. */
     fillForms(new URLSearchParams(window.location.search));
-    bindPresetRanges();
+    bindRanges();
     document.querySelectorAll('input[type="range"]').forEach(updateRangeProgress);
     syncOutputs();
     initNavigation();

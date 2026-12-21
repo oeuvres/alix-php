@@ -12,7 +12,6 @@
   let timer;
   let focuses = [];
   let active = null;
-  let committed = q.value;
   const request = window.AlixSuggestions.requester(body, word => {
     query.insertTerm(q, word, !completing);
     q.form.requestSubmit();
@@ -21,12 +20,6 @@
   function select(entry) {
     active = entry;
     document.dispatchEvent(new CustomEvent('alix:inspect', {detail: entry}));
-  }
-
-  function describe(label, suffix) {
-    const strong = document.createElement('b');
-    strong.textContent = label;
-    caption.replaceChildren(strong, ' : ' + suffix);
   }
 
   function inspect(value, color, label) {
@@ -51,36 +44,27 @@
     }
     p.set('terms', '20');
     p.set('q', value);
-    describe(label, chronological ? 'évolutions similaires' : 'voisins du modèle');
+    window.AlixSuggestions.describe(caption, label, chronological ? 'évolutions similaires' : 'voisins du modèle');
     request.load(endpoint, p, {color});
   }
 
   function setFocuses(entries) {
-    committed = new URLSearchParams(location.search).get('q') || '';
     focuses = entries;
     const first = entries.find(item => item && item.value === active?.value) || entries.find(Boolean);
     if (first) inspect(first.value, first.color, first.label);
     else inspect('');
   }
 
-  function suggest() {
-    if (q.selectionStart !== q.selectionEnd) return;
+  function suggest(ctx) {
     request.cancel();
     clearTimeout(timer);
-    // A caret action in the submitted query is inspection, not completion.
-    const unchanged = query.normalizeQuery(q.value) === query.normalizeQuery(committed);
-    const pos = q.selectionStart ?? q.value.length;
-    const spans = query.focusSpans(q.value);
-    const index = spans.findIndex(span => pos >= span.start && pos <= span.end);
-    if (unchanged && index >= 0) {
-      const span = spans[index];
-      const entry = focuses[index];
+    if (ctx.unchanged && ctx.focusIndex >= 0) {
+      const entry = focuses[ctx.focusIndex];
       if (entry || !chronological) {
-        inspect(entry?.value || span.value, entry?.color, entry?.label || span.value);
+        inspect(entry?.value || ctx.focus.value, entry?.color, entry?.label || ctx.focus.value);
         return;
       }
     }
-    const ctx = query.cursorContext(q);
     if (ctx.currentTerm) body.replaceChildren();
     timer = setTimeout(() => {
       if (!ctx.currentTerm) {
@@ -91,22 +75,16 @@
       select(null);
       completing = true;
       // Other independent focuses are not a co-occurrence context.
-      const p = new URLSearchParams({infix: ctx.quoted ? ctx.currentTerm.replace(/[ \t]+/g, '_') : ctx.currentTerm});
-      describe(ctx.currentTerm, 'suggestions');
+      const p = new URLSearchParams({infix: ctx.infix});
+      window.AlixSuggestions.describe(caption, ctx.currentTerm, 'suggestions');
       request.load('suggest.json', p, {showPivots: false});
     }, 200);
   }
 
   window.AlixInspect = {inspect, focus: query.focus, setFocuses, active: () => active};
-  q.addEventListener('input', suggest);
-  q.addEventListener('focus', suggest);
-  q.addEventListener('click', suggest);
-  q.addEventListener('keyup', e => {
-    if (['ArrowLeft','ArrowRight','Home','End'].includes(e.key)) suggest();
-  });
+  query.watchCaret(q, suggest);
   document.addEventListener('urlchange', () => {
     request.cancel(); clearTimeout(timer);
-    committed = new URLSearchParams(location.search).get('q') || '';
     focuses = [];
     select(null);
     body.replaceChildren();

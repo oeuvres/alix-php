@@ -87,6 +87,7 @@
     );
     return {
       currentTerm,
+      infix: context.quoted ? currentTerm.replace(/[ \t]+/g, "_") : currentTerm,
       qWithoutCurrentTerm,
       quoted: context.quoted,
     };
@@ -109,6 +110,38 @@
       else if (!quoted && c === ')') depth = Math.max(0, depth - 1);
     }
     return spans;
+  }
+
+  // The URL is the committed query. A caret move within it is inspection,
+  // not a request for spelling suggestions.
+  function caretIntent(q) {
+    if (q.selectionStart !== q.selectionEnd) return null;
+    const committed = new URLSearchParams(location.search).get("q") || "";
+    const unchanged = normalizeQuery(q.value) === normalizeQuery(committed);
+    const context = cursorContext(q);
+    const pos = q.selectionStart ?? q.value.length;
+    const spans = focusSpans(q.value);
+    const focusIndex = spans.findIndex(span => pos >= span.start && pos <= span.end);
+    return {
+      ...context,
+      unchanged,
+      completion: !unchanged && !!context.currentTerm,
+      focusIndex,
+      focus: spans[focusIndex],
+    };
+  }
+
+  function watchCaret(q, onIntent) {
+    const update = () => {
+      const intent = caretIntent(q);
+      if (intent) onIntent(intent);
+    };
+    for (const event of ["input", "focus", "click"]) {
+      q.addEventListener(event, update);
+    }
+    q.addEventListener("keyup", event => {
+      if (["ArrowLeft", "ArrowRight", "Home", "End"].includes(event.key)) update();
+    });
   }
 
   function literal(form) {
@@ -149,5 +182,5 @@
     q.focus();
 
   }
-  window.AlixQuery = {normalizeQuery, queryUnitAt, isWordBoundary, cursorContext, focusSpans, focus, insertTerm};
+  window.AlixQuery = {normalizeQuery, queryUnitAt, isWordBoundary, cursorContext, focusSpans, caretIntent, watchCaret, focus, insertTerm};
 })();

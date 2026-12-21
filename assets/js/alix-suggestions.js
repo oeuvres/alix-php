@@ -105,6 +105,16 @@
     terms.forEach(item => frag.appendChild(termRow(item, poles, max, false, onSelect)));
     termsTbody.replaceChildren(frag);
   }
+  function describe(caption, label, suffix) {
+    if (!label) {
+      caption.textContent = suffix;
+      return;
+    }
+    const strong = document.createElement("b");
+    strong.textContent = label;
+    caption.replaceChildren(strong, " : " + suffix);
+  }
+
   function requester(body, onSelect) {
     let controller;
     return {
@@ -134,5 +144,5 @@
       }
     };
   }
-  window.AlixSuggestions = {renderTerms, requester};
+  window.AlixSuggestions = {describe, renderTerms, requester};
 })();

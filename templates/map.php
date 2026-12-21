@@ -77,10 +77,10 @@ $formAutosubmit = true;
     </label>
     <label class="sort" title="(SimpleRidf) 0 = fréquents, 0.5 = pertinents, 1 = exclusifs">
       <div>Spécificité : <input type="number" form="alix-form" id="specif" name="specif" step="0.1" min="0" max="1" value="0.5" size="3"></div>
-      <input type="range" list="specif-values" data-for="specif" step="0.1" min="0" max="1" value="0.5" >
+      <input type="range" data-for="specif" step="0.1" min="0" max="1" value="0.5" >
     </label>
     <label class="sort" title="Clusters de co-occurrence">
-      <div>Regroupements : <input type="number" form="alix-form" id="clusters" name="clusters" min="0" max="5" value="3" size="3" data-autosubmit="input"></div>
+      <div>Regroupements : <input type="number" form="alix-form" id="clusters" name="clusters" min="1" max="5" value="3" size="3" data-autosubmit="input"></div>
       <input type="range" data-for="clusters" min="0" max="5" value="3"/>
     </label>
 

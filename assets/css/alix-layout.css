@@ -427,8 +427,6 @@ meter::-moz-meter-bar { background: var(--track-fill); border-radius: .2rem; }
   padding: .15em 2rem .15em .65rem;
   font-family: var(--md-ref-typeface-plain);
   font-size: 1.5rem;
-  border-start-end-radius: 0;
-  border-end-end-radius: 0;
 }
 
 .searchfield button.reset {
@@ -444,14 +442,13 @@ meter::-moz-meter-bar { background: var(--track-fill); border-radius: .2rem; }
 }
 
 .searchfield button.reset:hover { color: var(--md-sys-color-primary); }
-/* Highlight the complete search control, not the input's inner rectangle. */
-.app-query:has(#alix-q:focus) {
-  outline: 2px solid var(--md-sys-color-outline);
-  outline-offset: 0;
-  box-shadow: 0 0 0 5px color-mix(in srgb, var(--md-sys-color-outline) 20%, transparent);
+/* Keep the tab's coloured border intact. The opaque input itself receives
+   the inset shadow, rather than its parent behind it. */
+#alix-q:focus {
+  outline: none;
+  box-shadow: inset 0 0px 4px var(--md-sys-color-outline);
 }
-#alix-q:focus { outline: none; }
 @media (forced-colors: active) {
-  .app-query:has(#alix-q:focus) { outline-color: Highlight; }
+  #alix-q:focus-visible { outline: 2px solid Highlight; outline-offset: -2px; }
 }
 /* #endregion */

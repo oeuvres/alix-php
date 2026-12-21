@@ -57,7 +57,7 @@
   let chronoCtrl = null;
   let chronoTimer = 0;
   let resultsCtrl = null;
-  const {normalizeQuery, queryUnitAt, isWordBoundary} = window.AlixQuery;
+  const {normalizeQuery, watchCaret} = window.AlixQuery;
   let completing = false;
   const termRequest = window.AlixSuggestions.requester(termsTbody, word => {
     window.AlixQuery.insertTerm(q, word, !completing);
@@ -256,13 +256,9 @@
 
     if (suggest && ctx.currentTerm) {
       const query = ctx.qWithoutCurrentTerm;
-      const infix = ctx.quoted
-        ? ctx.currentTerm.replace(/[ \t]+/g, "_")
-        : ctx.currentTerm;
-
       renderTermsCaption(ctx.currentTerm, query);
       endpoint = "suggest.json";
-      p.set("infix", infix);
+      p.set("infix", ctx.infix);
       if (query) p.set("q", query);
     }
     else {
@@ -473,44 +469,12 @@
   }
 
   /**
-   * Wires the query input. Suggest vs terms is decided by caret position
-   * inside fetchTerms. Enter finalizes an unquoted word with a trailing
-   * space before the form's default submit reads the value.
+   * Passages uses the same caret classification as the other tools.
+   * For a committed query, the context is the whole span query, not one
+   * independent focus.
    */
   function initQ() {
-    q.addEventListener("input", () => {
-      scheduleTermsFetch(true);
-    });
-
-    q.addEventListener("focus", () => scheduleTermsFetch(true));
-    q.addEventListener("click", () => scheduleTermsFetch(true));
-
-    q.addEventListener("keydown", ev => {
-      if (ev.key !== "Enter") return;
-
-      const value = q.value;
-      const pos = q.selectionStart ?? value.length;
-      const context = queryUnitAt(value, pos);
-
-      if (context.quoted) return;
-
-      const start = context.contentStart;
-      const end = context.contentEnd;
-      if (end === start) return;
-      if (isWordBoundary(value[end] ?? "")) return;
-
-      q.value = value.slice(0, end) + " " + value.slice(end);
-      const newPos = end + 1;
-      q.setSelectionRange(newPos, newPos);
-    });
-
-    q.addEventListener("keyup", ev => {
-      if (
-        ["ArrowLeft", "ArrowRight", "Home", "End"].includes(ev.key)
-      ) {
-        scheduleTermsFetch(true);
-      }
-    });
+    watchCaret(q, intent => scheduleTermsFetch(intent.completion));
   }
 
   /**
@@ -894,36 +858,16 @@
    * @param {string} query
    */
   function renderTermsCaption(infix, query) {
+    const {describe} = window.AlixSuggestions;
     if (infix !== null) {
-      const strong = document.createElement("b");
-      strong.textContent = infix;
-      termsCaption.replaceChildren(
-        "Suggestions pour ",
-        strong
-      );
-
-      if (query) {
-        const emphasis = document.createElement("i");
-        emphasis.textContent = query;
-        termsCaption.append(
-          " dans le contexte de : ",
-          emphasis
-        );
-      }
-      return;
+      describe(termsCaption, infix, query ? "suggestions dans le contexte de " + query : "suggestions");
     }
-
-    if (!query) {
-      termsCaption.textContent = "Mots spécifiques du corpus";
-      return;
+    else if (query) {
+      describe(termsCaption, query, "mots dans le contexte");
     }
-
-    const emphasis = document.createElement("i");
-    emphasis.textContent = query;
-    termsCaption.replaceChildren(
-      "Mots dans le contexte de : ",
-      emphasis
-    );
+    else {
+      describe(termsCaption, "", "Mots spécifiques du corpus");
+    }
   }
 
   /**
