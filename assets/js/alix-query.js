@@ -10,10 +10,17 @@
 
   function queryUnitAt(value, pos) {
     let openQuote = -1;
+    let lastQuote = -1;
 
     for (let i = 0; i < pos; i++) {
       if (value[i] !== '"') continue;
-      openQuote = openQuote < 0 ? i : -1;
+      if (openQuote < 0) openQuote = i;
+      else { lastQuote = openQuote; openQuote = -1; }
+    }
+
+    if (openQuote < 0 && lastQuote >= 0 && value[pos - 1] === '"') {
+      return {contentStart: lastQuote + 1, contentEnd: pos - 1,
+        replaceStart: lastQuote, replaceEnd: pos, quoted: true};
     }
 
     if (openQuote >= 0) {
@@ -85,6 +92,35 @@
     };
   }
 
+  // Chronology/Map interpret each top-level lexical unit as a focus.
+  function focusSpans(value) {
+    const spans = [];
+    let start = -1, depth = 0, quoted = false;
+    for (let i = 0; i <= value.length; i++) {
+      const c = value[i];
+      if (i === value.length || (!quoted && depth === 0 && /[\s,;]/.test(c))) {
+        if (start >= 0) spans.push({start, end: i, value: value.slice(start, i)});
+        start = -1;
+        continue;
+      }
+      if (start < 0) start = i;
+      if (c === '"') quoted = !quoted;
+      else if (!quoted && c === '(') depth++;
+      else if (!quoted && c === ')') depth = Math.max(0, depth - 1);
+    }
+    return spans;
+  }
+
+  function literal(form) {
+    return /\s/.test(form) ? '"' + form + '"' : form;
+  }
+
+  // Space means co-occurrence in the document viewer, parentheses mean union.
+  function focus(forms) {
+    const terms = [...new Set(forms)].filter(Boolean).map(literal);
+    return terms.length > 1 ? '(' + terms.join(' ') + ')' : terms[0] || '';
+  }
+
   function insertTerm(q, word, append = false) {
     const value = q.value;
     const pos = q.selectionStart ?? value.length;
@@ -113,5 +149,5 @@
     q.focus();
 
   }
-  window.AlixQuery = {normalizeQuery, queryUnitAt, isWordBoundary, cursorContext, insertTerm};
+  window.AlixQuery = {normalizeQuery, queryUnitAt, isWordBoundary, cursorContext, focusSpans, focus, insertTerm};
 })();

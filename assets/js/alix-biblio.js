@@ -86,10 +86,12 @@
     return state.measure === 'relative' ? (row.tokens > 0 ? 1e6*count/row.tokens : null) : count;
   }
 
-  function reference(cell, row) {
+  function reference(cell, row, query) {
     const link = element(cell, 'a', 'biblio-reference');
     if (typeof window.ALIX_DOCUMENT_URL === 'function' && row.id) {
-      link.href = window.ALIX_DOCUMENT_URL(row.id);
+      const url = new URL(window.ALIX_DOCUMENT_URL(row.id), document.baseURI);
+      if (query) url.searchParams.set('q', query);
+      link.href = url.href;
     }
     if (row.booktitle) {
       const book = element(link, 'em', 'biblio-book');
@@ -131,6 +133,7 @@
     if (!data.rows.length) { element(wrap,'p','biblio-empty',msg.empty); return; }
 
     const series = data.series;
+    const query = window.AlixQuery.focus(series.flatMap(s => s.terms || []));
     const rows = [...data.rows];
     if (sort) {
       const key = row => sort.index === -1 ? (row.year ?? Infinity) : (value(row,sort.index) ?? -Infinity);
@@ -169,7 +172,7 @@
       if (row.bookid) tr.dataset.bookid=row.bookid;
       element(tr,'td','biblio-date',row.year === null ? '—' : String(row.year));
       if (hasByline) typography(element(tr,'td','biblio-author'),row.byline);
-      reference(element(tr,'td','biblio-title'),row);
+      reference(element(tr,'td','biblio-title'),row,query);
       series.forEach((_,i)=>{
         const v=value(row,i);
         const td=element(tr,'td','biblio-num',v===null||v===0?'—':fmt.format(v));

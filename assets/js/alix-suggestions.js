@@ -80,11 +80,14 @@
     return tr;
   }
 
-  function renderTerms(json, termsTbody, onSelect) {
+  function renderTerms(json, termsTbody, onSelect, {color, showPivots = true} = {}) {
     const data = json?.data;
     const poles = Array.isArray(data?.poles) ? data.poles : [];
-    const pivots = Array.isArray(data?.pivots) ? data.pivots : [];
+    const pivots = showPivots && Array.isArray(data?.pivots) ? data.pivots : [];
     const terms = Array.isArray(data?.terms) ? data.terms : [];
+
+    if (color) termsTbody.style.setProperty("--term-color", color);
+    else termsTbody.style.removeProperty("--term-color");
 
     if (pivots.length === 0 && terms.length === 0) {
       termsTbody.replaceChildren();
@@ -106,7 +109,7 @@
     let controller;
     return {
       cancel() { controller?.abort(); body.removeAttribute("aria-busy"); },
-      async load(endpoint, params) {
+      async load(endpoint, params, options) {
         controller?.abort();
         const request = controller = new AbortController();
         body.replaceChildren();
@@ -117,7 +120,7 @@
           const response = await fetch(url, {signal: request.signal});
           if (!response.ok) throw new Error(`HTTP ${response.status}`);
           const json = await response.json();
-          if (!request.signal.aborted) renderTerms(json, body, onSelect);
+          if (!request.signal.aborted) renderTerms(json, body, onSelect, options);
         } catch (error) {
           if (!request.signal.aborted) {
             body.replaceChildren();

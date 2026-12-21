@@ -79,7 +79,12 @@
   background: color-mix(in srgb, var(--focus-color) var(--focus-strength), var(--md-sys-color-surface));
 }
 .biblio-reference { color: inherit; text-decoration: none; }
-.biblio-reference:hover { text-decoration: underline; }
+.biblio-title:has(.biblio-reference:hover),
+.biblio-title:has(.biblio-reference:focus-visible) {
+  background: color-mix(in srgb, var(--md-sys-color-primary) 10%, var(--md-sys-color-surface));
+}
+.biblio-reference:hover { color: var(--md-sys-color-primary); text-decoration: none; }
+
 .biblio-reference em em, .biblio-reference em i { font-style: normal; }
 .biblio-table .biblio-sort {
   background: transparent;
@@ -102,4 +107,13 @@
 #biblio[aria-busy="true"] .biblio-pager {
   opacity: .5;
   pointer-events: none;
+}
+
+/* Mouse selection and keyboard focus are independent. */
+.chrono-focus { cursor: pointer; outline: none; }
+.chrono-focus:hover .chrono-focus-bg { fill-opacity: .09; }
+.chrono-focus[aria-pressed="true"] .chrono-focus-bg { fill-opacity: .17; }
+.chrono-focus:focus-visible .chrono-focus-bg { stroke-opacity: 1; stroke-width: 1.5; }
+@media (forced-colors: active) {
+  .chrono-focus:focus-visible .chrono-focus-bg { stroke: Highlight; }
 }

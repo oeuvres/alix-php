@@ -444,5 +444,14 @@ meter::-moz-meter-bar { background: var(--track-fill); border-radius: .2rem; }
 }
 
 .searchfield button.reset:hover { color: var(--md-sys-color-primary); }
-#alix-q:focus-visible { outline-offset: -2px; }
+/* Highlight the complete search control, not the input's inner rectangle. */
+.app-query:has(#alix-q:focus) {
+  outline: 2px solid var(--md-sys-color-outline);
+  outline-offset: 0;
+  box-shadow: 0 0 0 5px color-mix(in srgb, var(--md-sys-color-outline) 20%, transparent);
+}
+#alix-q:focus { outline: none; }
+@media (forced-colors: active) {
+  .app-query:has(#alix-q:focus) { outline-color: Highlight; }
+}
 /* #endregion */

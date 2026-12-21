@@ -1774,8 +1774,19 @@ svg.alix-map-svg .node {
       state.meta = normalized.meta;
       state.data = normalized.data;
       if (window.AlixInspect) {
-        const pivot = normalized.data.nodes?.find(node => node.type === "pivot");
-        window.AlixInspect.inspect(pivot ? window.AlixInspect.focus([pivot.form]) : "");
+        const data = normalized.data;
+        const pivots = data.nodes.filter(node => node.type === "pivot");
+        const spans = window.AlixQuery.focusSpans(state.query);
+        const entries = spans.map((span, i) => {
+          const members = spans.length === 1 ? pivots : pivots.filter(node => node.mask & (1 << i));
+          // neighbors.json accepts comma-separated model forms, not a span query.
+          const value = members.length ? members.map(node => node.form).join(",") : span.value;
+          const rgb = hasFocusColours(data) && state.colourEnabled && !data.clusterMode
+            ? focusPalette(data.focuses.length)[i] : null;
+          const colour = rgb ? `rgb(${rgb.join(",")})` : undefined;
+          return {value, color: colour, label: span.value};
+        });
+        window.AlixInspect.setFocuses(entries);
       }
       state.zoom = 1;
       state.panX = 0;
@@ -3043,7 +3054,11 @@ svg.alix-map-svg .node {
       }
       toggleSelected(anchors.get(id), id);
       const node = points.find(point => point.id === id);
-      if (node && window.AlixInspect) window.AlixInspect.inspect(window.AlixInspect.focus([node.form]));
+      if (node && window.AlixInspect) {
+        const colour = state.colourEnabled && !state.data.clusterMode && hasFocusColours(state.data)
+          ? fills.get(node.id) : undefined;
+        window.AlixInspect.inspect(node.form, colour);
+      }
     });
     svg.addEventListener("pointerover", event => setHot(idAt(event)));
     svg.addEventListener("pointerout", event => {

@@ -314,7 +314,7 @@
       series.forEach((s,j)=>{
         const width=ctx.measureText(s.label).width+26;
         if(lx+width>W-right&&lx!==left){lx=left;ly+=22;}
-        legend.push({x:lx,y:ly,label:s.label,j});lx+=width+12;
+        legend.push({x:lx,y:ly,label:s.label,j,width});lx+=width+12;
       });
       const top=ly+18,H=top+plotH+35,bottom=top+plotH;
       const y=v=>top+(high-v)*plotH/(high-low);
@@ -322,7 +322,7 @@
       const popMax = popBounds.high;
       const yp=v=>bottom-v*plotH/popMax;
       svg=svgNode(figure,'svg',{width:W,height:H,viewBox:`0 0 ${W} ${H}`,lang:locale,
-        role:'img','font-family':'Arial, Helvetica, sans-serif','font-size':12,fill:'#242424'});
+        role:window.AlixInspect?'group':'img','font-family':'Arial, Helvetica, sans-serif','font-size':12,fill:'#242424'});
       svg.style.cssText='display:block;width:100%;height:auto';
       svgNode(svg,'title',{},figureTitle);
       const metadata = {meta,data,source:pageUrl(),visualization:{measure:kind,window:windowSize,trend:'gaussian',peakMethod:'relative excess over local median',threshold:limit,relativePopulation:'exact annual token population',missingTrend:'locally bracketed missing years only'}};
@@ -330,11 +330,20 @@
       svgNode(svg,'rect',{width:W,height:H,fill:'#fff'});
       if(corpus)svgNode(svg,'text',{x:left,y:24,'font-size':15,'font-weight':600},corpus);
       legend.forEach(item=>{
-        svgNode(svg,'circle',{cx:item.x+5,cy:item.y-5,r:4.5,fill:paint(item.j)});
-        const label=svgNode(svg,'text',{x:item.x+16,y:item.y,'font-size':15,tabindex:0,role:'button',style:'cursor:pointer'},item.label);
-        const inspect=()=>window.AlixInspect?.inspect(window.AlixInspect.focus(series[item.j].terms));
-        label.addEventListener('click',inspect);
-        label.addEventListener('keydown',e=>{if(e.key==='Enter'||e.key===' '){e.preventDefault();inspect();}});
+        const focus=series[item.j], value=window.AlixInspect?.focus(focus.terms);
+        const interactive=!!window.AlixInspect;
+        const entry=svgNode(svg,'g',interactive?{class:'chrono-focus',tabindex:0,role:'button','aria-label':item.label,
+          'aria-pressed':String(window.AlixInspect.active()?.value===value)}:{});
+        if(interactive){
+          svgNode(entry,'rect',{class:'chrono-focus-bg',x:item.x-3,y:item.y-17,
+            width:item.width,height:23,rx:4,fill:paint(item.j),'fill-opacity':0,stroke:paint(item.j),'stroke-opacity':0});
+          const inspect=()=>window.AlixInspect.inspect(value,paint(item.j),focus.label);
+          entry.addEventListener('click',inspect);
+          entry.addEventListener('keydown',e=>{if(e.key==='Enter'||e.key===' '){e.preventDefault();inspect();}});
+          entry.dataset.query=value;
+        }
+        svgNode(entry,'circle',{cx:item.x+5,cy:item.y-5,r:4.5,fill:paint(item.j)});
+        svgNode(entry,'text',{x:item.x+16,y:item.y,'font-size':15},item.label);
       });
       // Light, contiguous corpus bars remain behind the lexical series.
       const population=svgNode(svg,'g',{class:'corpus-population'});
@@ -450,8 +459,15 @@
       }catch(error){console.error(error);status.textContent=error.message||msg.exportError;showSettings(true);camera.textContent='!';}
       finally{camera.disabled=false;setTimeout(()=>{camera.textContent='📷';},900);}
     });
+    document.addEventListener('alix:inspect',event=>{
+      for(const entry of svg?.querySelectorAll('.chrono-focus') || []){
+        entry.setAttribute('aria-pressed',String(entry.dataset.query===event.detail?.value));
+      }
+    },{signal:lifetime.signal});
     draw(); publish();
-    if (series.length && window.AlixInspect) window.AlixInspect.inspect(window.AlixInspect.focus(series[0].terms));
+    if (window.AlixInspect) window.AlixInspect.setFocuses(data.series.map((s,i)=>s.terms.length?{
+      value:window.AlixInspect.focus(s.terms), label:s.label, color:color(i)
+    }:null));
   }
   function color(index) { return COLORS[index % COLORS.length]; }
   async function load(root,endpoint){
