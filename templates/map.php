@@ -21,9 +21,22 @@ $formAutosubmit = true;
 <div id="alix-compass">
   <div class="results-options">
     <label title="Nombre de mots affichés.">
-      <div>Nœuds <output for="terms" id="terms-out">30</output> mots</div>
-      <input type="range" id="terms" name="terms" min="1" max="200" value="30" step="1"
-        form="alix-form" data-autosubmit="input">
+      <div>Mots : <output for="terms" id="terms-out">30</output></div>
+      <input type="number" id="terms" name="terms" min="1" max="100" value="30" 
+        form="alix-form" data-autosubmit="input" hidden>
+      <input type="range" id="terms-range" data-for="terms" list="terms-list"
+        form="alix-form" aria-label="Nombre de mots">
+      <datalist id="terms-list">
+        <option value="1">
+        <option value="5">
+        <option value="10">
+        <option value="20">
+        <option value="30">
+        <option value="40">
+        <option value="50">
+        <option value="75">
+        <option value="100">
+      </datalist>
     </label>
 
     <label title="Nombre de mots maximum autour et entre les pivots trouvés.">
@@ -67,7 +80,7 @@ $formAutosubmit = true;
       <input type="range" list="specif-values" data-for="specif" step="0.1" min="0" max="1" value="0.5" >
     </label>
     <label class="sort" title="Clusters de co-occurrence">
-      <div>Regroupements : <input type="number" form="alix-form" id="clusters" name="clusters" min="0" max="5" value="3" size="3"></div>
+      <div>Regroupements : <input type="number" form="alix-form" id="clusters" name="clusters" min="0" max="5" value="3" size="3" data-autosubmit="input"></div>
       <input type="range" data-for="clusters" min="0" max="5" value="3"/>
     </label>
 
