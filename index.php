@@ -5,11 +5,11 @@ declare(strict_types=1);
 use FastRoute\Dispatcher;
 use FastRoute\RouteCollector;
 use Oeuvres\Alix\Alix;
+use Oeuvres\Alix\Request;
 use function FastRoute\simpleDispatcher;
 use function Oeuvres\Alix\docPrefixes;
 use function Oeuvres\Alix\matchesDocPrefix;
 use function Oeuvres\Alix\render;
-use function Oeuvres\Alix\requestPath;
 use function Oeuvres\Alix\templateAvailable;
 
 // PHP's development server must serve static assets itself.
@@ -24,6 +24,8 @@ if (PHP_SAPI === 'cli-server') {
 
 require __DIR__ . '/vendor/autoload.php';
 require __DIR__ . '/src/functions.php';
+
+$request = Request::fromGlobals();
 
 $config = require __DIR__ . '/config.php';
 $mode = $config['mode'];
@@ -52,13 +54,13 @@ $router = simpleDispatcher(static function (RouteCollector $routes) use ($mode):
     $routes->get($prefix . '/{doc}', 'segment');
 });
 
-$uri = requestPath();
+$uri = $request->path();
 if ($uri === null) {
     http_response_code(404);
     render('error', ['title' => 'Not found', 'message' => 'Page unavailable.']);
     return;
 }
-$route = $router->dispatch($_SERVER['REQUEST_METHOD'] ?? 'GET', rawurldecode($uri));
+$route = $router->dispatch($request->method(), rawurldecode($uri));
 if ($route[0] !== Dispatcher::FOUND) {
     http_response_code($route[0] === Dispatcher::METHOD_NOT_ALLOWED ? 405 : 404);
     if ($route[0] === Dispatcher::METHOD_NOT_ALLOWED) {

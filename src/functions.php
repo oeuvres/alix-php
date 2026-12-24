@@ -15,23 +15,6 @@ function appPath(): string
     return substr($script, 0, -strlen($suffix));
 }
 
-/** Request path relative to the application, without the query string. */
-function requestPath(): ?string
-{
-    $path = parse_url($_SERVER['REQUEST_URI'] ?? '/', PHP_URL_PATH);
-    if (!is_string($path) || $path === '' || $path[0] !== '/') {
-        return null;
-    }
-    $prefix = appPath();
-    if ($path === $prefix || $path === $prefix . '/index.php') {
-        return '/';
-    }
-    if ($prefix !== '' && strpos($path, $prefix . '/') !== 0) {
-        return null;
-    }
-    return substr($path, strlen($prefix));
-}
-
 function pageUrl(string $mode, string $base, string $suffix = ''): string
 {
     $prefix = $mode === 'multi' ? '/' . rawurlencode($base) : '';
