@@ -27,7 +27,7 @@ $tools = [];
 foreach (glob($pages . '*.php') ?: [] as $file) {
     $name = basename($file, '.php');
     if (preg_match('/^[a-z][a-z0-9-]*$/D', $name)
-        && !in_array($name, ['base', 'bases', 'doc', 'error', 'shortdoc', 'suggestions-table'], true)
+        && !in_array($name, ['base', 'bases', 'doc', 'error', 'shortdoc'], true)
         && is_file($file) && is_readable($file) && !is_link($file)) {
         $tools[$name] = $file;
     }

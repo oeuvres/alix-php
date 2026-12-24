@@ -42,7 +42,7 @@ $scripts[] = 'alix-snipcite.js';
             </datalist>
           </label>
         </div>
-        <?php require __DIR__ . '/suggestions-table.php'; ?>
+        <?php require __DIR__ . '/../src/suggestions-table.php'; ?>
       </section>
 
     </aside>

@@ -16,7 +16,7 @@ $formAutosubmit = true;
 ?>
 <div class="alix-with-suggestions" data-neighbors="neighbors.json">
   <aside id="alix-aside"><section id="alix-suggest" aria-live="polite">
-    <?php require __DIR__ . "/suggestions-table.php"; ?>
+    <?php require __DIR__ . "/../src/suggestions-table.php"; ?>
   </section></aside>
 <div id="alix-compass">
   <div class="results-options">

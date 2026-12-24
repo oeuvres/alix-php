@@ -11,20 +11,17 @@ $url = $apiBase . rawurlencode($doc) . '.html';
 if ($params) $url .= '?' . Request::buildQuery($params);
 try {
     $document = Alix::get($url);
-    if ($document['status'] !== 200) {
-        http_response_code($document['status'] === 404 ? 404 : 502);
-        $message = $document['status'] === 404 ? 'Document not found.' : 'Alix servlet error.';
-    }
 } catch (RuntimeException $exception) {
     error_log($exception->getMessage());
-    http_response_code(502);
-    $message = 'Alix servlet is unreachable.';
     $document = null;
 }
-if ($document === null || $document['status'] !== 200) {
+$status = $document['status'] ?? 502;
+if ($status !== 200) {
+    http_response_code($status === 404 ? 404 : 502);
     $page = 'error';
-    $title = 'Unavailable';
-    unset($baseKey, $base);
+    $title = $status === 404 ? 'Not found' : 'Unavailable';
+    $message = $document === null ? 'Alix servlet is unreachable.'
+        : ($status === 404 ? 'Document not found.' : 'Alix servlet error.');
     require __DIR__ . '/error.php';
     return;
 }

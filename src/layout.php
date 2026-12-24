@@ -1,8 +1,8 @@
 <?php
 $assets = $homeUrl . 'assets/';
-$themeCss = ($baseKey ?? 'alix') . '-theme.css';
+$corpus = $page !== 'error' && isset($baseKey, $base);
+$themeCss = ($corpus ? $baseKey : 'alix') . '-theme.css';
 if (!file_exists(dirname(__DIR__) . '/assets/css/' . $themeCss)) $themeCss = 'alix-theme.css';
-$corpus = isset($baseKey, $base);
 $multi = $mode === 'multi';
 $formAction = $formAction ?? ($corpus ? rtrim($corpusUrl, '/') . '/' . ($activePage ?? 'q') : '');
 $formAutosubmit = $formAutosubmit ?? false;
@@ -48,7 +48,7 @@ $json = static fn ($value): string => json_encode($value, JSON_HEX_TAG | JSON_HE
       <select id="app-corpus" aria-label="Corpus" title="Corpus" data-alix-corpus>
         <option value="<?= $e($homeUrl) ?>"<?= !$corpus ? ' selected' : '' ?>>Alix — Accueil</option>
         <?php foreach ($bases as $key => $info): ?>
-        <option value="<?= $e($homeUrl . rawurlencode($key) . ($activePage === null ? '' : '/' . $activePage)) ?>"<?= ($baseKey ?? null) === $key ? ' selected' : '' ?>><?= $e((string) ($info['label'] ?? $key)) ?></option>
+        <option value="<?= $e($homeUrl . rawurlencode($key) . ($activePage === null ? '' : '/' . $activePage)) ?>"<?= $corpus && $baseKey === $key ? ' selected' : '' ?>><?= $e((string) ($info['label'] ?? $key)) ?></option>
         <?php endforeach; ?>
       </select>
       <?php elseif ($corpus): ?>
