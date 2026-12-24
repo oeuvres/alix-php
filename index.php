@@ -39,7 +39,7 @@ try {
 } catch (RuntimeException $exception) {
     error_log($exception->getMessage());
     http_response_code(502);
-    render('error', ['title' => 'Unavailable', 'message' => 'Alix metadata is unavailable.']);
+    render($request, 'error', ['title' => 'Unavailable', 'message' => 'Alix metadata is unavailable.']);
     return;
 }
 
@@ -57,7 +57,7 @@ $router = simpleDispatcher(static function (RouteCollector $routes) use ($mode):
 $uri = $request->path();
 if ($uri === null) {
     http_response_code(404);
-    render('error', ['title' => 'Not found', 'message' => 'Page unavailable.']);
+    render($request, 'error', ['title' => 'Not found', 'message' => 'Page unavailable.']);
     return;
 }
 $route = $router->dispatch($request->method(), rawurldecode($uri));
@@ -66,7 +66,7 @@ if ($route[0] !== Dispatcher::FOUND) {
     if ($route[0] === Dispatcher::METHOD_NOT_ALLOWED) {
         header('Allow: ' . implode(', ', $route[1]));
     }
-    render('error', ['title' => 'Not found', 'message' => 'Page unavailable.']);
+    render($request, 'error', ['title' => 'Not found', 'message' => 'Page unavailable.']);
     return;
 }
 
@@ -75,13 +75,13 @@ $vars = $route[2];
 $baseKey = $vars['base'] ?? $config['default'];
 
 if ($page === 'bases') {
-    render('bases', ['title' => 'Corpora', 'mode' => $mode, 'bases' => $bases, 'toolbar' => $toolbar]);
+    render($request, 'bases', ['title' => 'Corpora', 'mode' => $mode, 'bases' => $bases, 'toolbar' => $toolbar]);
     return;
 }
 
 if (!isset($bases[$baseKey])) {
     http_response_code(404);
-    render('error', ['title' => 'Not found', 'message' => 'Unknown corpus.']);
+    render($request, 'error', ['title' => 'Not found', 'message' => 'Unknown corpus.']);
     return;
 }
 
@@ -104,26 +104,27 @@ if ($page === 'segment' && templateAvailable($vars['doc'])) {
     $name = $vars['doc'];
     $data['page'] = $name;
     $data['activePage'] = $name;
-    render($name, $data);
+    render($request, $name, $data);
     return;
 }
 
 if ($page === 'base') {
-    render($page, $data);
+    render($request, $page, $data);
     return;
 }
 
 if ($page === 'segment' && !matchesDocPrefix($vars['doc'], $base)) {
     http_response_code(404);
-    render('error', ['title' => 'Not found', 'message' => 'Unknown document.']);
+    render($request, 'error', ['title' => 'Not found', 'message' => 'Unknown document.']);
     return;
 }
 
 // Only forward parameters used by the document/highlighting endpoint.
 $params = [];
 foreach (['q', 'from', 'docs', 'rows', 'sort', 'slop', 'ctx', 'start', 'end'] as $name) {
-    if (isset($_GET[$name]) && is_string($_GET[$name])) {
-        $params[$name] = $_GET[$name];
+    $value = $request->string($name);
+    if ($value !== null) {
+        $params[$name] = $value;
     }
 }
 
@@ -131,15 +132,15 @@ try {
     $response = $alix->html($baseKey, $vars['doc'], $params);
     if ($response['status'] !== 200) {
         http_response_code($response['status'] === 404 ? 404 : 502);
-        render('error', [
+        render($request, 'error', [
             'title' => 'Unavailable',
             'message' => $response['status'] === 404 ? 'Document not found.' : 'Alix servlet error.',
         ]);
         return;
     }
-    render('doc', $data + ['doc' => $vars['doc'], 'fragment' => $response['body']]);
+    render($request, 'doc', $data + ['doc' => $vars['doc'], 'fragment' => $response['body']]);
 } catch (RuntimeException $exception) {
     error_log($exception->getMessage());
     http_response_code(502);
-    render('error', ['title' => 'Unavailable', 'message' => 'Alix servlet is unreachable.']);
+    render($request, 'error', ['title' => 'Unavailable', 'message' => 'Alix servlet is unreachable.']);
 }

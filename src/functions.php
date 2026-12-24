@@ -4,21 +4,10 @@ declare(strict_types=1);
 
 namespace Oeuvres\Alix;
 
-/** URL prefix of the application, without a trailing slash. */
-function appPath(): string
-{
-    $script = $_SERVER['SCRIPT_NAME'] ?? '';
-    $suffix = '/index.php';
-    if (substr($script, -strlen($suffix)) !== $suffix) {
-        return '';
-    }
-    return substr($script, 0, -strlen($suffix));
-}
-
-function pageUrl(string $mode, string $base, string $suffix = ''): string
+function pageUrl(string $basePath, string $mode, string $base, string $suffix = ''): string
 {
     $prefix = $mode === 'multi' ? '/' . rawurlencode($base) : '';
-    return appPath() . (($prefix . $suffix) ?: '/');
+    return $basePath . (($prefix . $suffix) ?: '/');
 }
 
 /** @return list<string> */
@@ -41,18 +30,18 @@ function matchesDocPrefix(string $doc, array $base): bool
     return false;
 }
 
-function documentUrl(string $mode, string $baseKey, array $base, string $doc): string
+function documentUrl(string $basePath, string $mode, string $baseKey, array $base, string $doc): string
 {
     $path = (matchesDocPrefix($doc, $base) && !templateAvailable($doc) ? '/' : '/doc/') . rawurlencode($doc);
-    return pageUrl($mode, $baseKey, $path);
+    return pageUrl($basePath, $mode, $baseKey, $path);
 }
 
 /** Rewrite Alix's relative document links without modifying pagination links. */
-function resultLinks(string $html, string $mode, string $baseKey, array $base): string
+function resultLinks(string $html, string $basePath, string $mode, string $baseKey, array $base): string
 {
     return preg_replace_callback(
         '~(<a\b[^>]*?\bhref\s*=\s*)(["\'])(.*?)\2~is',
-        static function (array $match) use ($mode, $baseKey, $base): string {
+        static function (array $match) use ($basePath, $mode, $baseKey, $base): string {
             $href = html_entity_decode($match[3], ENT_QUOTES | ENT_HTML5, 'UTF-8');
             if ($href === '' || preg_match('~^(?:[a-z][a-z0-9+.-]*:|/|#|\?)~i', $href)) {
                 return $match[0];
@@ -62,7 +51,7 @@ function resultLinks(string $html, string $mode, string $baseKey, array $base): 
             if ($doc === '' || strpos($doc, '/') !== false || $doc === '.' || $doc === '..') {
                 return $match[0];
             }
-            $url = documentUrl($mode, $baseKey, $base, rawurldecode($doc)) . substr($href, $length);
+            $url = documentUrl($basePath, $mode, $baseKey, $base, rawurldecode($doc)) . substr($href, $length);
             return $match[1] . $match[2]
                 . htmlspecialchars($url, ENT_QUOTES | ENT_SUBSTITUTE, 'UTF-8')
                 . $match[2];
@@ -75,15 +64,16 @@ function resultLinks(string $html, string $mode, string $baseKey, array $base): 
 const SHARED_PARAMS = ['q', 'slop'];
 
 /** URL query suffix containing only the shared research parameters. */
-function sharedQuery(): string
+function sharedQuery(Request $request): string
 {
     $params = [];
     foreach (SHARED_PARAMS as $name) {
-        if (isset($_GET[$name]) && is_string($_GET[$name]) && trim($_GET[$name]) !== '') {
-            $params[$name] = $_GET[$name];
+        $value = $request->string($name);
+        if ($value !== null && trim($value) !== '') {
+            $params[$name] = $value;
         }
     }
-    return $params ? '?' . http_build_query($params, '', '&', PHP_QUERY_RFC3986) : '';
+    return $params ? '?' . Request::buildQuery($params) : '';
 }
 
 /** Whether a public page template exists (excluding structural templates). */
@@ -99,7 +89,7 @@ function templateAvailable(string $name): bool
 }
 
 /** Render a trusted template inside the common layout. */
-function render(string $template, array $data): void
+function render(Request $request, string $template, array $data): void
 {
     $e = static fn (string $value): string => htmlspecialchars(
         $value,
@@ -107,12 +97,12 @@ function render(string $template, array $data): void
         'UTF-8'
     );
     $link = static fn (string $mode, string $base, string $suffix = ''): string =>
-        pageUrl($mode, $base, $suffix);
+        pageUrl($request->basePath(), $mode, $base, $suffix);
 
     extract($data, EXTR_SKIP);
     $styles = [];
     $scripts = [];
-    $sharedQuery = sharedQuery();
+    $sharedQuery = sharedQuery($request);
 
     ob_start();
     require __DIR__ . '/../templates/' . $template . '.php';

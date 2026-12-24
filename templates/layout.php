@@ -1,9 +1,8 @@
 <?php
-use function Oeuvres\Alix\appPath;
 use function Oeuvres\Alix\templateAvailable;
 use const Oeuvres\Alix\SHARED_PARAMS;
 
-$assets = appPath() . '/assets/';
+$assets = $request->basePath() . '/assets/';
 $themeCss = ($baseKey ?? 'alix') . '-theme.css';
 if (!file_exists(dirname(__DIR__) . '/assets/css/' . $themeCss)) $themeCss = 'alix-theme.css';
 $corpus = isset($baseKey, $base);
@@ -54,7 +53,7 @@ $json = static fn ($value): string => json_encode($value, JSON_HEX_TAG | JSON_HE
     <div class="app-nav">
       <?php if ($multi && isset($bases)): ?>
       <select id="app-corpus" aria-label="Corpus" title="Corpus" data-alix-corpus>
-        <option value="<?= $e(appPath() . '/') ?>"<?= !$corpus ? ' selected' : '' ?>>Alix — Accueil</option>
+        <option value="<?= $e($request->basePath() . '/') ?>"<?= !$corpus ? ' selected' : '' ?>>Alix — Accueil</option>
         <?php foreach ($bases as $key => $info): ?>
         <?php
         $destination = $activePage;
@@ -65,7 +64,7 @@ $json = static fn ($value): string => json_encode($value, JSON_HEX_TAG | JSON_HE
       <?php elseif ($corpus): ?>
       <a class="app-corpus" data-alix-nav href="<?= $e($link($mode, $baseKey) . $sharedQuery) ?>"><?= $e($title) ?></a>
       <?php else: ?>
-      <a class="app-corpus" href="<?= $e(appPath() . '/') ?>">Alix</a>
+      <a class="app-corpus" href="<?= $e($request->basePath() . '/') ?>">Alix</a>
       <?php endif; ?>
       <?php if ($corpus): ?>
       <nav class="app-tools" aria-label="Outils">
@@ -92,7 +91,7 @@ $json = static fn ($value): string => json_encode($value, JSON_HEX_TAG | JSON_HE
     <?php if ($corpus): ?>
     <div class="app-query">
       <form id="alix-form" class="searchfield" name="alix" method="get" action="<?= $e($formAction) ?>"<?= $formUrl ? ' data-url' : '' ?><?= $formAutosubmit ? ' data-autosubmit' : '' ?>>
-        <input name="q" type="search" id="alix-q" aria-label="Recherche" placeholder="<?= $e($placeholder ?? 'Rechercher…') ?>" value="<?= $e(is_string($_GET['q'] ?? null) ? $_GET['q'] : '') ?>" autocomplete="off" autocapitalize="none" spellcheck="true" />
+        <input name="q" type="search" id="alix-q" aria-label="Recherche" placeholder="<?= $e($placeholder ?? 'Rechercher…') ?>" value="<?= $e($request->string('q', '')) ?>" autocomplete="off" autocapitalize="none" spellcheck="true" />
         <button id="alix-reset" class="reset" type="reset" title="Effacer la recherche" aria-label="Effacer la recherche">
           <svg class="icon icon-cross" aria-hidden="true" viewBox="0 0 24 24">
             <path d="m19 6-1-1-6 6-6-6-1 1 6 6-6 6 1 1 6-6 6 6 1-1-6-6z" />
