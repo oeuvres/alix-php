@@ -1,10 +1,6 @@
 RewriteEngine On
-
-# Protect internal directories and hidden files.
-RewriteRule ^(?:src|templates|tools|vendor|var)(?:/|$) - [F,NC]
+RewriteRule ^(?:src|pages|templates|tools|vendor|var)(?:/|$) - [F,NC]
 RewriteRule (^|/)\. - [F]
-
-
 RewriteCond %{REQUEST_FILENAME} !-f
 RewriteCond %{REQUEST_FILENAME} !-d
 RewriteRule ^ index.php [L]

@@ -1,15 +1,10 @@
 <?php
-use function Oeuvres\Alix\templateAvailable;
-use const Oeuvres\Alix\SHARED_PARAMS;
-
-$assets = $request->basePath() . '/assets/';
+$assets = $homeUrl . 'assets/';
 $themeCss = ($baseKey ?? 'alix') . '-theme.css';
 if (!file_exists(dirname(__DIR__) . '/assets/css/' . $themeCss)) $themeCss = 'alix-theme.css';
 $corpus = isset($baseKey, $base);
-$multi = ($mode ?? '') === 'multi';
-$toolbar = $toolbar ?? [];
-$activePage = $activePage ?? null;
-$formAction = $formAction ?? ($corpus ? $link($mode, $baseKey, '/' . ($activePage ?? 'q')) : '');
+$multi = $mode === 'multi';
+$formAction = $formAction ?? ($corpus ? rtrim($corpusUrl, '/') . '/' . ($activePage ?? 'q') : '');
 $formAutosubmit = $formAutosubmit ?? false;
 $formUrl = $formUrl ?? $formAutosubmit;
 $scripts = array_unique(array_merge(['alix-form.js'], $scripts));
@@ -21,7 +16,6 @@ $json = static fn ($value): string => json_encode($value, JSON_HEX_TAG | JSON_HE
   <meta charset="utf-8">
   <meta name="viewport" content="width=device-width, initial-scale=1">
   <title><?= $e($title) ?></title>
-  <!-- Restore the theme before loading styles to avoid a flash. -->
   <script src="<?= $e($assets) ?>js/alix-theme.js"></script>
   <?php foreach ($styles as $style): ?>
   <link rel="stylesheet" href="<?= $e($assets . 'css/' . $style) ?>">
@@ -31,13 +25,12 @@ $json = static fn ($value): string => json_encode($value, JSON_HEX_TAG | JSON_HE
   <?php if ($themeCss !== 'alix-theme.css'): ?>
   <link rel="stylesheet" href="<?= $e($assets . 'css/' . $themeCss) ?>">
   <?php endif; ?>
-
   <?php if ($corpus): ?>
   <script>
     window.ALIX_BASE = <?= $json($apiBase) ?>;
     window.ALIX_CITATION_BASE = <?= $json($citationBase ?? null) ?>;
     window.ALIX_DOCUMENT_URL = function (slug) {
-      const base = <?= $json(rtrim($link($mode, $baseKey), '/')) ?>;
+      const base = <?= $json(rtrim($corpusUrl, '/')) ?>;
       const prefixes = <?= $json($docPrefixes) ?>;
       const short = prefixes.some(prefix => slug.startsWith(prefix) && slug.length > prefix.length);
       return base + (short ? '/' : '/doc/') + encodeURIComponent(slug);
@@ -49,32 +42,28 @@ $json = static fn ($value): string => json_encode($value, JSON_HEX_TAG | JSON_HE
   <?php endforeach; ?>
 </head>
 <body>
-  <header id="app-header" data-shared-params="<?= $e(implode(' ', SHARED_PARAMS)) ?>">
+  <header id="app-header" data-shared-params="<?= $e(implode(' ', $sharedParams)) ?>">
     <div class="app-nav">
       <?php if ($multi && isset($bases)): ?>
       <select id="app-corpus" aria-label="Corpus" title="Corpus" data-alix-corpus>
-        <option value="<?= $e($request->basePath() . '/') ?>"<?= !$corpus ? ' selected' : '' ?>>Alix — Accueil</option>
+        <option value="<?= $e($homeUrl) ?>"<?= !$corpus ? ' selected' : '' ?>>Alix — Accueil</option>
         <?php foreach ($bases as $key => $info): ?>
-        <?php
-        $destination = $activePage;
-        ?>
-        <option value="<?= $e($link($mode, $key, $destination === null ? '' : '/' . $destination)) ?>"<?= ($baseKey ?? null) === $key ? ' selected' : '' ?>><?= $e((string) ($info['label'] ?? $key)) ?></option>
+        <option value="<?= $e($homeUrl . rawurlencode($key) . ($activePage === null ? '' : '/' . $activePage)) ?>"<?= ($baseKey ?? null) === $key ? ' selected' : '' ?>><?= $e((string) ($info['label'] ?? $key)) ?></option>
         <?php endforeach; ?>
       </select>
       <?php elseif ($corpus): ?>
-      <a class="app-corpus" data-alix-nav href="<?= $e($link($mode, $baseKey) . $sharedQuery) ?>"><?= $e($title) ?></a>
+      <a class="app-corpus" data-alix-nav href="<?= $e($corpusUrl . $sharedQuery) ?>"><?= $e($title) ?></a>
       <?php else: ?>
-      <a class="app-corpus" href="<?= $e($request->basePath() . '/') ?>">Alix</a>
+      <a class="app-corpus" href="<?= $e($homeUrl) ?>">Alix</a>
       <?php endif; ?>
       <?php if ($corpus): ?>
       <nav class="app-tools" aria-label="Outils">
         <?php foreach ($toolbar as $name => $item): ?>
         <?php
-        if (!is_string($name) || !templateAvailable($name)) continue;
         $label = is_array($item) ? ($item['label'] ?? $name) : $item;
         $tooltip = is_array($item) ? ($item['title'] ?? null) : null;
         ?>
-        <a data-alix-nav href="<?= $e($link($mode, $baseKey, '/' . $name) . $sharedQuery) ?>"<?= $activePage === $name ? ' aria-current="page"' : '' ?><?= is_string($tooltip) ? ' title="' . $e($tooltip) . '"' : '' ?>><?= $e((string) $label) ?></a>
+        <a data-alix-nav href="<?= $e(rtrim($corpusUrl, '/') . '/' . $name . $sharedQuery) ?>"<?= $activePage === $name ? ' aria-current="page"' : '' ?><?= is_string($tooltip) ? ' title="' . $e($tooltip) . '"' : '' ?>><?= $e((string) $label) ?></a>
         <?php endforeach; ?>
       </nav>
       <?php endif; ?>
@@ -107,7 +96,7 @@ $json = static fn ($value): string => json_encode($value, JSON_HEX_TAG | JSON_HE
     </div>
     <?php endif; ?>
   </header>
-  <main id="app-main" class="app-page <?= $e($template) ?><?= $activePage !== null ? ' tool-page' : '' ?>">
+  <main id="app-main" class="app-page <?= $e($page) ?><?= $activePage !== null ? ' tool-page' : '' ?>">
     <?= $content ?>
   </main>
 </body>
