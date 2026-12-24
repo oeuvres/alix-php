@@ -33,9 +33,8 @@ if (!in_array($mode, ['single', 'multi'], true)) {
     throw new LogicException('Invalid Alix mode');
 }
 
-$alix = new Alix($config['api']);
 try {
-    $bases = $alix->bases($config['cacheDir'], $config['cacheTtl']);
+    $bases = Alix::bases($config['api'], $config['cacheDir'], $config['cacheTtl']);
 } catch (RuntimeException $exception) {
     error_log($exception->getMessage());
     http_response_code(502);
@@ -128,8 +127,13 @@ foreach (['q', 'from', 'docs', 'rows', 'sort', 'slop', 'ctx', 'start', 'end'] as
     }
 }
 
+$url = $data['apiBase'] . rawurlencode($vars['doc']) . '.html';
+if ($params !== []) {
+    $url .= '?' . Request::buildQuery($params);
+}
+
 try {
-    $response = $alix->html($baseKey, $vars['doc'], $params);
+    $response = Alix::get($url);
     if ($response['status'] !== 200) {
         http_response_code($response['status'] === 404 ? 404 : 502);
         render($request, 'error', [

@@ -6,22 +6,16 @@ namespace Oeuvres\Alix;
 
 use RuntimeException;
 
+/** HTTP client for the Alix servlet and its cached corpus registry. */
 final class Alix
 {
-    private string $api;
-
-    public function __construct(string $api)
-    {
-        $this->api = $api;
-    }
-
     /**
      * Returns the servlet's public corpus registry, cached on disk.
      * Stale metadata is used if a refresh fails.
      *
      * @return array<string, array<string, mixed>>
      */
-    public function bases(string $cacheDir, int $ttl = 300): array
+    public static function bases(string $api, string $cacheDir, int $ttl = 300): array
     {
         $cacheFile = $cacheDir . '/bases.json';
         $cached = self::readCache($cacheFile);
@@ -50,7 +44,7 @@ final class Alix
             }
 
             try {
-                $response = $this->get('', 'application/json');
+                $response = self::get(rtrim($api, '/') . '/', 'application/json');
                 if ($response['status'] !== 200) {
                     throw new RuntimeException('Alix metadata HTTP ' . $response['status']);
                 }
@@ -88,25 +82,15 @@ final class Alix
     }
 
     /**
-     * Fetches a trusted HTML fragment from the Alix servlet.
-     *
+     * Fetch a resource from a trusted Alix servlet URL.
+     * HTTP error responses are returned with their status and body.
+     * @param string $url Complete servlet URL, including any query string.
+     * @param string $accept Requested media type.
      * @return array{status: int, body: string}
+     * @throws RuntimeException If the servlet is unreachable or its response is invalid.
      */
-    public function html(string $index, string $operation, array $params = []): array
+    public static function get(string $url, string $accept = 'text/html'): array
     {
-        $path = rawurlencode($index) . '/' . rawurlencode($operation) . '.html';
-        if ($params !== []) {
-            $path .= '?' . http_build_query($params, '', '&', PHP_QUERY_RFC3986);
-        }
-        return $this->get($path, 'text/html');
-    }
-
-    /**
-     * @return array{status: int, body: string}
-     */
-    private function get(string $path, string $accept): array
-    {
-        $url = rtrim($this->api, '/') . '/' . $path;
         $context = stream_context_create([
             'http' => [
                 'method' => 'GET',
