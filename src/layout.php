@@ -32,7 +32,8 @@ $json = static fn ($value): string => json_encode($value, JSON_HEX_TAG | JSON_HE
     window.ALIX_DOCUMENT_URL = function (slug) {
       const base = <?= $json(rtrim($corpusUrl, '/')) ?>;
       const prefixes = <?= $json($docPrefixes) ?>;
-      const short = prefixes.some(prefix => slug.startsWith(prefix) && slug.length > prefix.length);
+      const pages = <?= $json(array_keys($tools)) ?>;
+      const short = !pages.includes(slug) && prefixes.some(prefix => slug.startsWith(prefix) && slug.length > prefix.length);
       return base + (short ? '/' : '/doc/') + encodeURIComponent(slug);
     };
   </script>

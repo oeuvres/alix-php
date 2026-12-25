@@ -217,6 +217,51 @@ a.selectable { user-select: text; }
 }
 /* #endregion */
 
+/* #region Reader */
+.reader-toc {
+  max-height: 40vh;
+  overflow: auto;
+  overflow-wrap: anywhere;
+  margin-bottom: 1rem;
+}
+
+.reader-toc a,
+.reader-toc li > span { padding: .35rem .5rem; }
+
+.reader-toc li > span { display: block; }
+
+.reader-toc a[aria-current="page"] {
+  font-weight: 600;
+  color: var(--md-sys-color-primary);
+  background: var(--md-sys-color-surface-container-high);
+}
+
+.app-page.doc article[id],
+.app-page.doc article [id] {
+  scroll-margin-top: calc(var(--alix-header-offset, var(--header-height)) + .75rem);
+}
+
+@media screen and (min-width: 901px) {
+  .app-page.doc:has(> .reader-toc) {
+    display: grid;
+    grid-template-columns: minmax(14rem, 19rem) minmax(0, 1fr);
+    gap: 1.5rem;
+  }
+
+  .reader-toc {
+    position: sticky;
+    align-self: start;
+    top: calc(var(--alix-header-offset, var(--header-height)) + 1rem);
+    max-height: calc(100vh - var(--alix-header-offset, var(--header-height)) - 2rem);
+    margin-bottom: 0;
+  }
+}
+
+@media print {
+  .reader-toc { display: none; }
+}
+/* #endregion */
+
 /* #region Toolbars and icons */
 .toolbar {
   display: flex;
