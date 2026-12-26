@@ -250,7 +250,7 @@ a.selectable { user-select: text; }
   max-height: 40vh;
   overflow: auto;
   scrollbar-width: auto;
-  scrollbar-color: auto;
+  scrollbar-color: var(--md-sys-color-outline) var(--md-sys-color-surface-container);
   overscroll-behavior: contain;
   overflow-wrap: anywhere;
   margin-bottom: 1rem;
