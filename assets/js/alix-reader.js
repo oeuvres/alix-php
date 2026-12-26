@@ -170,11 +170,27 @@
   }
   initNotes();
 
-  // One overview track, with one marker per passage or isolated term.
+  // Paint complete search passages without wrapping or splitting the source HTML.
+  if (typeof Highlight === "function" && window.CSS?.highlights) {
+    const spans = new Highlight();
+    const ends = new Map(Array.from(article.querySelectorAll("wbr.hl-end[data-hl]"),
+      end => [end.dataset.hl, end]));
+    for (const start of article.querySelectorAll("wbr.hl-start[data-hl]")) {
+      const end = ends.get(start.dataset.hl);
+      if (!end) continue;
+      const range = document.createRange();
+      range.setStartAfter(start);
+      range.setEndBefore(end);
+      if (!range.collapsed) spans.add(range);
+    }
+    window.CSS.highlights.set("span-hl", spans);
+  }
+
+  // Search navigation uses the existing passage and isolated-term markup.
   const hits = Array.from(article.querySelectorAll(".hl-anchor"));
   const orphans = Array.from(article.querySelectorAll("mark.term.orphan"));
-  let overview = null;
   let hitPositions = [];
+  let markers = [];
   let selectedHit = -1;
   let selectedScroll = null;
 
@@ -187,11 +203,22 @@
     return i - 1;
   }
 
-  function initOverview() {
-    if (!hits.length && !orphans.length) return null;
-    const panel = document.createElement("aside");
-    panel.className = "reader-hits";
-    panel.setAttribute("aria-label", "Occurrences de recherche");
+  function goToHit(index) {
+    if (index < 0 || index >= hitPositions.length) return;
+    selectedHit = index;
+    selectedScroll = clamp(hitPositions[index] - readingLine(), 0, maxScroll());
+    window.scrollTo(0, selectedScroll);
+    schedule();
+  }
+
+  // Passage controls belong to the search field, not the overview rail.
+  const query = header?.querySelector(".app-query");
+  let navigation = null;
+  if (query && hits.length) {
+    const controls = document.createElement("div");
+    controls.className = "reader-hit-nav";
+    controls.setAttribute("role", "group");
+    controls.setAttribute("aria-label", "Passages trouvés");
     const previous = document.createElement("button");
     const next = document.createElement("button");
     previous.type = next.type = "button";
@@ -204,72 +231,70 @@
     const count = document.createElement("span");
     count.className = "reader-hit-count";
     count.setAttribute("aria-label", "Passage courant");
-    const track = document.createElement("div");
-    track.className = "reader-hit-track";
-    track.tabIndex = 0;
-    track.setAttribute("role", "scrollbar");
-    track.setAttribute("aria-label", "Répartition des occurrences");
-    track.setAttribute("aria-controls", article.id);
-    track.setAttribute("aria-orientation", "vertical");
-    const canvas = document.createElement("canvas");
-    canvas.setAttribute("aria-hidden", "true");
-    const viewport = document.createElement("div");
-    viewport.className = "reader-hit-viewport";
-    track.append(canvas, viewport);
-    panel.append(previous, count, next, track);
-    if (!hits.length) previous.hidden = count.hidden = next.hidden = true;
-    document.body.append(panel);
-    article.parentElement.classList.add("reader-has-hits");
-
-    function step(direction) {
-      const index = currentHit() + direction;
-      if (index < 0 || index >= hitPositions.length) return;
-      selectedHit = index;
-      selectedScroll = clamp(hitPositions[index] - readingLine(), 0, maxScroll());
-      window.scrollTo(0, selectedScroll);
-      schedule();
-    }
-    previous.addEventListener("click", () => step(-1));
-    next.addEventListener("click", () => step(1));
-    function scrollAt(event) {
-      const rect = track.getBoundingClientRect();
-      if (!rect.height) return;
-      selectedScroll = null;
-      const ratio = clamp((event.clientY - rect.top) / rect.height, 0, 1);
-      const height = document.documentElement.scrollHeight;
-      window.scrollTo(0, clamp(ratio * height - window.innerHeight / 2, 0, maxScroll()));
-      schedule();
-    }
-    track.addEventListener("pointerdown", event => {
-      if (event.button !== 0) return;
-      track.setPointerCapture(event.pointerId);
-      scrollAt(event);
-    });
-    track.addEventListener("pointermove", event => {
-      if (track.hasPointerCapture(event.pointerId)) scrollAt(event);
-    });
-    track.addEventListener("keydown", event => {
-      const actions = {
-        ArrowUp: -40, ArrowDown: 40,
-        PageUp: -window.innerHeight, PageDown: window.innerHeight,
-        Home: -maxScroll(), End: maxScroll()
-      };
-      if (!Object.prototype.hasOwnProperty.call(actions, event.key)) return;
-      event.preventDefault();
-      selectedScroll = null;
-      window.scrollBy(0, actions[event.key]);
-      schedule();
-    });
-    return {panel, previous, next, count, track, canvas, viewport};
+    controls.append(previous, count, next);
+    query.append(controls);
+    previous.addEventListener("click", () => goToHit(currentHit() - 1));
+    next.addEventListener("click", () => goToHit(currentHit() + 1));
+    navigation = {previous, next, count};
   }
 
-  overview = initOverview();
+  // One sticky search rail at the article boundary. Native scrolling stays intact.
+  let rail = null;
+  if (hits.length || orphans.length) {
+    rail = document.createElement("div");
+    rail.className = "reader-hit-rail";
+    rail.tabIndex = 0;
+    rail.setAttribute("role", "group");
+    rail.setAttribute("aria-label", "Répartition des occurrences. Utilisez les flèches pour naviguer.");
+    const canvas = document.createElement("canvas");
+    canvas.setAttribute("aria-hidden", "true");
+    rail.append(canvas);
+    article.after(rail);
+    article.parentElement.classList.add("reader-has-hits");
+
+    function jump(marker) {
+      if (!marker) return;
+      if (marker.index >= 0) goToHit(marker.index);
+      else {
+        selectedScroll = null;
+        window.scrollTo(0, clamp(marker.top - readingLine(), 0, maxScroll()));
+        schedule();
+      }
+    }
+
+    // Select the nearest marker; give matching passages priority at equal distance.
+    rail.addEventListener("click", event => {
+      const rect = rail.getBoundingClientRect();
+      if (!rect.height) return;
+      const top = y(article) + (event.clientY - rect.top) / rect.height * article.getBoundingClientRect().height;
+      const nearest = markers.reduce((best, marker) => {
+        if (!best) return marker;
+        const delta = Math.abs(marker.top - top), distance = Math.abs(best.top - top);
+        return delta < distance || (delta === distance && best.index < 0 && marker.index >= 0) ? marker : best;
+      }, null);
+      jump(nearest);
+    });
+    rail.addEventListener("keydown", event => {
+      if (event.key !== "ArrowUp" && event.key !== "ArrowDown") return;
+      event.preventDefault();
+      const line = window.scrollY + readingLine();
+      if (event.key === "ArrowDown") jump(markers.find(marker => marker.top > line + 2));
+      else {
+        for (let i = markers.length - 1; i >= 0; i--) {
+          if (markers[i].top < line - 2) {
+            jump(markers[i]);
+            break;
+          }
+        }
+      }
+    });
+  }
 
   function paintOverview() {
-    if (!overview) return;
-    const {canvas, track} = overview;
-    const width = track.clientWidth;
-    const height = track.clientHeight;
+    if (!rail) return;
+    const canvas = rail.firstElementChild;
+    const width = rail.clientWidth;
+    const height = rail.clientHeight;
     if (!width || !height) return;
     const scale = window.devicePixelRatio || 1;
     canvas.width = Math.round(width * scale);
@@ -277,35 +302,25 @@
     const ctx = canvas.getContext("2d");
     if (!ctx) return;
     ctx.scale(scale, scale);
-    const total = document.documentElement.scrollHeight || 1;
-    // Draw isolated terms first so matches remain visible at overlapping positions.
-    ctx.fillStyle = getComputedStyle(track).color;
-    for (const element of orphans) {
-      const top = clamp(y(element) / total * height, 0, Math.max(0, height - 2));
-      ctx.fillRect(0, top, width, 2);
-    }
-    ctx.fillStyle = getComputedStyle(canvas).color;
-    for (const top of hitPositions) {
-      ctx.fillRect(0, clamp(top / total * height, 0, Math.max(0, height - 3)), width, 3);
+    const origin = y(article);
+    const total = article.getBoundingClientRect().height || 1;
+    // Draw isolated terms first so matching passages remain visible at overlaps.
+    for (const [matched, color, size] of [[false, getComputedStyle(rail).color, 2], [true, getComputedStyle(canvas).color, 3]]) {
+      ctx.fillStyle = color;
+      for (const marker of markers) {
+        if ((marker.index >= 0) !== matched) continue;
+        ctx.fillRect(0, clamp((marker.top - origin) / total * height, 0, Math.max(0, height - size)), width, size);
+      }
     }
   }
 
-  function syncOverview() {
-    if (!overview) return;
-    const {track, viewport, count, previous, next} = overview;
-    const total = document.documentElement.scrollHeight || 1;
-    const scroll = window.scrollY;
+  function syncNavigation() {
+    if (!navigation) return;
+    const {count, previous, next} = navigation;
     const index = currentHit();
     count.textContent = (index + 1) + "/" + hits.length;
     previous.disabled = index <= 0;
     next.disabled = index >= hitPositions.length - 1;
-    const top = clamp(scroll / total, 0, 1);
-    const height = clamp(window.innerHeight / total, 0, 1 - top);
-    viewport.style.top = (top * 100) + "%";
-    viewport.style.height = (height * 100) + "%";
-    track.setAttribute("aria-valuemin", "0");
-    track.setAttribute("aria-valuemax", "100");
-    track.setAttribute("aria-valuenow", String(Math.round(maxScroll() ? scroll / maxScroll() * 100 : 0)));
   }
 
   // Geometry changes less often than the scroll position. Batch both updates.
@@ -318,10 +333,14 @@
       for (const entry of sectionLinks) entry.top = y(entry.target);
       sectionLinks.sort((a, b) => a.top - b.top);
       hitPositions = hits.map(y).sort((a, b) => a - b);
+      markers = hitPositions.map((top, index) => ({top, index}))
+        .concat(orphans.map(element => ({top: y(element), index: -1})))
+        .sort((a, b) => a.top - b.top);
+      if (rail) rail.style.maxHeight = article.getBoundingClientRect().height + "px";
       paintOverview();
     }
     syncToc();
-    syncOverview();
+    syncNavigation();
   }
   function schedule(remeasure = false) {
     measure = measure || remeasure;
@@ -345,9 +364,9 @@
     const observer = new ResizeObserver(() => schedule(true));
     observer.observe(article);
     if (header) observer.observe(header);
-    if (overview) observer.observe(overview.track);
+    if (rail) observer.observe(rail);
   }
-  if (overview) {
+  if (rail) {
     new MutationObserver(() => schedule(true)).observe(document.documentElement, {attributes: true, attributeFilter: ["class"]});
     matchMedia("(prefers-color-scheme: dark)").addEventListener("change", () => schedule(true));
   }
