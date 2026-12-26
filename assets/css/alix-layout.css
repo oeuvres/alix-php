@@ -249,6 +249,8 @@ a.selectable { user-select: text; }
 .reader-toc {
   max-height: 40vh;
   overflow: auto;
+  scrollbar-width: auto;
+  scrollbar-color: auto;
   overscroll-behavior: contain;
   overflow-wrap: anywhere;
   margin-bottom: 1rem;
@@ -278,14 +280,14 @@ a.selectable { user-select: text; }
   .app-page.doc:has(> .reader-toc) {
     display: grid;
     grid-template-columns: minmax(14rem, 19rem) minmax(0, 1fr);
-    gap: 1.5rem;
+    gap: 0;
   }
 
   .reader-toc {
     position: sticky;
     align-self: start;
-    top: calc(var(--alix-header-offset, var(--header-height)) + 1rem);
-    max-height: calc(100vh - var(--alix-header-offset, var(--header-height)) - 2rem);
+    top: calc(var(--alix-header-offset, var(--header-height)));
+    max-height: calc(100vh - var(--alix-header-offset, var(--header-height)));
     margin-bottom: 0;
   }
 }
@@ -304,10 +306,7 @@ a.selectable { user-select: text; }
     grid-template-columns: minmax(14rem, 19rem) minmax(0, 1fr) .75rem;
   }
 
-  .reader-has-hits > .reader-toc {
-    grid-column: auto;
-    margin-inline-end: 1.5rem;
-  }
+  .reader-has-hits > .reader-toc { grid-column: auto; }
 }
 
 @media (max-width: 760px) {
@@ -341,7 +340,13 @@ a.selectable { user-select: text; }
   gap: .25rem;
 }
 
-.reader-hit-nav button,
+.reader-hit-nav button {
+  align-self: stretch;
+  color: inherit;
+  background: var(--md-sys-color-surface-container);
+  box-shadow: inset 0 0 0 1px var(--md-sys-color-outline-variant);
+}
+
 .reader-note-bar button {
   padding: .15rem;
   color: inherit;
@@ -349,12 +354,6 @@ a.selectable { user-select: text; }
   border-radius: .25rem;
   background: var(--md-sys-color-surface-container);
   cursor: pointer;
-}
-
-.reader-hit-nav button {
-  min-width: var(--button-height);
-  min-height: var(--button-height);
-  font-size: 1.2rem;
 }
 
 .reader-hit-nav button:disabled { opacity: .4; cursor: default; }

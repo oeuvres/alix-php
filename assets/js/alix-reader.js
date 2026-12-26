@@ -63,11 +63,11 @@
     activeLink = link;
     if (!link || !toc) return;
     link.setAttribute("aria-current", link === chapterLink ? "page" : "location");
-    // Scroll only the TOC, never the document.
+    // Keep the active entry near the top of the TOC, not merely visible.
+    // The browser clamps scrollTop at the beginning and end of the list.
     const box = toc.getBoundingClientRect();
     const item = link.getBoundingClientRect();
-    if (item.top < box.top) toc.scrollTop += item.top - box.top - 8;
-    else if (item.bottom > box.bottom) toc.scrollTop += item.bottom - box.bottom + 8;
+    toc.scrollTop += item.top - box.top - toc.clientTop - toc.clientHeight * .15;
   }
 
   // A deliberately opened section remains selected at its clamped scroll position.
@@ -222,8 +222,8 @@
     const previous = document.createElement("button");
     const next = document.createElement("button");
     previous.type = next.type = "button";
-    previous.textContent = "↑";
-    next.textContent = "↓";
+    previous.innerHTML = '<svg class="icon" aria-hidden="true" viewBox="0 0 24 24"><path d="M12 19V5M5 12l7-7 7 7"/></svg>';
+    next.innerHTML = '<svg class="icon" aria-hidden="true" viewBox="0 0 24 24"><path d="M12 5v14M5 12l7 7 7-7"/></svg>';
     previous.title = "Passage précédent";
     next.title = "Passage suivant";
     previous.setAttribute("aria-label", previous.title);
