@@ -39,29 +39,14 @@ try {
 }
 
 $styles[] = 'teinte.css';
+$scripts[] = 'alix-reader.js';
 $scripts[] = 'alix-snipcite.js';
 ?>
 <?php if ($toc !== ''): ?>
 <nav id="reader-toc" class="toc reader-toc" aria-label="Table des matières" data-query="<?= $e($sharedQuery) ?>">
     <?= $toc ?>
 </nav>
-<script>
-{
-    const toc = document.getElementById('reader-toc');
-    // Keep local anchors; adapt cross-document links to the application's routes.
-    for (const link of toc.querySelectorAll('a[href]')) {
-        const match = /^([^:/\\?#]+)(#.*)?$/.exec(link.getAttribute('href'));
-        if (!match) continue;
-        let slug;
-        try { slug = decodeURIComponent(match[1]); }
-        catch { continue; }
-        if (/[/\\]/.test(slug) || slug === '.' || slug === '..') continue;
-        link.href = window.ALIX_DOCUMENT_URL(slug) + toc.dataset.query + (match[2] || '');
-        link.setAttribute('data-alix-nav', '');
-    }
-}
-</script>
 <?php endif; ?>
-<article>
+<article id="reader-content" data-doc="<?= $e($doc) ?>">
     <?= $document['body'] ?>
 </article>
