@@ -8,7 +8,7 @@ $multi = $view->mode === 'multi';
 $formAction = $view->formAction ?? ($corpus ? rtrim($view->corpusUrl, '/') . '/' . ($view->activePage ?? 'q') : '');
 $formAutosubmit = $view->formAutosubmit;
 $formUrl = $view->formUrl ?? $formAutosubmit;
-$scripts = array_unique(array_merge(['alix-form.js'], $view->scripts));
+$scripts = array_unique(array_merge(['alix-controls.js'], $view->scripts));
 $json = static fn ($value): string => json_encode($value, JSON_HEX_TAG | JSON_HEX_AMP | JSON_HEX_APOS | JSON_HEX_QUOT | JSON_UNESCAPED_SLASHES | JSON_THROW_ON_ERROR);
 ?>
 <!doctype html>

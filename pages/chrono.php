@@ -8,7 +8,6 @@ $view->scripts[] = 'alix-inspect.js';
 $view->styles[] = 'alix-biblio.css';
 $view->scripts[] = 'alix-biblio.js';
 $view->scripts[] = 'alix-chrono.js';
-$view->scripts[] = 'alix-form.js';
 
 ?>
   <div class="alix-with-suggestions" data-neighbors="chroneighbors.json">

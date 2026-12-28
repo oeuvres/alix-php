@@ -3129,7 +3129,7 @@ svg.alix-map-svg .node {
   }
 
   function setupEvents() {
-    // Form handling is generic (alix-form.js): the form serializes itself
+    // Form handling is generic (alix-controls.js): the form serializes itself
     // into the page URL and dispatches "urlchange"; this client only refetches.
     document.addEventListener("urlchange", loadMap);
     window.addEventListener("pointermove", movePan);

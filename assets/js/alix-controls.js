@@ -1,7 +1,7 @@
 "use strict";
 
 /**
- * Generic form ↔ URL behaviors.
+ * Shared controls, contextual hints and form ↔ URL behaviors.
  *
  * <p>Contract: a control's {@code name} is its URL parameter.</p>
  *
@@ -112,6 +112,7 @@
             Math.abs(candidate - target.valueAsNumber) < Math.abs(values[best] - target.valueAsNumber)
               ? index : best, 0
         )) : target.value;
+        if (values) range.setAttribute("aria-valuetext", String(values[range.valueAsNumber]));
         updateRangeProgress(range);
       };
 
@@ -183,12 +184,103 @@
     bindRanges();
     document.querySelectorAll('input[type="range"]').forEach(updateRangeProgress);
     syncOutputs();
+    initHints();
     initNavigation();
 
     document.addEventListener("input", onInput);
     document.addEventListener("change", autosubmit);
     document.addEventListener("reset", onReset);
     document.addEventListener("submit", onSubmit);
+  }
+
+  /**
+   * One contextual hint, rendered outside the tool panels so overflow and
+   * sticky positioning cannot clip it. Template HTML is authored in PHP;
+   * dynamic values are inserted as text, never as HTML.
+   */
+  function initHints() {
+    if (!document.querySelector("button[data-hint]")) return;
+    const panel = document.createElement("div");
+    panel.id = "alix-control-hint";
+    panel.className = "control-hint-panel";
+    panel.setAttribute("role", "region");
+    panel.tabIndex = -1;
+    panel.hidden = true;
+    document.body.append(panel);
+    let trigger = null;
+
+    function syncValues() {
+      if (!trigger) return;
+      for (const slot of panel.querySelectorAll("[data-value]")) {
+        const control = document.getElementById(slot.dataset.value);
+        if (control && "value" in control) slot.textContent = control.value;
+      }
+    }
+
+    function position() {
+      if (!trigger) return;
+      const rect = trigger.getBoundingClientRect();
+      const gap = 8;
+      if (rect.bottom < 0 || rect.top > window.innerHeight) {
+        close();
+        return;
+      }
+      const below = window.innerHeight - rect.bottom - 2 * gap;
+      const above = rect.top - 2 * gap;
+      const useAbove = below < panel.scrollHeight && above > below;
+      panel.style.maxHeight = Math.max(0, useAbove ? above : below) + "px";
+      panel.style.left = Math.max(gap, Math.min(rect.left,
+        window.innerWidth - panel.offsetWidth - gap)) + "px";
+      panel.style.top = (useAbove ? rect.top - panel.offsetHeight - gap
+        : rect.bottom + gap) + "px";
+    }
+
+    function close(restoreFocus = false) {
+      if (!trigger) return;
+      const previous = trigger;
+      trigger.setAttribute("aria-expanded", "false");
+      panel.hidden = true;
+      panel.replaceChildren();
+      trigger = null;
+      if (restoreFocus) previous.focus();
+    }
+
+    document.addEventListener("click", event => {
+      const button = event.target.closest?.("button[data-hint]");
+      if (!button) {
+        if (!panel.contains(event.target)) close();
+        return;
+      }
+      if (button === trigger) {
+        close(true);
+        return;
+      }
+      const template = document.getElementById(button.dataset.hint);
+      if (!(template instanceof HTMLTemplateElement)) return;
+      close();
+      trigger = button;
+      trigger.setAttribute("aria-expanded", "true");
+      panel.setAttribute("aria-labelledby", button.id);
+      panel.replaceChildren(template.content.cloneNode(true));
+      syncValues();
+      panel.hidden = false;
+      position();
+      if (trigger) panel.focus({ preventScroll: true });
+    });
+    document.addEventListener("keydown", event => {
+      if (trigger && event.key === "Escape") {
+        event.preventDefault();
+        close(true);
+      }
+    });
+    document.addEventListener("focusin", event => {
+      if (trigger && event.target !== trigger && !panel.contains(event.target)) close();
+    });
+    for (const event of ["input", "change", "urlchange"]) {
+      document.addEventListener(event, syncValues);
+    }
+    window.addEventListener("resize", position);
+    window.addEventListener("scroll", position, true);
   }
 
   /** Transfer only the parameters declared by the application header. */
