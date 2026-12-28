@@ -1,18 +1,19 @@
 <?php declare(strict_types=1);
-$models = $base['models'] ?? [];
+/** @var \Oeuvres\Alix\View $view */
+$models = $view->base['models'] ?? [];
 if (!is_array($models) || !$models) {
     echo '<p>Aucun modèle vectoriel disponible pour ce corpus.</p>';
     return;
 }
-$styles[] = 'alix-suggestions.css';
-$scripts[] = 'alix-query.js';
-$scripts[] = 'alix-suggestions.js';
-$scripts[] = 'alix-inspect.js';
-$styles[] = 'alix-search.css';
-$styles[] = 'alix-map.css';
-$scripts[] = 'alix-map.js';
-$scripts[] = 'alix-form.js';
-$formAutosubmit = true;
+$view->styles[] = 'alix-suggestions.css';
+$view->scripts[] = 'alix-query.js';
+$view->scripts[] = 'alix-suggestions.js';
+$view->scripts[] = 'alix-inspect.js';
+$view->styles[] = 'alix-search.css';
+$view->styles[] = 'alix-map.css';
+$view->scripts[] = 'alix-map.js';
+$view->scripts[] = 'alix-form.js';
+$view->formAutosubmit = true;
 ?>
 <div class="alix-with-suggestions" data-neighbors="neighbors.json">
   <aside id="alix-aside"><section id="alix-suggest" aria-live="polite">

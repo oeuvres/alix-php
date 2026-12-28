@@ -1,13 +1,14 @@
 <?php declare(strict_types=1);
+/** @var \Oeuvres\Alix\View $view */
 
-$styles[] = 'alix-suggestions.css';
-$scripts[] = 'alix-query.js';
-$scripts[] = 'alix-suggestions.js';
-$scripts[] = 'alix-inspect.js';
-$styles[] = 'alix-biblio.css';
-$scripts[] = 'alix-biblio.js';
-$scripts[] = 'alix-chrono.js';
-$scripts[] = 'alix-form.js';
+$view->styles[] = 'alix-suggestions.css';
+$view->scripts[] = 'alix-query.js';
+$view->scripts[] = 'alix-suggestions.js';
+$view->scripts[] = 'alix-inspect.js';
+$view->styles[] = 'alix-biblio.css';
+$view->scripts[] = 'alix-biblio.js';
+$view->scripts[] = 'alix-chrono.js';
+$view->scripts[] = 'alix-form.js';
 
 ?>
   <div class="alix-with-suggestions" data-neighbors="chroneighbors.json">

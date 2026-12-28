@@ -1,13 +1,14 @@
 <?php
-$assets = $homeUrl . 'assets/';
-$corpus = $page !== 'error' && isset($baseKey, $base);
-$themeCss = ($corpus ? $baseKey : 'alix') . '-theme.css';
+/** @var \Oeuvres\Alix\View $view */
+$assets = $view->homeUrl . 'assets/';
+$corpus = $view->page !== 'error' && isset($view->baseKey, $view->base);
+$themeCss = ($corpus ? $view->baseKey : 'alix') . '-theme.css';
 if (!file_exists(dirname(__DIR__) . '/assets/css/' . $themeCss)) $themeCss = 'alix-theme.css';
-$multi = $mode === 'multi';
-$formAction = $formAction ?? ($corpus ? rtrim($corpusUrl, '/') . '/' . ($activePage ?? 'q') : '');
-$formAutosubmit = $formAutosubmit ?? false;
-$formUrl = $formUrl ?? $formAutosubmit;
-$scripts = array_unique(array_merge(['alix-form.js'], $scripts));
+$multi = $view->mode === 'multi';
+$formAction = $view->formAction ?? ($corpus ? rtrim($view->corpusUrl, '/') . '/' . ($view->activePage ?? 'q') : '');
+$formAutosubmit = $view->formAutosubmit;
+$formUrl = $view->formUrl ?? $formAutosubmit;
+$scripts = array_unique(array_merge(['alix-form.js'], $view->scripts));
 $json = static fn ($value): string => json_encode($value, JSON_HEX_TAG | JSON_HEX_AMP | JSON_HEX_APOS | JSON_HEX_QUOT | JSON_UNESCAPED_SLASHES | JSON_THROW_ON_ERROR);
 ?>
 <!doctype html>
@@ -15,56 +16,56 @@ $json = static fn ($value): string => json_encode($value, JSON_HEX_TAG | JSON_HE
 <head>
   <meta charset="utf-8">
   <meta name="viewport" content="width=device-width, initial-scale=1">
-  <title><?= $e($title) ?></title>
-  <script src="<?= $e($assets) ?>js/alix-theme.js"></script>
-  <?php foreach ($styles as $style): ?>
-  <link rel="stylesheet" href="<?= $e($assets . 'css/' . $style) ?>">
+  <title><?= $view->e($view->title) ?></title>
+  <script src="<?= $view->e($assets) ?>js/alix-theme.js"></script>
+  <?php foreach ($view->styles as $style): ?>
+  <link rel="stylesheet" href="<?= $view->e($assets . 'css/' . $style) ?>">
   <?php endforeach; ?>
-  <link rel="stylesheet" href="<?= $e($assets) ?>css/alix-layout.css">
-  <link rel="stylesheet" href="<?= $e($assets) ?>css/alix-theme.css">
+  <link rel="stylesheet" href="<?= $view->e($assets) ?>css/alix-layout.css">
+  <link rel="stylesheet" href="<?= $view->e($assets) ?>css/alix-theme.css">
   <?php if ($themeCss !== 'alix-theme.css'): ?>
-  <link rel="stylesheet" href="<?= $e($assets . 'css/' . $themeCss) ?>">
+  <link rel="stylesheet" href="<?= $view->e($assets . 'css/' . $themeCss) ?>">
   <?php endif; ?>
   <?php if ($corpus): ?>
   <script>
-    window.ALIX_BASE = <?= $json($apiBase) ?>;
-    window.ALIX_CITATION_BASE = <?= $json($citationBase ?? null) ?>;
+    window.ALIX_BASE = <?= $json($view->apiBase) ?>;
+    window.ALIX_CITATION_BASE = <?= $json($view->citationBase) ?>;
     window.ALIX_DOCUMENT_URL = function (slug) {
-      const base = <?= $json(rtrim($corpusUrl, '/')) ?>;
-      const prefixes = <?= $json($docPrefixes) ?>;
-      const pages = <?= $json(array_keys($tools)) ?>;
+      const base = <?= $json(rtrim($view->corpusUrl, '/')) ?>;
+      const prefixes = <?= $json($view->docPrefixes) ?>;
+      const pages = <?= $json($view->toolNames) ?>;
       const short = !pages.includes(slug) && prefixes.some(prefix => slug.startsWith(prefix) && slug.length > prefix.length);
       return base + (short ? '/' : '/doc/') + encodeURIComponent(slug);
     };
   </script>
   <?php endif; ?>
   <?php foreach ($scripts as $script): ?>
-  <script defer src="<?= $e($assets . 'js/' . $script) ?>"></script>
+  <script defer src="<?= $view->e($assets . 'js/' . $script) ?>"></script>
   <?php endforeach; ?>
 </head>
 <body>
-  <header id="app-header" data-shared-params="<?= $e(implode(' ', $sharedParams)) ?>">
+  <header id="app-header" data-shared-params="<?= $view->e(implode(' ', $view->sharedParams)) ?>">
     <div class="app-nav">
-      <?php if ($multi && isset($bases)): ?>
+      <?php if ($multi && isset($view->bases)): ?>
       <select id="app-corpus" aria-label="Corpus" title="Corpus" data-alix-corpus>
-        <option value="<?= $e($homeUrl) ?>"<?= !$corpus ? ' selected' : '' ?>>Alix — Accueil</option>
-        <?php foreach ($bases as $key => $info): ?>
-        <option value="<?= $e($homeUrl . rawurlencode($key) . ($activePage === null ? '' : '/' . $activePage)) ?>"<?= $corpus && $baseKey === $key ? ' selected' : '' ?>><?= $e((string) ($info['label'] ?? $key)) ?></option>
+        <option value="<?= $view->e($view->homeUrl) ?>"<?= !$corpus ? ' selected' : '' ?>>Alix — Accueil</option>
+        <?php foreach ($view->bases as $key => $info): ?>
+        <option value="<?= $view->e($view->homeUrl . rawurlencode($key) . ($view->activePage === null ? '' : '/' . $view->activePage)) ?>"<?= $corpus && $view->baseKey === $key ? ' selected' : '' ?>><?= $view->e((string) ($info['label'] ?? $key)) ?></option>
         <?php endforeach; ?>
       </select>
       <?php elseif ($corpus): ?>
-      <a class="app-corpus" data-alix-nav href="<?= $e($corpusUrl . $sharedQuery) ?>"><?= $e($title) ?></a>
+      <a class="app-corpus" data-alix-nav href="<?= $view->e($view->corpusUrl . $view->sharedQuery) ?>"><?= $view->e($view->title) ?></a>
       <?php else: ?>
-      <a class="app-corpus" href="<?= $e($homeUrl) ?>">Alix</a>
+      <a class="app-corpus" href="<?= $view->e($view->homeUrl) ?>">Alix</a>
       <?php endif; ?>
       <?php if ($corpus): ?>
       <nav class="app-tools" aria-label="Outils">
-        <?php foreach ($toolbar as $name => $item): ?>
+        <?php foreach ($view->toolbar as $name => $item): ?>
         <?php
         $label = is_array($item) ? ($item['label'] ?? $name) : $item;
         $tooltip = is_array($item) ? ($item['title'] ?? null) : null;
         ?>
-        <a data-alix-nav href="<?= $e(rtrim($corpusUrl, '/') . '/' . $name . $sharedQuery) ?>"<?= $activePage === $name ? ' aria-current="page"' : '' ?><?= is_string($tooltip) ? ' title="' . $e($tooltip) . '"' : '' ?>><?= $e((string) $label) ?></a>
+        <a data-alix-nav href="<?= $view->e(rtrim($view->corpusUrl, '/') . '/' . $name . $view->sharedQuery) ?>"<?= $view->activePage === $name ? ' aria-current="page"' : '' ?><?= is_string($tooltip) ? ' title="' . $view->e($tooltip) . '"' : '' ?>><?= $view->e((string) $label) ?></a>
         <?php endforeach; ?>
       </nav>
       <?php endif; ?>
@@ -80,8 +81,8 @@ $json = static fn ($value): string => json_encode($value, JSON_HEX_TAG | JSON_HE
     </div>
     <?php if ($corpus): ?>
     <div class="app-query">
-      <form id="alix-form" class="searchfield" name="alix" method="get" action="<?= $e($formAction) ?>"<?= $formUrl ? ' data-url' : '' ?><?= $formAutosubmit ? ' data-autosubmit' : '' ?>>
-        <input name="q" type="search" id="alix-q" aria-label="Recherche" placeholder="<?= $e($placeholder ?? 'Rechercher…') ?>" value="<?= $e($request->string('q', '')) ?>" autocomplete="off" autocapitalize="none" spellcheck="true" />
+      <form id="alix-form" class="searchfield" name="alix" method="get" action="<?= $view->e($formAction) ?>"<?= $formUrl ? ' data-url' : '' ?><?= $formAutosubmit ? ' data-autosubmit' : '' ?>>
+        <input name="q" type="search" id="alix-q" aria-label="Recherche" placeholder="<?= $view->e($view->placeholder) ?>" value="<?= $view->e($view->request->string('q') ?? '') ?>" autocomplete="off" autocapitalize="none" spellcheck="true" />
         <button id="alix-reset" class="reset" type="reset" title="Effacer la recherche" aria-label="Effacer la recherche">
           <svg class="icon icon-cross" aria-hidden="true" viewBox="0 0 24 24">
             <path d="m19 6-1-1-6 6-6-6-1 1 6 6-6 6 1 1 6-6 6 6 1-1-6-6z" />
@@ -97,8 +98,8 @@ $json = static fn ($value): string => json_encode($value, JSON_HEX_TAG | JSON_HE
     </div>
     <?php endif; ?>
   </header>
-  <main id="app-main" class="app-page <?= $e($page) ?><?= $activePage !== null ? ' tool-page' : '' ?>">
-    <?= $content ?>
+  <main id="app-main" class="app-page <?= $view->e($view->page) ?><?= $view->activePage !== null ? ' tool-page' : '' ?>">
+    <?= $view->content ?>
   </main>
 </body>
 </html>

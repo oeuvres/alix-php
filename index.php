@@ -5,6 +5,7 @@ use FastRoute\Dispatcher;
 use FastRoute\RouteCollector;
 use Oeuvres\Alix\Alix;
 use Oeuvres\Alix\Request;
+use Oeuvres\Alix\View;
 use function FastRoute\simpleDispatcher;
 
 if (PHP_SAPI === 'cli-server') {
@@ -22,6 +23,7 @@ $mode = $config['mode'];
 if (!in_array($mode, ['single', 'multi'], true)) {
     throw new LogicException('Invalid Alix mode');
 }
+$view = new View($request, $mode);
 $pages = __DIR__ . '/pages/';
 $tools = [];
 foreach (glob($pages . '*.php') ?: [] as $file) {
@@ -32,29 +34,21 @@ foreach (glob($pages . '*.php') ?: [] as $file) {
         $tools[$name] = $file;
     }
 }
-$toolbar = array_intersect_key($config['toolbar'] ?? ['q' => 'Passages', 'map' => 'Carte'], $tools);
-$homeUrl = $request->basePath() . '/';
-$sharedParams = ['q', 'slop'];
+$view->toolNames = array_keys($tools);
+$view->toolbar = array_intersect_key($config['toolbar'] ?? ['q' => 'Passages', 'map' => 'Carte'], $tools);
 $params = [];
-foreach ($sharedParams as $name) {
+foreach ($view->sharedParams as $name) {
     $value = $request->string($name);
     if ($value !== null && trim($value) !== '') $params[$name] = $value;
 }
-$sharedQuery = $params ? '?' . Request::buildQuery($params) : '';
-$e = static fn (string $value): string => htmlspecialchars($value, ENT_QUOTES | ENT_SUBSTITUTE, 'UTF-8');
-$styles = [];
-$scripts = [];
-$activePage = null;
-$page = 'error';
-$title = 'Unavailable';
-$message = 'Alix metadata is unavailable.';
+$view->sharedQuery = $params ? '?' . Request::buildQuery($params) : '';
 try {
-    $bases = Alix::bases($config['api'], $config['cacheDir'], $config['cacheTtl']);
+    $view->bases = Alix::bases($config['api'], $config['cacheDir'], $config['cacheTtl']);
 } catch (RuntimeException $exception) {
     error_log($exception->getMessage());
     http_response_code(502);
 }
-if (isset($bases)) {
+if (isset($view->bases)) {
     $router = simpleDispatcher(static function (RouteCollector $routes) use ($mode, $tools): void {
         $prefix = $mode === 'multi' ? '/{base}' : '';
         $routes->get('/', $mode === 'multi' ? 'bases' : 'base');
@@ -65,51 +59,51 @@ if (isset($bases)) {
     });
     $uri = $request->path();
     $route = $uri === null ? [Dispatcher::NOT_FOUND] : $router->dispatch($request->method(), rawurldecode($uri));
-    $title = 'Not found';
-    $message = 'Page unavailable.';
+    $view->title = 'Not found';
+    $view->message = 'Page unavailable.';
     if ($route[0] !== Dispatcher::FOUND) {
         http_response_code($route[0] === Dispatcher::METHOD_NOT_ALLOWED ? 405 : 404);
         if ($route[0] === Dispatcher::METHOD_NOT_ALLOWED) header('Allow: ' . implode(', ', $route[1]));
     } elseif ($route[1] === 'bases') {
-        $page = 'bases';
-        $title = 'Corpora';
+        $view->page = 'bases';
+        $view->title = 'Corpora';
     } else {
         $key = $route[2]['base'] ?? $config['default'];
-        if (!isset($bases[$key])) {
+        if (!isset($view->bases[$key])) {
             http_response_code(404);
-            $message = 'Unknown corpus.';
+            $view->message = 'Unknown corpus.';
         } else {
-            $baseKey = $key;
-            $base = $bases[$key];
-            $title = (string) ($base['label'] ?? $key);
-            $corpusUrl = $mode === 'multi' ? $homeUrl . rawurlencode($key) : $homeUrl;
-            $apiBase = rtrim($config['api'], '/') . '/' . rawurlencode($key) . '/';
-            $prefixes = $base['docprefix'] ?? '';
-            $docPrefixes = is_string($prefixes) && trim($prefixes) !== '' ? (preg_split('/\s+/u', trim($prefixes)) ?: []) : [];
-            $domains = $config['domains'][$key] ?? [];
-            $citationBase = $config['citationBase'][$key] ?? null;
-            $page = $route[1];
-            $doc = $route[2]['doc'] ?? null;
-            if ($page === 'shortdoc') {
-                $page = 'error';
-                foreach ($docPrefixes as $prefix) {
-                    if (strpos($doc, $prefix) === 0 && strlen($doc) > strlen($prefix)) {
-                        $page = 'doc';
+            $view->baseKey = $key;
+            $view->base = $view->bases[$key];
+            $view->title = (string) ($view->base['label'] ?? $key);
+            $view->corpusUrl = $mode === 'multi' ? $view->homeUrl . rawurlencode($key) : $view->homeUrl;
+            $view->apiBase = rtrim($config['api'], '/') . '/' . rawurlencode($key) . '/';
+            $prefixes = $view->base['docprefix'] ?? '';
+            $view->docPrefixes = is_string($prefixes) && trim($prefixes) !== '' ? (preg_split('/\s+/u', trim($prefixes)) ?: []) : [];
+            $view->domains = $config['domains'][$key] ?? [];
+            $view->citationBase = $config['citationBase'][$key] ?? null;
+            $view->page = $route[1];
+            $view->doc = $route[2]['doc'] ?? '';
+            if ($view->page === 'shortdoc') {
+                $view->page = 'error';
+                foreach ($view->docPrefixes as $prefix) {
+                    if (strpos($view->doc, $prefix) === 0 && strlen($view->doc) > strlen($prefix)) {
+                        $view->page = 'doc';
                         break;
                     }
                 }
-                if ($page === 'error') {
+                if ($view->page === 'error') {
                     http_response_code(404);
-                    $title = 'Not found';
-                    $message = 'Unknown document.';
+                    $view->title = 'Not found';
+                    $view->message = 'Unknown document.';
                 }
             }
-            if (isset($tools[$page])) $activePage = $page;
+            if (isset($tools[$view->page])) $view->activePage = $view->page;
         }
     }
 }
-if ($page === 'error') unset($baseKey, $base);
-ob_start();
-require $pages . $page . '.php';
-$content = ob_get_clean();
-require __DIR__ . '/src/layout.php';
+if ($view->page === 'error') {
+    $view->baseKey = null;
+    $view->base = null;
+}
+$view->render($pages . $view->page . '.php');

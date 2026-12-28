@@ -1,11 +1,12 @@
 <?php declare(strict_types=1);
-$styles[] = 'alix-suggestions.css';
-$scripts[] = 'alix-query.js';
-$scripts[] = 'alix-suggestions.js';
-$styles[] = 'alix-search.css';
-$styles[] = 'alix-histo.css';
-$scripts[] = 'alix-search.js';
-$scripts[] = 'alix-snipcite.js';
+/** @var \Oeuvres\Alix\View $view */
+$view->styles[] = 'alix-suggestions.css';
+$view->scripts[] = 'alix-query.js';
+$view->scripts[] = 'alix-suggestions.js';
+$view->styles[] = 'alix-search.css';
+$view->styles[] = 'alix-histo.css';
+$view->scripts[] = 'alix-search.js';
+$view->scripts[] = 'alix-snipcite.js';
 
 ?>
 <div id="alix-search">
@@ -51,10 +52,10 @@ $scripts[] = 'alix-snipcite.js';
 
       <div id="alix-filter">
 
-        <?php if (!empty($domains)): ?>
+        <?php if (!empty($view->domains)): ?>
         <fieldset class="domains" id="domains-bar">
           <legend>Domaines</legend>
-          <?php foreach ($domains as $domain): ?>
+          <?php foreach ($view->domains as $domain): ?>
           <label class="domain">
             <input type="checkbox" form="alix-form" name="t" value="<?= htmlspecialchars($domain, ENT_QUOTES | ENT_SUBSTITUTE, 'UTF-8') ?>" />
             <span><?= htmlspecialchars($domain, ENT_QUOTES | ENT_SUBSTITUTE, 'UTF-8') ?></span>
