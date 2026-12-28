@@ -22,7 +22,7 @@ $view->formAutosubmit = true;
   </section></aside>
 <div id="alix-compass">
   <div class="results-options">
-    <?php Controls::terms(['output' => true, 'live' => true]); ?>
+    <?php Controls::terms(['live' => true]); ?>
     <?php Controls::slop(['live' => true]); ?>
     <label class="sort">
       <div>Filtre</div>

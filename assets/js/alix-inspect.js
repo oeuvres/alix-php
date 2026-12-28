@@ -44,7 +44,7 @@
     }
     p.set('terms', '20');
     p.set('q', value);
-    window.AlixSuggestions.describe(caption, label, chronological ? 'évolutions similaires' : 'voisins du modèle');
+    window.AlixSuggestions.describe(caption, label, chronological ? 'évolutions similaires' : 'voisins distributionnels');
     request.load(endpoint, p, {color});
   }
 
