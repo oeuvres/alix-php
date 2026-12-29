@@ -76,8 +76,6 @@ $view->scripts[] = 'alix-snipcite.js';
             <option value="date">date</option>
           </select>
         </label>
-        <?php Controls::docs(); ?>
-        <?php Controls::snippets(); ?>
       </div>
 
       <div id="alix-results" aria-live="polite"></div>

@@ -31,12 +31,11 @@ HTML
     {
         self::rangeControl(array_replace([
             'name' => 'ctx',
-            'label' => 'Avant/après',
+            'unit' => 'mots avant/après',
             'value' => 10,
             'min' => 0,
             'max' => 200,
             'presets' => [0, 5, 10, 20, 30, 40, 50, 100, 150, 200],
-            'unit' => 'mots',
             'hint' => <<<'HTML'
 <p>Nombre de mots affichés avant et après chaque extrait (<b><span data-value="ctx"></span></b> de chaque côté). Ce réglage ne modifie pas la distance autorisée entre les mots recherchés.</p>
 HTML
@@ -61,16 +60,13 @@ HTML
     {
         self::rangeControl(array_replace([
             'name' => 'slop',
-            'label' => 'Contexte',
+            'unit' => 'mots entre les occurrences',
             'value' => 30,
             'min' => 0,
             'max' => 200,
             'presets' => [0, 1, 2, 3, 5, 10, 15, 20, 30, 40, 50, 100, 200],
-            'unit' => 'mots',
             'hint' => <<<'HTML'
-<p>Dans la recherche, nombre maximal de positions libres entre les mots d’une requête de proximité. À 0, les mots doivent se suivre.</p>
-<p>Pour les cooccurrences, étendue du contexte autour des occurrences recherchées : <b>±<span data-value="slop"></span> mots</b>.</p>
-<p>Sur une carte sans requête, distance maximale entre les occurrences des deux mots d’une paire.</p>
+<p>Nombre maximal de mots séparant deux occurrences trouvées : <b><span data-value="slop"></span></b>. Les passages enchaînent les occurrences, tant qu’elles ne sont pas séparées par plus de mots.</p>
 HTML
         ], $options));
     }
@@ -125,10 +121,12 @@ HTML
     /**
      * Render a numeric field and its unnamed range proxy.
      *
-     * Required: name, label, value, min, max. Optional: id (defaults to name),
-     * step (1), presets (equidistant slider positions), unit, form
-     * (alix-form), output (read-only value display), live (debounced input
-     * autosubmit on forms opting in), hint (trusted author-written HTML).
+     * Required: name, value, min, max. Optional: id (defaults to name),
+     * label (including punctuation), step (1),
+     * presets (equidistant slider positions), unit, form (alix-form),
+     * live (debounced input autosubmit on forms opting in),
+     * hint (trusted author-written HTML).
+     * Without a label, unit becomes the label after the number input.
      * Within a hint, data-value="control-id" displays that input's live value.
      * Each id must be unique on the page.
      */
@@ -136,17 +134,19 @@ HTML
     {
         $o = $options + [
             'id' => $options['name'],
+            'label' => '',
             'step' => 1,
             'presets' => [],
             'unit' => '',
             'form' => 'alix-form',
-            'output' => false,
             'live' => false,
             'hint' => '',
         ];
         $id = self::e($o['id']);
         $name = self::e($o['name']);
         $label = self::e($o['label']);
+        $unit = self::e($o['unit']);
+        $ariaLabel = $label !== '' ? $label : ($unit !== '' ? $unit : $name);
         $value = self::e($o['value']);
         $form = self::e($o['form']);
         $bounds = ' min="' . self::e($o['min']) . '" max="' . self::e($o['max'])
@@ -154,23 +154,24 @@ HTML
         ?>
         <div class="range-control">
           <div class="range-control-label">
-            <label for="<?= $id ?><?= $o['output'] ? '-range' : '' ?>"><?= $label ?> :</label>
-            <input type="number" id="<?= $id ?>" name="<?= $name ?>" value="<?= $value ?>"<?= $bounds ?>
-              form="<?= $form ?>" size="3"<?= $o['live'] ? ' data-autosubmit="input"' : '' ?><?= $o['output'] ? ' hidden' : '' ?>>
-            <?php if ($o['output']): ?>
-            <output for="<?= $id ?>" id="<?= $id ?>-out"><?= $value ?></output>
+            <?php if ($label !== ''): ?>
+            <label for="<?= $id ?>"><?= $label ?></label>
             <?php endif; ?>
-            <?php if ($o['unit'] !== ''): ?>
-            <span><?= self::e($o['unit']) ?></span>
+            <input type="number" id="<?= $id ?>" name="<?= $name ?>" value="<?= $value ?>"<?= $bounds ?>
+              form="<?= $form ?>" size="3"<?= $o['live'] ? ' data-autosubmit="input"' : '' ?><?= $label === '' && $unit === '' ? ' aria-label="' . $ariaLabel . '"' : '' ?>>
+            <?php if ($unit !== '' && $label === ''): ?>
+            <label for="<?= $id ?>"><?= $unit ?></label>
+            <?php elseif ($unit !== ''): ?>
+            <span><?= $unit ?></span>
             <?php endif; ?>
             <?php if ($o['hint'] !== ''): ?>
             <button type="button" class="control-hint-button" id="<?= $id ?>-hint-button"
-              data-hint="<?= $id ?>-hint" aria-label="Information : <?= $label ?>"
-              aria-expanded="false" aria-controls="alix-control-hint">i</button>
-            <template id="<?= $id ?>-hint"><?= $o['hint'] ?></template>
+              popovertarget="<?= $id ?>-hint" aria-label="Information : <?= $ariaLabel ?>">i</button>
+            <div id="<?= $id ?>-hint" popover="auto" class="control-hint-panel"
+              role="region" aria-labelledby="<?= $id ?>-hint-button"><?= $o['hint'] ?></div>
             <?php endif; ?>
           </div>
-          <input type="range" id="<?= $id ?>-range" data-for="<?= $id ?>" aria-label="<?= $label ?>"
+          <input type="range" id="<?= $id ?>-range" data-for="<?= $id ?>" aria-label="<?= $ariaLabel ?>"
             value="<?= $value ?>"<?= $bounds ?><?= $o['presets'] ? ' list="' . $id . '-values"' : '' ?>>
           <?php if ($o['presets']): ?>
           <datalist id="<?= $id ?>-values">

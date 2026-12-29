@@ -194,93 +194,85 @@
   }
 
   /**
-   * One contextual hint, rendered outside the tool panels so overflow and
-   * sticky positioning cannot clip it. Template HTML is authored in PHP;
-   * dynamic values are inserted as text, never as HTML.
+   * Native popovers: hover/focus opens a transient hint, while the button
+   * retains its native click/tap action. Leave time to cross the small gap
+   * between the button and the hint. Escape and light dismissal are native.
    */
   function initHints() {
-    if (!document.querySelector("button[data-hint]")) return;
-    const panel = document.createElement("div");
-    panel.id = "alix-control-hint";
-    panel.className = "control-hint-panel";
-    panel.setAttribute("role", "region");
-    panel.tabIndex = -1;
-    panel.hidden = true;
-    document.body.append(panel);
-    let trigger = null;
+    for (const button of document.querySelectorAll("button.control-hint-button[popovertarget]")) {
+      const panel = document.getElementById(button.getAttribute("popovertarget"));
+      if (!panel || typeof panel.showPopover !== "function") continue;
 
-    function syncValues() {
-      if (!trigger) return;
-      for (const slot of panel.querySelectorAll("[data-value]")) {
-        const control = document.getElementById(slot.dataset.value);
-        if (control && "value" in control) slot.textContent = control.value;
+      const isOpen = () => panel.matches(":popover-open");
+      let timer;
+      let transient = false;
+      const syncValues = () => {
+        for (const slot of panel.querySelectorAll("[data-value]")) {
+          const control = document.getElementById(slot.dataset.value);
+          if (control && "value" in control) slot.textContent = control.value;
+        }
+      };
+      const open = delay => {
+        clearTimeout(timer);
+        if (!isOpen()) timer = setTimeout(() => {
+          transient = true;
+          // Use the declarative invoker, including its implicit CSS anchor.
+          button.click();
+        }, delay);
+      };
+      const close = () => {
+        clearTimeout(timer);
+        if (!transient || !isOpen()) return;
+        timer = setTimeout(() => {
+          if (!button.matches(":hover, :focus-visible") &&
+              !panel.matches(":hover, :focus-within") && isOpen()) panel.hidePopover();
+        }, 250);
+      };
+
+      button.addEventListener("pointerenter", event => {
+        if (event.pointerType === "mouse" || event.pointerType === "pen") open(180);
+      });
+      button.addEventListener("pointerleave", close);
+      // Cancel a pending hover opening before a real click/tap.
+      button.addEventListener("pointerdown", () => clearTimeout(timer));
+      button.addEventListener("focusin", () => {
+        if (button.matches(":focus-visible")) open(0);
+      });
+      button.addEventListener("focusout", close);
+      panel.addEventListener("pointerenter", () => clearTimeout(timer));
+      panel.addEventListener("pointerleave", close);
+      panel.addEventListener("focusin", () => clearTimeout(timer));
+      panel.addEventListener("focusout", close);
+      panel.addEventListener("beforetoggle", event => {
+        clearTimeout(timer);
+        if (event.newState === "open") syncValues();
+        else transient = false;
+      });
+      for (const event of ["input", "change", "urlchange"]) {
+        document.addEventListener(event, () => { if (isOpen()) syncValues(); });
+      }
+
+      // Popover arrived before CSS anchor positioning. Retain adjacent
+      // placement in browsers supporting the former but not the latter.
+      if (!CSS.supports("position-area: bottom span-all")) {
+        const position = () => {
+          if (!isOpen()) return;
+          const rect = button.getBoundingClientRect();
+          const gap = 4;
+          const below = innerHeight - rect.bottom - 2 * gap;
+          const above = rect.top - 2 * gap;
+          const useAbove = below < panel.scrollHeight && above > below;
+          panel.style.maxHeight = Math.max(0, useAbove ? above : below) + "px";
+          panel.style.left = Math.max(gap, Math.min(rect.left, innerWidth - panel.offsetWidth - gap)) + "px";
+          panel.style.top = (useAbove ? rect.top - panel.offsetHeight - gap : rect.bottom + gap) + "px";
+          panel.style.right = panel.style.bottom = "auto";
+          panel.style.margin = "0";
+        };
+        panel.addEventListener("toggle", position);
+        window.addEventListener("resize", position);
+        window.addEventListener("scroll", position, true);
       }
     }
-
-    function position() {
-      if (!trigger) return;
-      const rect = trigger.getBoundingClientRect();
-      const gap = 8;
-      if (rect.bottom < 0 || rect.top > window.innerHeight) {
-        close();
-        return;
-      }
-      const below = window.innerHeight - rect.bottom - 2 * gap;
-      const above = rect.top - 2 * gap;
-      const useAbove = below < panel.scrollHeight && above > below;
-      panel.style.maxHeight = Math.max(0, useAbove ? above : below) + "px";
-      panel.style.left = Math.max(gap, Math.min(rect.left,
-        window.innerWidth - panel.offsetWidth - gap)) + "px";
-      panel.style.top = (useAbove ? rect.top - panel.offsetHeight - gap
-        : rect.bottom + gap) + "px";
-    }
-
-    function close(restoreFocus = false) {
-      if (!trigger) return;
-      const previous = trigger;
-      trigger.setAttribute("aria-expanded", "false");
-      panel.hidden = true;
-      panel.replaceChildren();
-      trigger = null;
-      if (restoreFocus) previous.focus();
-    }
-
-    document.addEventListener("click", event => {
-      const button = event.target.closest?.("button[data-hint]");
-      if (!button) {
-        if (!panel.contains(event.target)) close();
-        return;
-      }
-      if (button === trigger) {
-        close(true);
-        return;
-      }
-      const template = document.getElementById(button.dataset.hint);
-      if (!(template instanceof HTMLTemplateElement)) return;
-      close();
-      trigger = button;
-      trigger.setAttribute("aria-expanded", "true");
-      panel.setAttribute("aria-labelledby", button.id);
-      panel.replaceChildren(template.content.cloneNode(true));
-      syncValues();
-      panel.hidden = false;
-      position();
-      if (trigger) panel.focus({ preventScroll: true });
-    });
-    document.addEventListener("keydown", event => {
-      if (trigger && event.key === "Escape") {
-        event.preventDefault();
-        close(true);
-      }
-    });
-    document.addEventListener("focusin", event => {
-      if (trigger && event.target !== trigger && !panel.contains(event.target)) close();
-    });
-    for (const event of ["input", "change", "urlchange"]) {
-      document.addEventListener(event, syncValues);
-    }
-    window.addEventListener("resize", position);
-    window.addEventListener("scroll", position, true);
   }
 
   /** Transfer only the parameters declared by the application header. */
