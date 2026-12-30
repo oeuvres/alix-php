@@ -74,6 +74,7 @@
 #alix-results {
   padding: 1rem clamp(0.5rem, 3vw, 3rem);
   min-height: 50vh;
+  scroll-margin-top: calc(var(--alix-header-offset, var(--header-height)) + .75rem);
   background-color: var(--md-sys-color-surface);
 }
 

@@ -44,7 +44,7 @@
   color: var(--md-sys-color-on-surface);
   font-size: .86rem;
 }
-.biblio-heading, .biblio-pager {
+.biblio-heading {
   display: flex;
   align-items: center;
   gap: .6rem;
@@ -97,8 +97,6 @@
 .biblio-sort:hover { text-decoration: underline; }
 .biblio-table [aria-sort="ascending"] .biblio-sort::after { content: " ↑"; }
 .biblio-table [aria-sort="descending"] .biblio-sort::after { content: " ↓"; }
-.biblio-pager { justify-content: flex-end; font-variant-numeric: tabular-nums; }
-.biblio-pager button { min-width: 1.8rem; min-height: 1.8rem; }
 .biblio-empty { padding: .5rem; }
 
 .biblio-reference .smallcaps { font-variant: small-caps; }

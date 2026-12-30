@@ -6,6 +6,10 @@
   const yearBar = document.getElementById("year-bar");
   const q = document.getElementById("alix-q");
   const results = document.getElementById("alix-results");
+  const pager = document.getElementById("alix-results-pager");
+  const prevPage = pager?.querySelector("[data-page='prev']");
+  const nextPage = pager?.querySelector("[data-page='next']");
+  const pageStatus = pager?.querySelector("[role='status']");
   const submit = document.getElementById("alix-submit");
   const reset = document.getElementById("alix-reset");
   const domainsBar = document.getElementById("domains-bar");
@@ -17,6 +21,8 @@
   if (!form || !q || !results || !window.ALIX_BASE) return;
   const ALIX_BASE = new URL(window.ALIX_BASE, document.baseURI).href.replace(/\/?$/, "/");
 
+  const ROWS = 100;
+  const MAX_ROWS = 10000;
   const RESULT_OPTION_SELECTOR = [
     "select[name='sort']",
     "input[name='docs']",
@@ -57,6 +63,8 @@
   let chronoCtrl = null;
   let chronoTimer = 0;
   let resultsCtrl = null;
+  let pageParams = null;
+  let nextOffset = null;
   const {normalizeQuery, watchCaret} = window.AlixQuery;
   let completing = false;
   const termRequest = window.AlixSuggestions.requester(termsTbody, word => {
@@ -113,6 +121,11 @@
       initTermListOptions();
       initReset();
       initForm();
+      prevPage?.addEventListener("click", () => {
+        if (pageParams) goToPage(Math.max(0,
+          Number(pageParams.get("from")) - Number(pageParams.get("rows"))));
+      });
+      nextPage?.addEventListener("click", () => goToPage(nextOffset));
 
       scheduleTermsFetch(false);
       scheduleChronoFetch();
@@ -284,18 +297,6 @@
       for (const attribute of ["href", "data-href"]) {
         const value = element.getAttribute(attribute);
         if (!value) continue;
-        if (attribute === "href" && value.startsWith("?")) {
-          const pagination = new URL(value, location.href);
-          if (pagination.searchParams.has("from")) {
-            const current = locationParamsFromControls();
-            for (const key of new Set(pagination.searchParams.keys())) {
-              current.delete(key);
-              for (const entry of pagination.searchParams.getAll(key)) current.append(key, entry);
-            }
-            element.setAttribute(attribute, paramsSuffix(current) + pagination.hash);
-          }
-          continue;
-        }
         if (/^(?:[a-z][a-z0-9+.-]*:|[/?#])/i.test(value)) continue;
         const match = /^([^?#]+)(.*)$/.exec(value);
         if (!match || /\//.test(match[1]) || [".", ".."].includes(match[1])) continue;
@@ -522,30 +523,97 @@
   }
 
   /**
-   * Fetches results.html and streams it into #alix-results.
+   * Displays the current page interval and uses the servlet continuation as
+   * the authority for whether another page exists (including ranking limits).
+   * The first statshits paragraph supplies the exact total; the last is time.
    */
-  async function loadResults() {
-    if (!results) return;
+  function renderPager(p) {
+    const continuation = results.querySelector(".next-results");
+    const link = continuation?.querySelector("a[data-from]");
+    const from = Number(p.get("from"));
+    const count = results.querySelectorAll(":scope > article.result").length;
+    const match = results.querySelector(":scope > p.statshits")?.textContent
+      .match(/^\s*(\d+)(?:\s*\/\s*(\d+))?(?:\s|$)/);
+    const total = match ? Number(match[2] ?? match[1]) : null;
+    const offset = Number(link?.dataset.from);
+    nextOffset = Number.isSafeInteger(offset) && offset > from && offset <= 2147483647
+      ? offset : null;
 
+    // Keep the effective options transmitted by the servlet (e.g. idfexp
+    // and snippets, which may have come from cookies) for further pages.
+    pageParams = new URLSearchParams(p);
+    if (nextOffset !== null && link.getAttribute("href")?.startsWith("?")) {
+      const effective = new URLSearchParams(link.getAttribute("href"));
+      for (const name of new Set(effective.keys())) {
+        if (name === "from") continue;
+        pageParams.delete(name);
+        for (const value of effective.getAll(name)) pageParams.append(name, value);
+      }
+    }
+    if (!pager) return;
+    continuation?.remove();
+    prevPage.disabled = from === 0;
+    nextPage.disabled = nextOffset === null;
+    const first = count ? from + 1 : 0;
+    const last = count ? from + count : 0;
+    pageStatus.textContent = `${formatInt.format(first)}–${formatInt.format(last)}`
+      + (total === null ? "" : ` / ${formatInt.format(total)}`);
+    if (count && nextOffset === null && total !== null && from + count < total) {
+      pageStatus.textContent += " (limite atteinte)";
+    }
+    pager.hidden = from === 0 && nextOffset === null
+      && (total === null || count >= total);
+  }
+
+  /**
+   * Navigates within the committed search, not an unsubmitted query draft.
+   * The browser URL records the page, while terms and chronology stay put.
+   */
+  function goToPage(offset) {
+    if (!pageParams || !Number.isSafeInteger(offset) || offset < 0
+        || offset === Number(pageParams.get("from"))) return;
+    const p = new URLSearchParams(pageParams);
+    p.set("from", String(offset));
+    const locationParams = new URLSearchParams(location.search);
+    if (offset) locationParams.set("from", String(offset));
+    else locationParams.delete("from");
+    history.pushState(null, "", location.pathname + paramsSuffix(locationParams) + location.hash);
+    form.dispatchEvent(new CustomEvent("urlchange", {
+      bubbles: true, detail: { url: new URL(location.href) }
+    }));
+    loadResults(p, true);
+  }
+
+  /**
+   * Fetches one results.html page and streams it into #alix-results.
+   * Pagination is enabled only after a complete, successful response.
+   */
+  async function loadResults(p = paramsFromControls(), scroll = false) {
     if (resultsCtrl) resultsCtrl.abort();
     const controller = resultsCtrl = new AbortController();
-
-    const p = paramsFromControls();
     const url = ALIX_BASE + "results.html" + paramsSuffix(p);
 
+    pageParams = null;
+    nextOffset = null;
+    if (pager) pager.hidden = true;
     results.replaceChildren();
     results.setAttribute("aria-busy", "true");
     if (submit) submit.disabled = true;
 
+    if (scroll) {
+      results.focus({ preventScroll: true });
+      results.scrollIntoView({ block: "start" });
+    }
     try {
       const r = await fetch(url, {
         signal: controller.signal,
       });
       if (!r.ok) throw new Error("HTTP " + r.status);
       await streamHtmlInto(results, r, controller.signal);
+      if (!controller.signal.aborted) renderPager(p);
     }
     catch (err) {
-      if (err.name !== "AbortError") {
+      if (!controller.signal.aborted && err.name !== "AbortError") {
         results.textContent = "Erreur de recherche.";
         console.error("[alix-search] results failed:", err);
       }
@@ -588,7 +656,7 @@
   function onTermListOptionChange() {
     if (updatingControls) return;
 
-    writeLocationFromControls(false);
+    writeLocationFromControls(false, true);
     scheduleTermsFetch(false);
   }
 
@@ -636,8 +704,11 @@
     if (query) p.set("q", query);
     appendFilters(p);
     appendResultOptions(p);
-    const from = new URLSearchParams(location.search).get("from");
-    if (from !== null && /^\d+$/.test(from)) p.set("from", from);
+    const locationParams = new URLSearchParams(location.search);
+    p.delete("docs");
+    p.set("rows", String(pageSize(locationParams)));
+    const from = Number(locationParams.get("from"));
+    p.set("from", String(Number.isSafeInteger(from) && from > 0 && from <= 2147483647 ? from : 0));
 
     return p;
   }
@@ -657,8 +728,18 @@
     appendFilters(p);
     appendResultOptions(p, true);
     appendTermListOptions(p, true);
+    const rows = pageSize(new URLSearchParams(location.search));
+    if (rows !== ROWS) p.set("rows", String(rows));
 
     return p;
+  }
+
+  /**
+   * Uses a fixed default page size and accepts explicit rows/legacy docs URLs.
+   */
+  function pageSize(p) {
+    const rows = Number(p.get("rows") ?? p.get("docs"));
+    return Number.isSafeInteger(rows) && rows > 0 ? Math.min(rows, MAX_ROWS) : ROWS;
   }
 
   /**
@@ -728,7 +809,8 @@
         return;
       }
 
-      const value = p.get(control.name);
+      const value = control.name === "sort" && p.get("sort") === "docs"
+        ? "score" : p.get(control.name);
 
       if (
         control.matches(
@@ -1084,7 +1166,9 @@
    */
   async function streamHtmlInto(target, response, signal) {
     if (!response.body) {
-      appendHtml(target, await response.text());
+      const html = await response.text();
+      if (signal.aborted) throw new DOMException("Aborted", "AbortError");
+      appendHtml(target, html);
       return;
     }
 
@@ -1152,10 +1236,15 @@
    * Serialises current controls into the URL unless it is already current.
    *
    * @param {boolean} pushHistory
+   * @param {boolean} [termsOnly=false] preserve the committed search and page
    * @returns {boolean} true when the URL was changed
    */
-  function writeLocationFromControls(pushHistory) {
-    const p = locationParamsFromControls();
+  function writeLocationFromControls(pushHistory, termsOnly = false) {
+    const p = termsOnly ? new URLSearchParams(location.search) : locationParamsFromControls();
+    if (termsOnly) {
+      termListOptionControls().forEach(control => p.delete(control.name));
+      appendTermListOptions(p, true);
+    }
     const url = location.pathname
       + paramsSuffix(p)
       + location.hash;

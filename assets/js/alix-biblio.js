@@ -28,7 +28,8 @@
   const status = element(header,'span','biblio-status');
   status.setAttribute('role','status');
   const wrap = element(root,'div','biblio-scroll');
-  const pager = element(root,'div','biblio-pager');
+  const pager = element(root,'div','alix-pager biblio-pager');
+  pager.hidden = true;
 
   function element(parent, tag, className = '', text = null) {
     const node = document.createElement(tag);
@@ -125,6 +126,7 @@
     wrap.inert=false; pager.inert=false;
     wrap.replaceChildren();
     pager.replaceChildren();
+    pager.hidden = true;
     if (error || !data) {
       status.textContent = error ? msg.error : '';
       return;
@@ -192,6 +194,8 @@
       label.scope='row'; label.colSpan=hasByline?3:2;
       for (const count of data.totals) element(foot,'td','biblio-num',int.format(count));
     }
+    if (data.from===0 && data.rows.length>=data.totalRows) return;
+    pager.hidden = false;
     const prev=element(pager,'button','','‹');
     prev.type='button'; prev.title=msg.prev; prev.setAttribute('aria-label',msg.prev);
     prev.disabled=data.from===0;

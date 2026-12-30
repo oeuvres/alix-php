@@ -78,7 +78,12 @@ $view->scripts[] = 'alix-snipcite.js';
         </label>
       </div>
 
-      <div id="alix-results" aria-live="polite"></div>
+      <div id="alix-results" aria-live="polite" tabindex="-1"></div>
+      <nav id="alix-results-pager" class="alix-pager" aria-label="Pagination des résultats" hidden>
+        <button type="button" data-page="prev" title="Précédent" aria-label="Précédent">‹</button>
+        <span role="status"></span>
+        <button type="button" data-page="next" title="Suivant" aria-label="Suivant">›</button>
+      </nav>
       <noscript>JavaScript est nécessaire pour la recherche.</noscript>
 
     </section>
