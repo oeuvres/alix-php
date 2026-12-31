@@ -11,13 +11,13 @@
   const MESSAGES = {
     fr: {all:'Tout le corpus', year:'Année', byline:'Auteur', title:'Texte',
       words:'Mots', texts:'textes', total:'Total des occurrences', loading:'Chargement…',
-      empty:'Aucun texte', error:'Bibliographie indisponible', prev:'Précédent',
-      next:'Suivant', sort:'Trier cette page', measure:'Occurrences',
+      empty:'Aucun texte', error:'Bibliographie indisponible', first:'Première page', prev:'Page précédente',
+      next:'Page suivante', last:'Dernière page', sort:'Trier cette page', measure:'Occurrences',
       ppm:'Occurrences par million de mots', scale:'Couleur relative au maximum de chaque colonne sur cette page'},
     en: {all:'Whole corpus', year:'Year', byline:'Author', title:'Text',
       words:'Words', texts:'texts', total:'Total occurrences', loading:'Loading…',
-      empty:'No documents', error:'Bibliography unavailable', prev:'Previous',
-      next:'Next', sort:'Sort this page', measure:'Occurrences',
+      empty:'No documents', error:'Bibliography unavailable', first:'First page', prev:'Previous page',
+      next:'Next page', last:'Last page', sort:'Sort this page', measure:'Occurrences',
       ppm:'Occurrences per million words', scale:'Color relative to each column maximum on this page'}
   };
 
@@ -28,7 +28,7 @@
   const status = element(header,'span','biblio-status');
   status.setAttribute('role','status');
   const wrap = element(root,'div','biblio-scroll');
-  const pager = element(root,'div','alix-pager biblio-pager');
+  const pager = element(root,'footer','biblio-pager');
   pager.hidden = true;
 
   function element(parent, tag, className = '', text = null) {
@@ -196,15 +196,28 @@
     }
     if (data.from===0 && data.rows.length>=data.totalRows) return;
     pager.hidden = false;
-    const prev=element(pager,'button','','‹');
-    prev.type='button'; prev.title=msg.prev; prev.setAttribute('aria-label',msg.prev);
-    prev.disabled=data.from===0;
-    prev.addEventListener('click',()=>load(Math.max(0,data.from-(state.year===null?ROWS:DATED_ROWS))));
-    element(pager,'span','',`${int.format(data.from+1)}–${int.format(data.from+data.rows.length)} / ${int.format(data.totalRows)}`);
-    const next=element(pager,'button','','›');
-    next.type='button'; next.title=msg.next; next.setAttribute('aria-label',msg.next);
-    next.disabled=data.next===null;
-    next.addEventListener('click',()=>load(data.next));
+    pager.dataset.unit = 'docs';
+    const bar = element(pager,'div','results-bar');
+    const count = element(bar,'p','results-count');
+    element(count,'span','range',`${int.format(data.from+1)}–${int.format(data.from+data.rows.length)}`);
+    count.append(' / ');
+    element(count,'span','total',int.format(data.totalRows));
+    const nav = element(bar,'nav','pagination');
+    nav.setAttribute('aria-label','Pagination');
+    const rowsPerPage = state.year===null?ROWS:DATED_ROWS;
+    const last = Math.floor((data.totalRows-1)/rowsPerPage)*rowsPerPage;
+    function page(name, glyph, offset, disabled) {
+      const button = element(nav,'button','',glyph);
+      button.type='button'; button.dataset.page=name;
+      button.title=msg[name]; button.setAttribute('aria-label',msg[name]);
+      button.disabled=disabled;
+      button.addEventListener('click',()=>load(offset));
+    }
+    page('first','│◁',0,data.from===0);
+    page('prev','‹',Math.max(0,data.from-rowsPerPage),data.from===0);
+    element(nav,'span','current-page',`${int.format(Math.floor(data.from/rowsPerPage)+1)} / ${int.format(last/rowsPerPage+1)}`);
+    page('next','›',data.next,data.next===null);
+    page('last','▷│',last,data.next===null);
   }
 
   async function load(offset = 0) {

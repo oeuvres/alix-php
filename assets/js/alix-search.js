@@ -6,10 +6,6 @@
   const yearBar = document.getElementById("year-bar");
   const q = document.getElementById("alix-q");
   const results = document.getElementById("alix-results");
-  const pager = document.getElementById("alix-results-pager");
-  const prevPage = pager?.querySelector("[data-page='prev']");
-  const nextPage = pager?.querySelector("[data-page='next']");
-  const pageStatus = pager?.querySelector("[role='status']");
   const submit = document.getElementById("alix-submit");
   const reset = document.getElementById("alix-reset");
   const domainsBar = document.getElementById("domains-bar");
@@ -63,8 +59,6 @@
   let chronoCtrl = null;
   let chronoTimer = 0;
   let resultsCtrl = null;
-  let pageParams = null;
-  let nextOffset = null;
   const {normalizeQuery, watchCaret} = window.AlixQuery;
   let completing = false;
   const termRequest = window.AlixSuggestions.requester(termsTbody, word => {
@@ -121,11 +115,7 @@
       initTermListOptions();
       initReset();
       initForm();
-      prevPage?.addEventListener("click", () => {
-        if (pageParams) goToPage(Math.max(0,
-          Number(pageParams.get("from")) - Number(pageParams.get("rows"))));
-      });
-      nextPage?.addEventListener("click", () => goToPage(nextOffset));
+      results.addEventListener("click", goToPage);
 
       scheduleTermsFetch(false);
       scheduleChronoFetch();
@@ -310,13 +300,32 @@
   }
 
   function appendHtml(target, html) {
-    if (typeof window.ALIX_DOCUMENT_URL !== "function") {
-      target.insertAdjacentHTML("beforeend", html);
-      return;
-    }
     const template = document.createElement("template");
     template.innerHTML = html;
     rewriteDocumentLinks(template.content);
+    // Keep the servlet query for AJAX, and expose a host-page URL for
+    // opening links in another tab. Labels are a client-side concern.
+    const labels = document.documentElement.lang.startsWith("fr")
+      ? {first: "Première page", prev: "Page précédente", next: "Page suivante", last: "Dernière page"}
+      : {first: "First page", prev: "Previous page", next: "Next page", last: "Last page"};
+    for (const nav of template.content.querySelectorAll("nav.pagination")) {
+      nav.setAttribute("aria-label", "Pagination");
+      for (const control of nav.querySelectorAll("a[rel], [data-page]")) {
+        const label = labels[control.getAttribute("rel") || control.dataset.page];
+        if (label) {
+          control.title = label;
+          control.setAttribute("aria-label", label);
+        }
+        const href = control.getAttribute("href");
+        if (!href?.startsWith("?")) continue;
+        control.dataset.query = href;
+        const params = new URLSearchParams(location.search);
+        const offset = new URLSearchParams(href).get("from");
+        if (offset === "0") params.delete("from");
+        else params.set("from", offset);
+        control.setAttribute("href", location.pathname + paramsSuffix(params) + location.hash);
+      }
+    }
     target.append(template.content);
   }
 
@@ -523,60 +532,19 @@
   }
 
   /**
-   * Displays the current page interval and uses the servlet continuation as
-   * the authority for whether another page exists (including ranking limits).
-   * The first statshits paragraph supplies the exact total; the last is time.
+   * Follows a server-generated page link without reloading the other tools.
+   * The link retains the committed search, not an unsubmitted query draft.
    */
-  function renderPager(p) {
-    const continuation = results.querySelector(".next-results");
-    const link = continuation?.querySelector("a[data-from]");
-    const from = Number(p.get("from"));
-    const count = results.querySelectorAll(":scope > article.result").length;
-    const match = results.querySelector(":scope > p.statshits")?.textContent
-      .match(/^\s*(\d+)(?:\s*\/\s*(\d+))?(?:\s|$)/);
-    const total = match ? Number(match[2] ?? match[1]) : null;
-    const offset = Number(link?.dataset.from);
-    nextOffset = Number.isSafeInteger(offset) && offset > from && offset <= 2147483647
-      ? offset : null;
-
-    // Keep the effective options transmitted by the servlet (e.g. idfexp
-    // and snippets, which may have come from cookies) for further pages.
-    pageParams = new URLSearchParams(p);
-    if (nextOffset !== null && link.getAttribute("href")?.startsWith("?")) {
-      const effective = new URLSearchParams(link.getAttribute("href"));
-      for (const name of new Set(effective.keys())) {
-        if (name === "from") continue;
-        pageParams.delete(name);
-        for (const value of effective.getAll(name)) pageParams.append(name, value);
-      }
-    }
-    if (!pager) return;
-    continuation?.remove();
-    prevPage.disabled = from === 0;
-    nextPage.disabled = nextOffset === null;
-    const first = count ? from + 1 : 0;
-    const last = count ? from + count : 0;
-    pageStatus.textContent = `${formatInt.format(first)}–${formatInt.format(last)}`
-      + (total === null ? "" : ` / ${formatInt.format(total)}`);
-    if (count && nextOffset === null && total !== null && from + count < total) {
-      pageStatus.textContent += " (limite atteinte)";
-    }
-    pager.hidden = from === 0 && nextOffset === null
-      && (total === null || count >= total);
-  }
-
-  /**
-   * Navigates within the committed search, not an unsubmitted query draft.
-   * The browser URL records the page, while terms and chronology stay put.
-   */
-  function goToPage(offset) {
-    if (!pageParams || !Number.isSafeInteger(offset) || offset < 0
-        || offset === Number(pageParams.get("from"))) return;
-    const p = new URLSearchParams(pageParams);
-    p.set("from", String(offset));
+  function goToPage(event) {
+    const link = event.target.closest("nav.pagination a[data-query]");
+    if (!link || event.defaultPrevented || event.button !== 0
+        || event.ctrlKey || event.metaKey || event.shiftKey || event.altKey) return;
+    event.preventDefault();
+    const p = new URLSearchParams(link.dataset.query);
     const locationParams = new URLSearchParams(location.search);
-    if (offset) locationParams.set("from", String(offset));
-    else locationParams.delete("from");
+    const offset = p.get("from");
+    if (offset === "0") locationParams.delete("from");
+    else locationParams.set("from", offset);
     history.pushState(null, "", location.pathname + paramsSuffix(locationParams) + location.hash);
     form.dispatchEvent(new CustomEvent("urlchange", {
       bubbles: true, detail: { url: new URL(location.href) }
@@ -586,16 +554,13 @@
 
   /**
    * Fetches one results.html page and streams it into #alix-results.
-   * Pagination is enabled only after a complete, successful response.
+   * The header navigation is available as soon as it arrives.
    */
   async function loadResults(p = paramsFromControls(), scroll = false) {
     if (resultsCtrl) resultsCtrl.abort();
     const controller = resultsCtrl = new AbortController();
     const url = ALIX_BASE + "results.html" + paramsSuffix(p);
 
-    pageParams = null;
-    nextOffset = null;
-    if (pager) pager.hidden = true;
     results.replaceChildren();
     results.setAttribute("aria-busy", "true");
     if (submit) submit.disabled = true;
@@ -610,7 +575,6 @@
       });
       if (!r.ok) throw new Error("HTTP " + r.status);
       await streamHtmlInto(results, r, controller.signal);
-      if (!controller.signal.aborted) renderPager(p);
     }
     catch (err) {
       if (!controller.signal.aborted && err.name !== "AbortError") {

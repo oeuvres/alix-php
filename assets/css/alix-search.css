@@ -75,13 +75,13 @@
   padding: 1rem clamp(0.5rem, 3vw, 3rem);
   min-height: 50vh;
   scroll-margin-top: calc(var(--alix-header-offset, var(--header-height)) + .75rem);
-  background-color: var(--md-sys-color-surface);
 }
 
 .result {
   margin-bottom: 0.5rem;
   padding: 0;
   border-radius: 0.5rem;
+  border: 1px solid var(--md-sys-color-on-primary);
   background: var(--md-sys-color-surface-container);
 }
 

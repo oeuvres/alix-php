@@ -712,13 +712,65 @@ meter::-moz-meter-bar { background: var(--track-fill); border-radius: .2rem; }
 }
 
 /* Result and bibliography pagination. */
-.alix-pager {
-  display: flex;
-  align-items: center;
-  justify-content: flex-end;
-  gap: .6rem;
-  padding: .25rem .6rem;
-  font-size: .86rem;
+.results-header, .results-footer, .biblio-pager {
+  padding: .35rem .6rem;
   font-variant-numeric: tabular-nums;
 }
-.alix-pager button { min-width: 1.8rem; min-height: 1.8rem; }
+.results-bar {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  flex-wrap: wrap;
+  gap: .4rem 1rem;
+}
+.results-count { margin: 0; }
+[data-unit="docs"] .results-count::before { content: "Texts "; }
+[data-unit="snippets"] .results-count::before { content: "Excerpts "; }
+[data-unit="docs"]:lang(fr) .results-count::before { content: "Textes "; }
+[data-unit="snippets"]:lang(fr) .results-count::before { content: "Extraits "; }
+.doc-count::after { content: " texts"; }
+.doc-count:lang(fr)::after { content: " textes"; }
+[data-total-docs="1"] .doc-count::after { content: " text"; }
+[data-total-docs="1"] .doc-count:lang(fr)::after { content: " texte"; }
+.pagination {
+  display: inline-flex;
+  align-items: center;
+  gap: .15rem;
+  margin-inline-start: auto;
+  padding: .15rem;
+  border: 1px solid var(--md-sys-color-outline-variant);
+  border-radius: .85rem;
+  background: var(--md-sys-color-surface-container);
+  white-space: nowrap;
+}
+.pagination > :is(a, button, .disabled) {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  min-width: 2rem;
+  min-height: 2rem;
+  padding: 0 .25rem;
+  border: 0;
+  border-radius: var(--md-sys-shape-corner-small);
+  background: transparent;
+  color: var(--md-sys-color-on-surface);
+  font: inherit;
+  font-size: 1.25rem;
+  line-height: 1;
+  text-decoration: none;
+}
+.pagination > :is(a, button:enabled):hover {
+  background: var(--md-sys-color-surface-container-high);
+  text-decoration: none;
+}
+.pagination > :is(.disabled, button:disabled) { opacity: .4; }
+.pagination .current-page { padding: 0 .5rem; }
+.results-time { display: block; opacity: .7; text-align: end; }
+.results-limited::after {
+  display: block;
+  font-size: .85rem;
+  content: "Navigation limited to the first " attr(data-max-result-window) " results.";
+}
+.results-limited:lang(fr)::after {
+  content: "Navigation limitée aux " attr(data-max-result-window) " premiers résultats.";
+}
