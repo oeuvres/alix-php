@@ -654,6 +654,7 @@ meter::-moz-meter-bar { background: var(--track-fill); border-radius: .2rem; }
 .select-control > select {
   margin-top: 3px;
   max-width: 100%;
+  field-sizing: content;
 }
 
 .control-hint-button {

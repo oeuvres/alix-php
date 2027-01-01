@@ -100,7 +100,7 @@ HTML
             'hint' => <<<'HTML'
 <p>Choix de l’ordre de tri des résultats :</p>
 <ul>
-  <li><b>Passages</b>. Le score est calculé sur les mots de chaque passage (mots avant, après, et entre les occurrences). Chaque mot a un score de spécificité relativement à la totalité de l’œuvre. Plus un passage contient des mots calculés comme <i>significatifs</i>, plus le score du passage est élevé. Cette métrique est proposée pour retrouver des passages spécialement sémantiques avec une densité importante de concepts autour des mots de la requête.</li>
+  <li><b>Passages</b>. Le score est calculé sur les mots de chaque passage (mots avant, après, et entre les occurrences trouvées). Chaque mot a un score de spécificité relativement à la totalité de l’œuvre. Plus un passage contient des mots calculés comme <i>significatifs</i>, plus le score du passage est élevé. Cette métrique est proposée pour retrouver des passages spécialement sémantiques avec une densité importante de concepts autour des mots de la requête.</li>
   <li><b>textes</b>. Ce score de pertinence conventionnel (BM25) calcule une distance entre les mots de la requêtes et tout le contenu des textes. Cette métrique est prposée pour retrouver les textes les plus pertinents pour la requête.</li>
   <li><b>date</b>. Les textes suivent l’ordre chronologique.</li>
 </ul>
@@ -118,7 +118,7 @@ HTML
             'max' => 1,
             'step' => 0.1,
             'hint' => <<<'HTML'
-<p>Les mots <i>spécifiques</i> sont calculés sur la totalité des mots sélectionnés autour des occurrences de la requête. </p>
+<p>Les mots <i>spécifiques</i> sont extraits de la sélection que produit la requête. </p>
 <ul>
   <li><b>0</b>. Les mots les plus fréquents dans la sélection, rangés en ordre de fréquence décroissante.</li>
   <li><b>0,5</b>. Entre fréquences relatives et exclusives, mots rangés selon un score de spécificité (SimpleRidf). La formule est conçue pour relever les mots les plus <i>significatifs</i>, ni trop fréquents dans le reste du corpus (0), ni trop rares et particuliers à cette sélection (1).</li>
@@ -145,25 +145,20 @@ HTML
     {
         self::selectControl(array_replace([
             'name' => 'tflag',
-            'label' => 'Filtre',
-            'ariaLabel' => 'Filtre lexical',
+            'label' => 'Types de mots',
+            'ariaLabel' => 'Sélection',
             'value' => '',
             'options' => [
                 '' => 'Tous',
                 'NOUN' => 'Noms communs',
                 'ADJ' => 'Adjectifs',
+                'NOUN,ADJ' => 'Noms, adj.',
                 'VERB' => 'Verbes',
-                'NOUN,ADJ' => 'Noms + adj.',
-                'NOUN,ADJ,VERB' => 'Noms + adj. + verbes',
+                'NOUN,ADJ,VERB' => 'Noms, adj., v.',
                 'PROPN' => 'Noms propres',
             ],
             'hint' => <<<'HTML'
-<p>Limite les mots proposés aux catégories lexicales choisies, sans modifier la requête.</p>
-<ul>
-  <li><b>Tous</b> : aucun filtre lexical supplémentaire.</li>
-  <li><b>Mots de la langue</b> : noms communs, adjectifs et verbes.</li>
-  <li><b>Auteurs</b> : noms identifiés comme auteurs dans l’index.</li>
-</ul>
+<p>Limiter les mots proposés selon différents types (sans modifier la requête). Selon les requêtes, cela permet d’obtenir des sélections de mots plus sémantiques.</p>
 HTML
         ], $options));
     }
