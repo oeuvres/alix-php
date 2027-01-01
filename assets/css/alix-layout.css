@@ -634,8 +634,8 @@ meter::-moz-meter-bar { background: var(--track-fill); border-radius: .2rem; }
 }
 /* #endregion */
 
-/* Shared range controls and contextual hints. */
-.range-control {
+/* Shared query controls and contextual hints. */
+.range-control, .select-control {
   display: flex;
   flex-direction: column;
   align-items: center;
@@ -643,7 +643,7 @@ meter::-moz-meter-bar { background: var(--track-fill); border-radius: .2rem; }
   max-width: 100%;
 }
 
-.range-control-label {
+.range-control-label, .select-control-label {
   display: flex;
   flex-wrap: wrap;
   justify-content: center;
@@ -651,8 +651,12 @@ meter::-moz-meter-bar { background: var(--track-fill); border-radius: .2rem; }
   gap: .25em;
 }
 
-.range-control .control-hint-button {
-  position: relative;
+.select-control > select {
+  margin-top: 3px;
+  max-width: 100%;
+}
+
+.control-hint-button {
   align-self: center;
   min-width: 0;
   min-height: 0;
@@ -660,24 +664,14 @@ meter::-moz-meter-bar { background: var(--track-fill); border-radius: .2rem; }
   height: 1.65rem;
   padding: 0;
   border-radius: 50%;
-  font-size: .85rem;
-  font-weight: 600;
+  font-size: 1.25rem;
+  font-weight: 400;
   color: var(--md-sys-color-primary);
   background: transparent;
 }
 
-.control-hint-button::before {
-  content: "";
-  position: absolute;
-  width: 1.1rem;
-  height: 1.1rem;
-  border: 1px solid currentColor;
-  border-radius: 50%;
-  pointer-events: none;
-}
-
-.range-control .control-hint-button:hover,
-.range-control .control-hint-button:focus-visible {
+.control-hint-button:hover,
+.control-hint-button:focus-visible {
   background: var(--md-sys-color-surface-container-high);
 }
 

@@ -85,6 +85,29 @@ HTML
         ], $options));
     }
 
+    public static function sort(array $options = []): void
+    {
+        self::selectControl(array_replace([
+            'name' => 'sort',
+            'label' => 'Trier',
+            'ariaLabel' => 'Ordre de tri des résultats',
+            'value' => 'snippets',
+            'options' => [
+                'snippets' => 'passages',
+                'score' => 'textes',
+                'date' => 'date',
+            ],
+            'hint' => <<<'HTML'
+<p>Choix de l’ordre de tri des résultats :</p>
+<ul>
+  <li><b>Passages</b>. Le score est calculé sur les mots de chaque passage (mots avant, après, et entre les occurrences). Chaque mot a un score de spécificité relativement à la totalité de l’œuvre. Plus un passage contient des mots calculés comme <i>significatifs</i>, plus le score du passage est élevé. Cette métrique est proposée pour retrouver des passages spécialement sémantiques avec une densité importante de concepts autour des mots de la requête.</li>
+  <li><b>textes</b>. Ce score de pertinence conventionnel (BM25) calcule une distance entre les mots de la requêtes et tout le contenu des textes. Cette métrique est prposée pour retrouver les textes les plus pertinents pour la requête.</li>
+  <li><b>date</b>. Les textes suivent l’ordre chronologique.</li>
+</ul>
+HTML
+        ], $options));
+    }
+
     public static function specif(array $options = []): void
     {
         self::rangeControl(array_replace([
@@ -95,11 +118,11 @@ HTML
             'max' => 1,
             'step' => 0.1,
             'hint' => <<<'HTML'
-<p>Règle le classement des mots selon leur fréquence et leur spécificité dans la sélection, par rapport au corpus.</p>
+<p>Les mots <i>spécifiques</i> sont calculés sur la totalité des mots sélectionnés autour des occurrences de la requête. </p>
 <ul>
-  <li><b>0</b> : mots fréquents.</li>
-  <li><b>0,5</b> : compromis entre fréquence et spécificité.</li>
-  <li><b>1</b> : mots exclusifs à la sélection.</li>
+  <li><b>0</b>. Les mots les plus fréquents dans la sélection, rangés en ordre de fréquence décroissante.</li>
+  <li><b>0,5</b>. Entre fréquences relatives et exclusives, mots rangés selon un score de spécificité (SimpleRidf). La formule est conçue pour relever les mots les plus <i>significatifs</i>, ni trop fréquents dans le reste du corpus (0), ni trop rares et particuliers à cette sélection (1).</li>
+  <li><b>1</b>. Les mots qui sont exclusivement dans la sélection (relativement au reste du corpus), rangés en ordre de fréquence décroissante.</li>
 </ul>
 HTML
         ], $options));
@@ -114,8 +137,75 @@ HTML
             'min' => 1,
             'max' => 100,
             'presets' => [1, 5, 10, 20, 30, 40, 50, 75, 100],
-            'hint' => '<p>Nombre maximal de mots sélectionnés pour la carte, selon leur classement. Certains peuvent être absents du modèle lexical.</p>',
+            'hint' => '<p>Mots sélectionnés pour la carte, sélectionnés selon leur score de spécificité.</p>',
         ], $options));
+    }
+
+    public static function tflag(array $options = []): void
+    {
+        self::selectControl(array_replace([
+            'name' => 'tflag',
+            'label' => 'Filtre',
+            'ariaLabel' => 'Filtre lexical',
+            'value' => '',
+            'options' => [
+                '' => 'Tous',
+                'NOUN' => 'Noms communs',
+                'ADJ' => 'Adjectifs',
+                'VERB' => 'Verbes',
+                'NOUN,ADJ' => 'Noms + adj.',
+                'NOUN,ADJ,VERB' => 'Noms + adj. + verbes',
+                'PROPN' => 'Noms propres',
+            ],
+            'hint' => <<<'HTML'
+<p>Limite les mots proposés aux catégories lexicales choisies, sans modifier la requête.</p>
+<ul>
+  <li><b>Tous</b> : aucun filtre lexical supplémentaire.</li>
+  <li><b>Mots de la langue</b> : noms communs, adjectifs et verbes.</li>
+  <li><b>Auteurs</b> : noms identifiés comme auteurs dans l’index.</li>
+</ul>
+HTML
+        ], $options));
+    }
+
+    /**
+     * Render a single-select query control.
+     *
+     * Required: name, options (value => label).
+     * Optional: id (defaults to name), label, ariaLabel, value
+     * (defaults to the first option), form (alix-form),
+     * hint (trusted author-written HTML, with optional data-value slots).
+     * The caller supplies unique ids and a valid default option.
+     */
+    public static function selectControl(array $options): void
+    {
+        $o = $options + [
+            'id' => $options['name'],
+            'label' => '',
+            'ariaLabel' => '',
+            'value' => array_key_first($options['options']),
+            'form' => 'alix-form',
+            'hint' => '',
+        ];
+        $id = self::e($o['id']);
+        $label = self::e($o['label']);
+        $ariaLabel = self::e($o['ariaLabel'] !== '' ? $o['ariaLabel'] : ($o['label'] !== '' ? $o['label'] : $o['name']));
+        ?>
+        <div class="select-control">
+          <div class="select-control-label">
+            <?php if ($label !== ''): ?>
+            <label for="<?= $id ?>"><?= $label ?></label>
+            <?php endif; ?>
+            <?php self::hint($id, $ariaLabel, $o['hint']); ?>
+          </div>
+          <select id="<?= $id ?>" name="<?= self::e($o['name']) ?>" class="select"
+            form="<?= self::e($o['form']) ?>"<?= $label === '' || $o['ariaLabel'] !== '' ? ' aria-label="' . $ariaLabel . '"' : '' ?>>
+            <?php foreach ($o['options'] as $value => $text): ?>
+            <option value="<?= self::e($value) ?>"<?= (string) $value === (string) $o['value'] ? ' selected' : '' ?>><?= self::e($text) ?></option>
+            <?php endforeach; ?>
+          </select>
+        </div>
+        <?php
     }
 
     /**
@@ -164,12 +254,7 @@ HTML
             <?php elseif ($unit !== ''): ?>
             <span><?= $unit ?></span>
             <?php endif; ?>
-            <?php if ($o['hint'] !== ''): ?>
-            <button type="button" class="control-hint-button" id="<?= $id ?>-hint-button"
-              popovertarget="<?= $id ?>-hint" aria-label="Information : <?= $ariaLabel ?>">i</button>
-            <div id="<?= $id ?>-hint" popover="auto" class="control-hint-panel"
-              role="region" aria-labelledby="<?= $id ?>-hint-button"><?= $o['hint'] ?></div>
-            <?php endif; ?>
+            <?php self::hint($id, $ariaLabel, $o['hint']); ?>
           </div>
           <input type="range" id="<?= $id ?>-range" data-for="<?= $id ?>" aria-label="<?= $ariaLabel ?>"
             value="<?= $value ?>"<?= $bounds ?><?= $o['presets'] ? ' list="' . $id . '-values"' : '' ?>>
@@ -181,6 +266,21 @@ HTML
           </datalist>
           <?php endif; ?>
         </div>
+        <?php
+    }
+
+    /**
+     * Render the same native popover for any control.
+     * The id and label are already escaped; the hint is trusted HTML.
+     */
+    private static function hint(string $id, string $ariaLabel, string $html): void
+    {
+        if ($html === '') return;
+        ?>
+        <button type="button" class="control-hint-button" id="<?= $id ?>-hint-button"
+          popovertarget="<?= $id ?>-hint" aria-label="Information : <?= $ariaLabel ?>">ⓘ</button>
+        <div id="<?= $id ?>-hint" popover="auto" class="control-hint-panel"
+          role="region" aria-labelledby="<?= $id ?>-hint-button"><?= $html ?></div>
         <?php
     }
 

@@ -24,18 +24,7 @@ $view->formAutosubmit = true;
   <div class="results-options">
     <?php Controls::terms(['live' => true]); ?>
     <?php Controls::slop(['live' => true]); ?>
-    <label class="sort">
-      <div>Filtre</div>
-      <select name="tflag" class="select sort" form="alix-form">
-        <option></option>
-        <option value="NOUN,ADJ,VERB">Mots de la langue</option>
-        <option value="NOUN">Noms communs</option>
-        <option value="ADJ">Adjectifs</option>
-        <option value="VERB">Verbes</option>
-        <option value="NOUN,ADJ">Noms + adj.</option>
-        <option value="AUCTOR">Auteurs</option>
-      </select>
-    </label>
+    <?php Controls::tflag(); ?>
     <?php Controls::specif(); ?>
     <?php Controls::clusters(['live' => true]); ?>
   </div>

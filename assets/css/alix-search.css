@@ -303,15 +303,6 @@ mark.pivot {
   font-weight: 900;
 }
 
-label.sort {
-  text-align: center;
-}
-
-select.sort {
-  margin-top: 3px;  
-}
-
-
 .span-count {
   font-weight: 300;
   font-size: 85%;

@@ -16,17 +16,7 @@ $view->scripts[] = 'alix-snipcite.js';
     <aside id="alix-aside">
       <section id="alix-suggest" aria-live="polite">
         <div class="results-options">
-          <label class="sort">
-            <div>Filtre</div>
-            <select aria-label="Filtre lexical" form="alix-form" name="tflag" class="select sort">
-              <option></option>
-              <option value="NOUN">Noms</option>
-              <option value="ADJ">Adjectifs</option>
-              <option value="NOUN,ADJ">Noms + adj.</option>
-              <option value="VERB">Verbes</option>
-              <option value="AUCTOR">Auteurs</option>
-            </select>
-          </label>
+          <?php Controls::tflag(); ?>
           <?php Controls::specif(); ?>
         </div>
         <?php require __DIR__ . '/../src/suggestions-table.php'; ?>
@@ -68,14 +58,7 @@ $view->scripts[] = 'alix-snipcite.js';
       <div class="results-options">
         <?php Controls::slop(); ?>
         <?php Controls::ctx(); ?>
-        <label class="sort">
-          <div>Ordre</div>
-          <select aria-label="Ordre des résultats" form="alix-form" name="sort" class="select sort">
-            <option value="snippets" title="Extraits pertinents">extraits</option>
-            <option value="score">textes</option>
-            <option value="date">date</option>
-          </select>
-        </label>
+        <?php Controls::sort(); ?>
       </div>
 
       <div id="alix-results" aria-live="polite" tabindex="-1"></div>
