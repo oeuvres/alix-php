@@ -72,7 +72,7 @@ $view->scripts[] = 'alix-snipcite.js';
           <div>Ordre</div>
           <select aria-label="Ordre des résultats" form="alix-form" name="sort" class="select sort">
             <option value="snippets" title="Extraits pertinents">extraits</option>
-            <option value="score">documents</option>
+            <option value="score">textes</option>
             <option value="date">date</option>
           </select>
         </label>
